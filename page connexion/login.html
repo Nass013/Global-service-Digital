@@ -28,46 +28,82 @@
     <!-- Écran divisé en 2 : Formulaire à gauche, Mosaïque à droite -->
     <main class="split-auth-main">
         
-        <!-- COLONNE GAUCHE : FORMULAIRE CONNEXION & INSCRIPTION -->
+        <!-- COLONNE GAUCHE : CONNEXION & INSCRIPTION COMPLÈTE -->
         <section class="auth-left">
             <div class="auth-form-box">
                 <h1 id="authTitle">Connectez-vous à votre compte Global Service Digital</h1>
 
                 <form id="authForm">
-                    <!-- Nom complet (visible en mode Inscription) -->
-                    <div class="input-block hidden" id="nameBlock">
-                        <label for="fullName">Nom complet <span class="required-star">*</span></label>
-                        <input type="text" id="fullName" placeholder="Ex: Mamadou Diallo">
+                    <!-- CHAMPS SPÉCIFIQUES À L'INSCRIPTION (masqués en mode connexion) -->
+                    <div id="registerExtraFields" class="hidden">
+                        <div class="input-row">
+                            <div class="input-block">
+                                <label for="lastName">Nom <span class="required-star">*</span></label>
+                                <input type="text" id="lastName" placeholder="Ex: Diallo">
+                            </div>
+                            <div class="input-block">
+                                <label for="firstName">Prénom <span class="required-star">*</span></label>
+                                <input type="text" id="firstName" placeholder="Ex: Mamadou">
+                            </div>
+                        </div>
+
+                        <div class="input-block">
+                            <label for="phone">Numéro de téléphone (Guinée) <span class="required-star">*</span></label>
+                            <input type="tel" id="phone" placeholder="Ex: +224 622 00 00 00">
+                        </div>
+
+                        <div class="input-block">
+                            <label for="city">Ville / Préfecture <span class="required-star">*</span></label>
+                            <select id="city">
+                                <option value="">Choisir votre ville...</option>
+                                <option value="Conakry">Conakry</option>
+                                <option value="Kindia">Kindia</option>
+                                <option value="Labé">Labé</option>
+                                <option value="Kankan">Kankan</option>
+                                <option value="N'Zérékoré">N'Zérékoré</option>
+                                <option value="Mamou">Mamou</option>
+                                <option value="Boké">Boké</option>
+                                <option value="Faranah">Faranah</option>
+                                <option value="Coyah">Coyah</option>
+                                <option value="Dubréka">Dubréka</option>
+                                <option value="Autre">Autre ville</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <!-- Email ou Téléphone -->
+                    <!-- E-MAIL OU IDENTIFIANT (commun aux deux) -->
                     <div class="input-block">
-                        <label for="identifier">E-mail ou téléphone <span class="required-star">*</span></label>
-                        <input type="text" id="identifier" placeholder="Ex: nom@email.com ou 622 00 00 00" required>
+                        <label for="email" id="emailLabel">E-mail ou téléphone <span class="required-star">*</span></label>
+                        <input type="text" id="email" placeholder="Ex: nom@email.com" required>
                     </div>
 
-                    <!-- Premier Mot de passe -->
+                    <!-- PREMIER MOT DE PASSE -->
                     <div class="input-block">
                         <label for="password">Mot de passe <span class="required-star">*</span></label>
                         <input type="password" id="password" placeholder="Votre mot de passe" required>
                     </div>
 
-                    <!-- Deuxième Mot de passe : Confirmation (visible en mode Inscription) -->
-                    <div class="input-block hidden" id="confirmPasswordBlock">
-                        <label for="confirmPassword">Confirmer le mot de passe <span class="required-star">*</span></label>
-                        <input type="password" id="confirmPassword" placeholder="Retapez votre mot de passe">
+                    <!-- DEUXIÈME MOT DE PASSE + CONDITIONS (uniquement en inscription) -->
+                    <div id="registerConfirmFields" class="hidden">
+                        <div class="input-block">
+                            <label for="confirmPassword">Confirmer le mot de passe <span class="required-star">*</span></label>
+                            <input type="password" id="confirmPassword" placeholder="Retapez votre mot de passe">
+                        </div>
+
+                        <label class="checkbox-block">
+                            <input type="checkbox" id="acceptTerms">
+                            <span>J'accepte les conditions d'utilisation de Global Service Digital.</span>
+                        </label>
                     </div>
 
                     <p class="auth-feedback" id="authFeedback"></p>
 
-                    <!-- Bouton principal en vert -->
-                    <button type="submit" class="btn-continue" id="submitBtn">Se connecter</button>
-                </form>
+                    <!-- Bouton principal vert : Continuer -->
+                    <button type="submit" class="btn-continue" id="continueBtn">Continuer</button>
 
-                <!-- Lien pour basculer entre Se connecter et S'inscrire -->
-                <p class="switch-auth-text" id="switchText">
-                    Pas encore de compte ? <a href="#" id="switchAuthLink">S'inscrire</a>
-                </p>
+                    <!-- Bouton S'inscrire juste sous le bouton Continuer -->
+                    <button type="button" class="btn-register-outline" id="toggleRegisterBtn">S'inscrire</button>
+                </form>
 
                 <!-- Séparateur Ou -->
                 <div class="divider">
@@ -147,6 +183,7 @@
                     </div>
                 </div>
 
+                <!-- Colonne 3 -->
                 <div class="mosaic-col">
                     <div class="mosaic-card bg-peach">
                         <svg width="85" height="85" viewBox="0 0 64 64" fill="none">
@@ -172,3 +209,6 @@
     <script src="login.js"></script>
 </body>
 </html>
+
+
+                            
