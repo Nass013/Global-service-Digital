@@ -17,7 +17,7 @@ authForm.addEventListener('submit', (e) => {
 
     if (!identifier) return;
 
-    // ÉTAPE 1 : Vérifier si l'utilisateur existe déjà
+    // ÉTAPE 1 : Vérifier si le compte existe
     if (currentStep === 1) {
         const savedUser = JSON.parse(localStorage.getItem('gsd_user'));
         step2Fields.classList.remove('hidden');
@@ -25,14 +25,12 @@ authForm.addEventListener('submit', (e) => {
         currentStep = 2;
 
         if (savedUser && savedUser.identifier === identifier) {
-            // Compte existant -> Mode Connexion
             isNewUser = false;
             authTitle.textContent = `Content de vous revoir, ${savedUser.fullName} !`;
             nameBlock.classList.add('hidden');
             fullNameInput.required = false;
             continueBtn.textContent = 'Se connecter';
         } else {
-            // Nouveau compte -> Mode Inscription
             isNewUser = true;
             authTitle.textContent = 'Créez votre compte Global Service Digital';
             nameBlock.classList.remove('hidden');
@@ -42,7 +40,7 @@ authForm.addEventListener('submit', (e) => {
         return;
     }
 
-    // ÉTAPE 2 : Finaliser la connexion ou l'inscription
+    // ÉTAPE 2 : Connexion ou création de compte
     const password = passwordInput.value.trim();
 
     if (password.length < 4) {
@@ -76,7 +74,7 @@ authForm.addEventListener('submit', (e) => {
     }
 });
 
-// Boutons sociaux (simulation rapide)
+// Boutons Google & Apple
 document.getElementById('btnGoogle').addEventListener('click', () => {
     const userData = { fullName: 'Utilisateur Google', identifier: 'google@gsd.gn', password: '' };
     localStorage.setItem('gsd_user', JSON.stringify(userData));
