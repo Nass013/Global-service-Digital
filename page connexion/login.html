@@ -5,73 +5,163 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connexion - Global Service Digital</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
 </head>
-<body class="auth-body">
+<body class="split-auth-body">
 
-    <!-- En-tête simplifié avec retour à l'accueil -->
-    <header class="auth-header">
-        <a href="index.html" class="back-link">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Barre du haut avec flèche verte et logo centré -->
+    <header class="split-auth-header">
+        <a href="index.html" class="back-arrow" aria-label="Retour à l'accueil">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
-            <span>Retour à l'accueil</span>
         </a>
         <a href="index.html" class="logo">
             <img src="logo.png" alt="Logo Global Service Digital">
         </a>
-        <div style="width: 130px;"></div> <!-- Équilibre visuel -->
+        <div class="header-spacer"></div>
     </header>
 
-    <!-- Carte de connexion / inscription -->
-    <main class="auth-container">
-        <div class="auth-card">
-            <h1 id="authTitle">Bonjour !</h1>
-            <p class="auth-subtitle" id="authSubtitle">Connectez-vous pour gérer vos annonces en Guinée.</p>
+    <!-- Écran divisé en 2 : Formulaire à gauche, Mosaïque à droite -->
+    <main class="split-auth-main">
+        
+        <!-- COLONNE GAUCHE : FORMULAIRE -->
+        <section class="auth-left">
+            <div class="auth-form-box">
+                <h1 id="authTitle">Connectez-vous ou créez votre compte Global Service Digital</h1>
 
-            <!-- Onglets Connexion / Inscription -->
-            <div class="auth-tabs">
-                <button type="button" class="tab-btn active" id="tabLogin">Se connecter</button>
-                <button type="button" class="tab-btn" id="tabRegister">Créer un compte</button>
+                <form id="authForm">
+                    <!-- Étape 1 : Email ou Téléphone -->
+                    <div class="input-block">
+                        <label for="identifier">E-mail ou téléphone <span class="required-star">*</span></label>
+                        <input type="text" id="identifier" placeholder="Ex: nom@email.com ou 622 00 00 00" required>
+                    </div>
+
+                    <!-- Étape 2 (s'affiche après avoir cliqué sur Continuer) -->
+                    <div id="step2Fields" class="hidden">
+                        <div class="input-block hidden" id="nameBlock">
+                            <label for="fullName">Nom complet <span class="required-star">*</span></label>
+                            <input type="text" id="fullName" placeholder="Ex: Mamadou Diallo">
+                        </div>
+
+                        <div class="input-block">
+                            <label for="password">Mot de passe <span class="required-star">*</span></label>
+                            <input type="password" id="password" placeholder="Votre mot de passe">
+                        </div>
+                    </div>
+
+                    <p class="auth-feedback" id="authFeedback"></p>
+
+                    <button type="submit" class="btn-continue" id="continueBtn">Continuer</button>
+                </form>
+
+                <!-- Séparateur Ou -->
+                <div class="divider">
+                    <span>Ou</span>
+                </div>
+
+                <!-- Boutons sociaux -->
+                <div class="social-buttons">
+                    <button type="button" class="btn-social" id="btnApple">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#1a1a1a">
+                            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+                        </svg>
+                        <span>Continuer avec Apple</span>
+                    </button>
+
+                    <button type="button" class="btn-social" id="btnGoogle">
+                        <svg width="19" height="19" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                        <span>Continuer avec Google</span>
+                    </button>
+                </div>
             </div>
+        </section>
 
-            <!-- Formulaire -->
-            <form id="authForm">
-                <!-- Champ Nom complet (visible uniquement à l'inscription) -->
-                <div class="form-group hidden" id="nameGroup">
-                    <label for="fullName">Nom complet</label>
-                    <input type="text" id="fullName" placeholder="Ex: Mamadou Diallo">
-                </div>
-
-                <!-- Champ Téléphone ou Email -->
-                <div class="form-group">
-                    <label for="identifier">Numéro de téléphone (Guinée) ou Email</label>
-                    <input type="text" id="identifier" placeholder="Ex: 622 00 00 00 ou nom@email.com" required>
-                </div>
-
-                <!-- Champ Mot de passe -->
-                <div class="form-group">
-                    <div class="label-row">
-                        <label for="password">Mot de passe</label>
-                        <a href="#" class="forgot-link" id="forgotLink">Mot de passe oublié ?</a>
+        <!-- COLONNE DROITE : MOSAÏQUE ILLUSTRÉE -->
+        <aside class="auth-right">
+            <div class="mosaic-grid">
+                <!-- Colonne 1 -->
+                <div class="mosaic-col">
+                    <div class="mosaic-card bg-lavender">
+                        <!-- Maison -->
+                        <svg width="80" height="80" viewBox="0 0 64 64" fill="none">
+                            <path d="M10 28L32 10L54 28V54H10V28Z" fill="#7B61FF"/>
+                            <path d="M32 10L54 28V54H32V10Z" fill="#5A3FD6"/>
+                            <rect x="26" y="38" width="12" height="16" fill="#EDE7F6"/>
+                            <rect x="18" y="28" width="8" height="8" fill="#EDE7F6"/>
+                        </svg>
                     </div>
-                    <div class="password-wrapper">
-                        <input type="password" id="password" placeholder="Votre mot de passe" required>
-                        <button type="button" class="toggle-password" id="togglePassword" aria-label="Afficher le mot de passe">
-                            👁️
-                        </button>
+                    <div class="mosaic-card bg-pink">
+                        <span class="heart-badge">♡</span>
+                        <!-- Voiture -->
+                        <svg width="95" height="70" viewBox="0 0 80 50" fill="none">
+                            <path d="M14 26L22 12H54L64 26H74V38H6V26H14Z" fill="#E53935"/>
+                            <path d="M24 15H52L58 25H18L24 15Z" fill="#FFCDD2"/>
+                            <circle cx="22" cy="38" r="7" fill="#263238"/>
+                            <circle cx="22" cy="38" r="3" fill="#CFD8DC"/>
+                            <circle cx="58" cy="38" r="7" fill="#263238"/>
+                            <circle cx="58" cy="38" r="3" fill="#CFD8DC"/>
+                        </svg>
+                    </div>
+                    <div class="mosaic-card bg-cream">
+                        <span class="heart-badge">♡</span>
                     </div>
                 </div>
 
-                <!-- Message d'erreur ou de succès -->
-                <p class="auth-message" id="authMessage"></p>
+                <!-- Colonne 2 -->
+                <div class="mosaic-col offset-col">
+                    <div class="mosaic-card bg-sky">
+                        <!-- Téléphone -->
+                        <svg width="70" height="70" viewBox="0 0 64 64" fill="none">
+                            <rect x="18" y="6" width="28" height="50" rx="5" transform="rotate(-12 32 32)" fill="#1E3A8A"/>
+                            <rect x="21" y="11" width="22" height="38" rx="2" transform="rotate(-12 32 32)" fill="#60A5FA"/>
+                        </svg>
+                    </div>
+                    <div class="mosaic-card bg-yellow">
+                        <span class="heart-badge">♡</span>
+                        <!-- Fauteuil -->
+                        <svg width="85" height="85" viewBox="0 0 64 64" fill="none">
+                            <path d="M18 16C18 13 21 11 24 11H40C43 11 46 13 46 16V34H18V16Z" fill="#FBC02D"/>
+                            <rect x="14" y="32" width="36" height="10" rx="4" fill="#F9A825"/>
+                            <line x1="20" y1="42" x2="16" y2="54" stroke="#8D6E63" stroke-width="3.5" stroke-linecap="round"/>
+                            <line x1="44" y1="42" x2="48" y2="54" stroke="#8D6E63" stroke-width="3.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="mosaic-card bg-sky">
+                        <span class="heart-badge">♡</span>
+                        <!-- Mallette pro -->
+                        <svg width="80" height="75" viewBox="0 0 64 64" fill="none">
+                            <path d="M24 18V13C24 11.5 25.5 10 27 10H37C38.5 10 40 11.5 40 13V18" stroke="#00695C" stroke-width="3.5"/>
+                            <rect x="10" y="18" width="44" height="34" rx="5" fill="#00796B"/>
+                            <path d="M10 28H54" stroke="#004D40" stroke-width="2.5"/>
+                            <rect x="22" y="25" width="5" height="6" rx="1" fill="#E0F2F1"/>
+                            <rect x="37" y="25" width="5" height="6" rx="1" fill="#E0F2F1"/>
+                        </svg>
+                    </div>
+                </div>
 
-                <button type="submit" class="btn-auth-submit" id="submitBtn">Se connecter</button>
-            </form>
-        </div>
-    </main>
-
-    <script src="login.js"></script>
-</body>
-</html>
+                <!-- Colonne 3 -->
+                <div class="mosaic-col">
+                    <div class="mosaic-card bg-peach">
+                        <!-- Cheval à bascule -->
+                        <svg width="85" height="85" viewBox="0 0 64 64" fill="none">
+                            <path d="M12 48C22 54 42 54 52 48" stroke="#E65100" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M22 46L26 30H40L44 46" stroke="#EF6C00" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M22 30L18 16L28 14L32 24H44V32H22V30Z" fill="#F57C00"/>
+                        </svg>
+                    </div>
+                    <div class="mosaic-card bg-lavender">
+                        <span class="heart-badge">♡</span>
+                        <!-- Veste -->
+                        <svg width="85" height="85" viewBox="0 0 64 64" fill="none">
+                            <path d="M22 14L10 24L15 44L21 42V52H43V42L49 44L54 24L42 14H22Z" fill="#1D4ED8"/>
+                            <line x1="32" y1="14" x2="32" y2="52" stroke="#1E3A8A" stroke-width="2"/>
+                            <path d="M27 14C27 10 37 10 37 14" stroke="#64748B" stroke-width="2.5" fill="none"/>
