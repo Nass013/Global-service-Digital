@@ -1,6 +1,3 @@
-// Initialisation des icônes Lucide
-lucide.createIcons();
-
 // Gestion de la barre de recherche
 const searchForm = document.getElementById('searchForm');
 const searchInput = document.getElementById('searchInput');
@@ -18,4 +15,3 @@ const btnDeposer = document.getElementById('btnDeposer');
 btnDeposer.addEventListener('click', () => {
     alert('Ouverture du formulaire pour déposer une annonce en Guinée !');
 });
-
