@@ -362,22 +362,22 @@ body {
 /* Bouton S'inscrire juste sous le bouton Continuer */
 .btn-register-outline {
     width: 100%;
-    background-color: #eef9f2;
-    color: #009444;
-    border: 1.5px solid #009444;
+    background-color: #f4b400;
+    color: #1a1a1a;
+    border: none;
     border-radius: 999px;
-    padding: 12px;
+    padding: 13px;
     font-size: 0.96rem;
     font-weight: 800;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s;
     margin-top: 12px;
 }
 
 .btn-register-outline:hover {
-    background-color: #009444;
-    color: #ffffff;
+    background-color: #dca200;
 }
+
 
 .divider {
     display: flex;
