@@ -1,46 +1,53 @@
 const authForm = document.getElementById('authForm');
-const identifierInput = document.getElementById('identifier');
-const step2Fields = document.getElementById('step2Fields');
+const authTitle = document.getElementById('authTitle');
 const nameBlock = document.getElementById('nameBlock');
 const fullNameInput = document.getElementById('fullName');
+const identifierInput = document.getElementById('identifier');
 const passwordInput = document.getElementById('password');
-const continueBtn = document.getElementById('continueBtn');
-const authTitle = document.getElementById('authTitle');
+const confirmPasswordBlock = document.getElementById('confirmPasswordBlock');
+const confirmPasswordInput = document.getElementById('confirmPassword');
+const submitBtn = document.getElementById('submitBtn');
 const authFeedback = document.getElementById('authFeedback');
+const switchText = document.getElementById('switchText');
 
-let currentStep = 1;
-let isNewUser = false;
+let isRegisterMode = false;
 
+// Basculer entre Connexion et Inscription
+function toggleAuthMode(e) {
+    if (e) e.preventDefault();
+    isRegisterMode = !isRegisterMode;
+    authFeedback.textContent = '';
+
+    if (isRegisterMode) {
+        // Mode Inscription : affiche Nom complet + Confirmation mot de passe
+        authTitle.textContent = 'Créez votre compte Global Service Digital';
+        nameBlock.classList.remove('hidden');
+        fullNameInput.required = true;
+        confirmPasswordBlock.classList.remove('hidden');
+        confirmPasswordInput.required = true;
+        submitBtn.textContent = "S'inscrire";
+        switchText.innerHTML = 'Déjà un compte ? <a href="#" id="switchAuthLink">Se connecter</a>';
+    } else {
+        // Mode Connexion : cache Nom complet + Confirmation mot de passe
+        authTitle.textContent = 'Connectez-vous à votre compte Global Service Digital';
+        nameBlock.classList.add('hidden');
+        fullNameInput.required = false;
+        confirmPasswordBlock.classList.add('hidden');
+        confirmPasswordInput.required = false;
+        confirmPasswordInput.value = '';
+        submitBtn.textContent = 'Se connecter';
+        switchText.innerHTML = 'Pas encore de compte ? <a href="#" id="switchAuthLink">S\'inscrire</a>';
+    }
+
+    document.getElementById('switchAuthLink').addEventListener('click', toggleAuthMode);
+}
+
+document.getElementById('switchAuthLink').addEventListener('click', toggleAuthMode);
+
+// Validation du formulaire
 authForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const identifier = identifierInput.value.trim();
-
-    if (!identifier) return;
-
-    // ÉTAPE 1 : Vérifier si le compte existe
-    if (currentStep === 1) {
-        const savedUser = JSON.parse(localStorage.getItem('gsd_user'));
-        step2Fields.classList.remove('hidden');
-        passwordInput.required = true;
-        currentStep = 2;
-
-        if (savedUser && savedUser.identifier === identifier) {
-            isNewUser = false;
-            authTitle.textContent = `Content de vous revoir, ${savedUser.fullName} !`;
-            nameBlock.classList.add('hidden');
-            fullNameInput.required = false;
-            continueBtn.textContent = 'Se connecter';
-        } else {
-            isNewUser = true;
-            authTitle.textContent = 'Créez votre compte Global Service Digital';
-            nameBlock.classList.remove('hidden');
-            fullNameInput.required = true;
-            continueBtn.textContent = 'Créer mon compte';
-        }
-        return;
-    }
-
-    // ÉTAPE 2 : Connexion ou création de compte
     const password = passwordInput.value.trim();
 
     if (password.length < 4) {
@@ -49,32 +56,40 @@ authForm.addEventListener('submit', (e) => {
         return;
     }
 
-    if (isNewUser) {
+    if (isRegisterMode) {
+        const confirmPassword = confirmPasswordInput.value.trim();
+
+        if (password !== confirmPassword) {
+            authFeedback.className = 'auth-feedback error';
+            authFeedback.textContent = 'Les deux mots de passe ne correspondent pas !';
+            return;
+        }
+
         const fullName = fullNameInput.value.trim();
         const userData = { fullName, identifier, password };
         localStorage.setItem('gsd_user', JSON.stringify(userData));
 
         authFeedback.className = 'auth-feedback success';
-        authFeedback.textContent = `Compte créé ! Bienvenue ${fullName}...`;
+        authFeedback.textContent = `Inscription réussie ! Bienvenue ${fullName}...`;
         setTimeout(() => {
             window.location.href = 'index.html';
         }, 1000);
     } else {
         const savedUser = JSON.parse(localStorage.getItem('gsd_user'));
-        if (savedUser && savedUser.password === password) {
+        if (savedUser && savedUser.identifier === identifier && savedUser.password === password) {
             authFeedback.className = 'auth-feedback success';
-            authFeedback.textContent = 'Connexion réussie ! Redirection...';
+            authFeedback.textContent = `Connexion réussie ! Bon retour ${savedUser.fullName}...`;
             setTimeout(() => {
                 window.location.href = 'index.html';
             }, 1000);
         } else {
             authFeedback.className = 'auth-feedback error';
-            authFeedback.textContent = 'Mot de passe incorrect.';
+            authFeedback.textContent = 'Identifiant ou mot de passe incorrect. Cliquez sur "S\'inscrire" en bas !';
         }
     }
 });
 
-// Boutons Google & Apple
+// Boutons sociaux
 document.getElementById('btnGoogle').addEventListener('click', () => {
     const userData = { fullName: 'Utilisateur Google', identifier: 'google@gsd.gn', password: '' };
     localStorage.setItem('gsd_user', JSON.stringify(userData));
