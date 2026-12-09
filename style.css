@@ -42,13 +42,18 @@ body {
 
 /* Logo */
 .logo {
-    color: var(--primary-green);
-    font-size: 1.45rem;
-    font-weight: 800;
+    display: flex;
+    align-items: center;
     text-decoration: none;
-    letter-spacing: -0.5px;
-    white-space: nowrap;
+    flex-shrink: 0;
 }
+
+.logo img {
+    height: 44px; /* Ajuste ce chiffre selon la taille de ton logo */
+    width: auto;
+    object-fit: contain;
+}
+
 
 /* Bouton Déposer une annonce */
 .btn-deposer {
