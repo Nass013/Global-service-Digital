@@ -1,6 +1,201 @@
+:root {
+    --primary-green: #009444;
+    --primary-green-hover: #007a38;
+    --bg-gray: #f4f6f7;
+    --text-dark: #1a1a1a;
+    --text-muted: #4a4a4a;
+    --border-color: #e6e6e6;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Nunito Sans', sans-serif;
+}
+
+body {
+    background-color: #ffffff;
+    color: var(--text-dark);
+}
+
 /* =========================================
-   PAGE DE CONNEXION SPLIT (GAUCHE / DROITE)
+   HEADER PAGE D'ACCUEIL
    ========================================= */
+
+.navbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 24px 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar-top {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.logo img {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+}
+
+.btn-deposer {
+    background-color: #009444;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.btn-deposer:hover {
+    background-color: #007a38;
+}
+
+.search-bar {
+    flex: 1;
+    max-width: 420px;
+    background-color: var(--bg-gray);
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    padding: 4px 6px 4px 18px;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+}
+
+.search-bar:focus-within {
+    border-color: #009444;
+    background-color: #ffffff;
+}
+
+.search-bar input {
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+}
+
+.btn-search {
+    background-color: #009444;
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s;
+}
+
+.btn-search:hover {
+    background-color: #007a38;
+}
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.action-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text-dark);
+    font-size: 0.78rem;
+    font-weight: 600;
+    gap: 4px;
+    white-space: nowrap;
+    transition: color 0.2s;
+}
+
+.action-item:hover {
+    color: #009444;
+}
+
+.navbar-categories {
+    max-width: 1200px;
+    margin: 0 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.navbar-categories::-webkit-scrollbar {
+    display: none;
+}
+
+.navbar-categories ul {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    padding: 10px 0;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.navbar-categories a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding-bottom: 8px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.navbar-categories a:hover {
+    color: #009444;
+    border-bottom-color: #009444;
+}
+
+.navbar-categories .dot {
+    color: #b0b0b0;
+    font-size: 0.9rem;
+}
+
+.navbar-categories .bons-plans {
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+/* =========================================
+   PAGE DE CONNEXION & INSCRIPTION (SPLIT)
+   ========================================= */
+
+.hidden {
+    display: none !important;
+}
 
 .split-auth-body {
     background-color: #ffffff;
@@ -10,7 +205,6 @@
     overflow-x: hidden;
 }
 
-/* Barre du haut */
 .split-auth-header {
     height: 68px;
     background-color: #ffffff;
@@ -25,7 +219,7 @@
 }
 
 .back-arrow {
-    color: var(--primary-green);
+    color: #009444;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -43,14 +237,13 @@
     width: 38px;
 }
 
-/* Conteneur principal divisé */
 .split-auth-main {
     flex: 1;
     display: flex;
     min-height: calc(100vh - 68px);
 }
 
-/* Colonne Gauche : Formulaire */
+/* Colonne Gauche */
 .auth-left {
     flex: 1;
     display: flex;
@@ -77,10 +270,6 @@
     margin-bottom: 18px;
 }
 
-.input-block.hidden {
-    display: none;
-}
-
 .input-block label {
     display: block;
     font-size: 0.9rem;
@@ -105,7 +294,7 @@
 }
 
 .input-block input:focus {
-    border-color: var(--primary-green);
+    border-color: #009444;
     box-shadow: 0 0 0 3px rgba(0, 148, 68, 0.15);
 }
 
@@ -121,13 +310,13 @@
 }
 
 .auth-feedback.success {
-    color: var(--primary-green);
+    color: #009444;
 }
 
-/* Bouton vert Continuer */
+/* Bouton vert Continuer / Se connecter / Créer mon compte */
 .btn-continue {
     width: 100%;
-    background-color: var(--primary-green);
+    background-color: #009444;
     color: #ffffff;
     border: none;
     border-radius: 999px;
@@ -140,10 +329,9 @@
 }
 
 .btn-continue:hover {
-    background-color: var(--primary-green-hover);
+    background-color: #007a38;
 }
 
-/* Séparateur Ou */
 .divider {
     display: flex;
     align-items: center;
@@ -165,7 +353,6 @@
     padding: 0 14px;
 }
 
-/* Boutons Apple et Google */
 .social-buttons {
     display: flex;
     flex-direction: column;
@@ -191,10 +378,10 @@
 
 .btn-social:hover {
     background-color: #f8f9fa;
-    border-color: var(--text-dark);
+    border-color: #009444;
 }
 
-/* Colonne Droite : Mosaïque de cartes pastel */
+/* Colonne Droite : Mosaïque */
 .auth-right {
     flex: 1;
     background-color: #fafafa;
@@ -248,7 +435,6 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
-/* Couleurs pastel de la mosaïque */
 .bg-lavender { background-color: #ede9fe; }
 .bg-pink     { background-color: #fee2e2; }
 .bg-cream    { background-color: #fef9c3; }
@@ -256,7 +442,6 @@
 .bg-yellow   { background-color: #fef3c7; }
 .bg-peach    { background-color: #ffedd5; }
 
-/* Responsive mobile : masque la mosaïque sur petit écran */
 @media (max-width: 850px) {
     .auth-right {
         display: none;
