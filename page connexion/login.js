@@ -90,11 +90,14 @@ authForm.addEventListener('submit', (e) => {
         const phone = phoneInput.value.trim();
         const city = cityInput.value;
 
+        // Nom public affiché aux autres (ex: "Mamadou D.") — sans numéro
+        const publicName = `${firstName} ${lastName.charAt(0).toUpperCase()}.`;
+
         const userData = {
-            fullName: `${firstName} ${lastName}`,
+            publicName,
             firstName,
             lastName,
-            phone,
+            privatePhone: phone, // Strictement privé : validation uniquement
             city,
             email,
             password
