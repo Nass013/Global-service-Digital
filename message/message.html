@@ -10,13 +10,12 @@
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
     <script>
-        // Vérifie si un utilisateur est connecté
-        const currentUser = localStorage.getItem('gsd_user');
-        if (!currentUser) {
-            // Redirige immédiatement vers la page de connexion
+        if (!localStorage.getItem('gsd_user')) {
             window.location.replace('../page connexion/login.html');
         }
     </script>
+</head>
+
 </head>
 <body class="msg-body">
 
