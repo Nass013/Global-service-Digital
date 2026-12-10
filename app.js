@@ -48,7 +48,11 @@ if (currentUser) {
         const firstName = currentUser.firstName || 'Membre';
         const lastName = currentUser.lastName || '';
         const pseudo = lastName ? `${firstName}_${lastName.charAt(0).toUpperCase()}` : firstName;
-        const initial = firstName.charAt(0).toUpperCase();
+              const initial = firstName.charAt(0).toUpperCase();
+        // Si l'utilisateur a mis une photo, on affiche l'image, sinon l'initiale
+        const avatarContent = currentUser.avatarUrl
+            ? `<img src="${currentUser.avatarUrl}" alt="${firstName}">`
+            : initial;
 
         const dropdownWrapper = document.createElement('div');
         dropdownWrapper.className = 'profile-dropdown-wrapper';
@@ -56,17 +60,14 @@ if (currentUser) {
         dropdownWrapper.innerHTML = `
             <a href="#" class="action-item profile-trigger" aria-label="Mon compte">
                 <span class="online-dot"></span>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                </svg>
+                <div class="nav-avatar-circle">${avatarContent}</div>
             </a>
 
             <div class="profile-dropdown-menu">
                 <!-- Carte Pseudo cliquable vers le profil -->
                 <a href="compte/compte.html?tab=profil" class="dd-user-card" style="text-decoration:none;">
                     <div class="dd-user-left">
-                        <div class="dd-avatar">${initial}</div>
+                        <div class="dd-avatar">${avatarContent}</div>
                         <div>
                             <span class="dd-username">${pseudo}</span>
                             <span class="dd-privacy">🔒 Numéro masqué · Voir profil</span>
@@ -74,6 +75,7 @@ if (currentUser) {
                     </div>
                     <span>›</span>
                 </a>
+
 
                 <!-- Porte-monnaie cliquable -->
                 <a href="compte/compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none;">
