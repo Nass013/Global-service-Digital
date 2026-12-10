@@ -377,7 +377,14 @@ body {
 .btn-register-outline:hover {
     background-color: #dca200;
 }
-
+.privacy-note {
+    display: block;
+    font-size: 0.78rem;
+    color: #009444;
+    font-weight: 600;
+    margin-top: 5px;
+    padding-left: 8px;
+}
 
 .divider {
     display: flex;
