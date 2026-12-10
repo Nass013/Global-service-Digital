@@ -204,16 +204,60 @@ function renderPersonalInfos() {
 }
 renderPersonalInfos();
 
+let generatedOtp = null;
+let pendingUserUpdate = null;
+
 document.getElementById('personalInfosForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    user.firstName = document.getElementById('infoFirstName').value.trim();
-    user.lastName = document.getElementById('infoLastName').value.trim();
-    user.email = document.getElementById('infoEmail').value.trim();
-    user.city = document.getElementById('infoCity').value;
+
+    // Sauvegarde temporaire des nouvelles infos en attendant le code OTP
+    pendingUserUpdate = {
+        firstName: document.getElementById('infoFirstName').value.trim(),
+        lastName: document.getElementById('infoLastName').value.trim(),
+        email: document.getElementById('infoEmail').value.trim(),
+        city: document.getElementById('infoCity').value
+    };
+
+    // Génération d'un code à 6 chiffres
+    generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    const destination = user.privatePhone
+        ? `SMS au ${user.privatePhone} et par e-mail à ${user.email}`
+        : `e-mail à ${user.email}`;
+
+    document.getElementById('otpSentInfo').innerHTML =
+        `Un code de confirmation a été envoyé par <strong>${destination}</strong>.<br>` +
+        `<span style="color:#009444; font-size:0.8rem;">(Mode test : votre code est <strong>${generatedOtp}</strong>)</span>`;
+
+    document.getElementById('otpErrorMsg').textContent = '';
+    document.getElementById('otpCodeInput').value = '';
+    document.getElementById('otpVerifyBox').style.display = 'block';
+});
+
+// Vérification du code OTP saisi
+document.getElementById('btnConfirmOtp').addEventListener('click', () => {
+    const enteredCode = document.getElementById('otpCodeInput').value.trim();
+    const errorEl = document.getElementById('otpErrorMsg');
+
+    if (enteredCode !== generatedOtp) {
+        errorEl.textContent = 'Code incorrect. Vérifiez le message reçu et réessayez.';
+        return;
+    }
+
+    // Code valide -> On applique définitivement la mise à jour
+    user.firstName = pendingUserUpdate.firstName;
+    user.lastName = pendingUserUpdate.lastName;
+    user.email = pendingUserUpdate.email;
+    user.city = pendingUserUpdate.city;
+
     localStorage.setItem('gsd_user', JSON.stringify(user));
     renderProfileData();
-    document.getElementById('infosFeedback').textContent = 'Informations personnelles enregistrées !';
+    renderPersonalInfos();
+
+    document.getElementById('otpVerifyBox').style.display = 'none';
+    document.getElementById('infosFeedback').textContent = '✔️ Identité confirmée ! Vos informations ont été mises à jour.';
 });
+
 
 // Déconnexion
 document.getElementById('btnLogoutTab').addEventListener('click', () => {
