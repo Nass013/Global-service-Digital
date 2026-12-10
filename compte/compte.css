@@ -1,0 +1,188 @@
+### 3. Crée le fichier `compte.css` (à la racine)
+
+```css
+.compte-page-body {
+    background-color: var(--bg-gray);
+    min-height: 100vh;
+}
+
+.dashboard-layout {
+    max-width: 1120px;
+    margin: 24px auto;
+    padding: 0 20px 60px 20px;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 24px;
+}
+
+.dashboard-sidebar {
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: fit-content;
+}
+
+.side-tab {
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.side-tab:hover {
+    background-color: #eef9f2;
+    color: #009444;
+}
+
+.side-tab.active {
+    background-color: #009444;
+    color: #ffffff;
+}
+
+.card-box {
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.card-box h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+}
+
+.profile-banner {
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.big-avatar {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background-color: #009444;
+    color: #ffffff;
+    font-size: 1.8rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.followers-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.stat-pill {
+    background-color: #eef9f2;
+    color: #00662f;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+/* Porte-monnaie */
+.wallet-hero {
+    background: linear-gradient(135deg, #009444, #006b31);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 18px;
+}
+
+.wallet-hero h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 8px 0 18px 0;
+}
+
+.wallet-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-white-pill {
+    background-color: #ffffff;
+    color: #009444;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.btn-outline-white {
+    background-color: transparent;
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.panel-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.ad-row-item, .tx-row-item {
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.94rem;
+}
+
+.info-line span {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+@media (max-width: 780px) {
+    .dashboard-layout, .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+}
