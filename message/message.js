@@ -149,3 +149,13 @@ document.getElementById("btnBackMobile").addEventListener("click", () => {
 
 // Initialisation
 selectConversation(1);
+
+// Vérification de sécurité
+const loggedUser = JSON.parse(localStorage.getItem('gsd_user'));
+if (!loggedUser) {
+    window.location.replace('../page connexion/login.html');
+}
+
+
+
+
