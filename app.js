@@ -52,7 +52,7 @@ if (currentUser) {
         const dropdownWrapper = document.createElement('div');
         dropdownWrapper.className = 'profile-dropdown-wrapper';
 
-        dropdownWrapper.innerHTML = `
+                dropdownWrapper.innerHTML = `
             <a href="#" class="action-item profile-trigger" aria-label="Mon compte">
                 <span class="online-dot"></span>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -62,62 +62,63 @@ if (currentUser) {
             </a>
 
             <div class="profile-dropdown-menu">
-                <!-- Carte Pseudo (numéro masqué) -->
-                <div class="dd-user-card">
+                <!-- Carte Pseudo cliquable vers le profil -->
+                <a href="compte.html?tab=profil" class="dd-user-card" style="text-decoration:none;">
                     <div class="dd-user-left">
                         <div class="dd-avatar">${initial}</div>
                         <div>
                             <span class="dd-username">${pseudo}</span>
-                            <span class="dd-privacy">🔒 Numéro masqué</span>
+                            <span class="dd-privacy">🔒 Numéro masqué · Voir profil</span>
                         </div>
                     </div>
                     <span>›</span>
-                </div>
+                </a>
 
-                <!-- Porte-monnaie -->
-                <div class="dd-wallet-card">
+                <!-- Porte-monnaie cliquable -->
+                <a href="compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none;">
                     <div>
                         <span>Porte-monnaie</span>
-                        <strong>0 GNF</strong>
+                        <strong id="ddWalletAmount">${Number(currentUser.balance || 0).toLocaleString('fr-FR')} GNF</strong>
                         <span>Solde disponible</span>
                     </div>
                     <span>›</span>
-                </div>
+                </a>
 
                 <!-- Mes activités -->
                 <div class="dd-activities-grid">
-                    <a href="#" class="dd-activity-btn">📋 <span>Annonces</span></a>
-                    <a href="#" class="dd-activity-btn">🪙 <span>Transactions</span></a>
+                    <a href="compte.html?tab=annonces" class="dd-activity-btn">📋 <span>Annonces</span></a>
+                    <a href="compte.html?tab=transactions" class="dd-activity-btn">🪙 <span>Transactions</span></a>
                 </div>
 
-                <!-- Mes projets -->
+                <!-- Mes projets adaptés au marché -->
                 <div class="dd-section-title">Mes projets</div>
-                <a href="#" class="dd-link">
-                    <div>🏠 Immobilier <small>Gérer mon dossier locataire</small></div>
+                <a href="compte.html?tab=projets" class="dd-link">
+                    <div>🚗 Véhicules & Pièces <small>Gérer mes alertes auto/moto</small></div>
                     <span>›</span>
                 </a>
-                <a href="#" class="dd-link">
-                    <div>💼 Emploi <small>Candidatures et alertes</small></div>
+                <a href="compte.html?tab=projets" class="dd-link">
+                    <div>📱 Électronique & Tech <small>Suivre mes recherches</small></div>
                     <span>›</span>
                 </a>
-                <a href="#" class="dd-link">
-                    <div>⛱️ Vacances <small>Louer un logement</small></div>
+                <a href="compte.html?tab=projets" class="dd-link">
+                    <div>🏪 Boutique & Grossistes <small>Espace vendeur pro</small></div>
                     <span>›</span>
                 </a>
 
                 <!-- Mon compte -->
                 <div class="dd-section-title">Mon compte</div>
-                <a href="#" class="dd-link">🛡️ Mes informations personnelles <span>›</span></a>
-                <a href="#" class="dd-link">⚙️ Mes paramètres <span>›</span></a>
-                <a href="#" class="dd-link">➕ Nouveautés <span>›</span></a>
+                <a href="compte.html?tab=infos" class="dd-link">🛡️ Mes informations personnelles <span>›</span></a>
+                <a href="compte.html?tab=parametres" class="dd-link">⚙️ Mes paramètres <span>›</span></a>
+                <a href="compte.html?tab=nouveautes" class="dd-link">➕ Nouveautés <span>›</span></a>
 
                 <!-- Boutons bas -->
                 <div class="dd-footer-btns">
-                    <button type="button" class="dd-btn-help">💬 Besoin d'aide ?</button>
+                    <button type="button" class="dd-btn-help" onclick="window.location.href='compte.html?tab=aide'">💬 Besoin d'aide ?</button>
                     <button type="button" class="dd-btn-logout" id="logoutBtn">Me déconnecter</button>
                 </div>
             </div>
         `;
+
 
         loginLink.replaceWith(dropdownWrapper);
 
