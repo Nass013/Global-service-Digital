@@ -30,30 +30,53 @@ const urlParams = new URLSearchParams(window.location.search);
 const initialTab = urlParams.get('tab') || 'profil';
 activateTab(initialTab);
 
-// 1. Remplir Profil & Abonnés
+// 1. Remplir Profil, Photo & Bio
 function renderProfileData() {
     const first = user.firstName || 'Membre';
     const last = user.lastName || '';
     const pseudo = last ? `${first}_${last.charAt(0).toUpperCase()}` : first;
+    const bigAvatar = document.getElementById('bigAvatar');
 
-    document.getElementById('bigAvatar').textContent = first.charAt(0).toUpperCase();
+    if (user.avatarUrl) {
+        bigAvatar.innerHTML = `<img src="${user.avatarUrl}" alt="Photo de profil">`;
+    } else {
+        bigAvatar.textContent = first.charAt(0).toUpperCase();
+    }
+
     document.getElementById('profilePublicName').textContent = pseudo;
     document.getElementById('profileCityText').textContent = `📍 ${user.city || 'Guinée'} · 🔒 Numéro masqué au public`;
-    document.getElementById('profFirstName').value = first;
-    document.getElementById('profLastName').value = last;
+    document.getElementById('profileBioPreview').textContent = user.bio ? `"${user.bio}"` : '';
     document.getElementById('profBio').value = user.bio || '';
 }
 renderProfileData();
 
+// Upload de la photo de profil
+const btnChangePhoto = document.getElementById('btnChangePhoto');
+const avatarFileInput = document.getElementById('avatarFileInput');
+
+btnChangePhoto.addEventListener('click', () => avatarFileInput.click());
+
+avatarFileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+        user.avatarUrl = event.target.result;
+        localStorage.setItem('gsd_user', JSON.stringify(user));
+        renderProfileData();
+    };
+    reader.readAsDataURL(file);
+});
+
+// Enregistrer uniquement la Bio dans Profil
 document.getElementById('editProfilForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    user.firstName = document.getElementById('profFirstName').value.trim();
-    user.lastName = document.getElementById('profLastName').value.trim();
     user.bio = document.getElementById('profBio').value.trim();
     localStorage.setItem('gsd_user', JSON.stringify(user));
     renderProfileData();
-    document.getElementById('profilFeedback').textContent = 'Profil mis à jour avec succès !';
+    document.getElementById('profilFeedback').textContent = 'Bio mise à jour avec succès !';
 });
+
 
 // 2. Porte-monnaie GNF
 function renderWallet() {
@@ -166,19 +189,31 @@ document.getElementById('transactionForm').addEventListener('submit', (e) => {
     e.target.reset();
 });
 
-// 6. Mes informations personnelles (tout ce qui a été mis à l'inscription)
-const infosTable = document.getElementById('personalInfosTable');
-const maskedPhone = user.privatePhone
-    ? user.privatePhone.slice(0, 6) + ' •• •• •• (Masqué aux autres)'
-    : 'Non renseigné';
+// 6. Mes informations personnelles (voir et modifier Nom, Prénom, Email, Ville)
+function renderPersonalInfos() {
+    document.getElementById('infoFirstName').value = user.firstName || '';
+    document.getElementById('infoLastName').value = user.lastName || '';
+    document.getElementById('infoEmail').value = user.email || user.identifier || '';
+    if (user.city) {
+        document.getElementById('infoCity').value = user.city;
+    }
+    const maskedPhone = user.privatePhone
+        ? user.privatePhone.slice(0, 6) + ' •• •• •• (Masqué aux autres)'
+        : 'Non renseigné';
+    document.getElementById('privatePhoneDisplay').textContent = maskedPhone;
+}
+renderPersonalInfos();
 
-infosTable.innerHTML = `
-    <div class="info-line"><span>Nom</span><strong>${user.lastName || '-'}</strong></div>
-    <div class="info-line"><span>Prénom</span><strong>${user.firstName || '-'}</strong></div>
-    <div class="info-line"><span>Adresse e-mail</span><strong>${user.email || user.identifier || '-'}</strong></div>
-    <div class="info-line"><span>Ville / Préfecture</span><strong>${user.city || '-'}</strong></div>
-    <div class="info-line"><span>Téléphone (validation)</span><strong style="color:#009444;">${maskedPhone}</strong></div>
-`;
+document.getElementById('personalInfosForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    user.firstName = document.getElementById('infoFirstName').value.trim();
+    user.lastName = document.getElementById('infoLastName').value.trim();
+    user.email = document.getElementById('infoEmail').value.trim();
+    user.city = document.getElementById('infoCity').value;
+    localStorage.setItem('gsd_user', JSON.stringify(user));
+    renderProfileData();
+    document.getElementById('infosFeedback').textContent = 'Informations personnelles enregistrées !';
+});
 
 // Déconnexion
 document.getElementById('btnLogoutTab').addEventListener('click', () => {
