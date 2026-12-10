@@ -10,11 +10,12 @@
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
     <script>
-        if (!localStorage.getItem('gsd_user')) {
-            window.location.replace('../page%20connexion/login.html');
+        const user = JSON.parse(localStorage.getItem('gsd_user'));
+        // Si aucun utilisateur valide n'est connecté, redirection immédiate
+        if (!user || !user.email) {
+            window.location.href = '../page%20connexion/login.html';
         }
     </script>
-
 </head>
 <body class="msg-body">
 
