@@ -218,16 +218,20 @@ document.getElementById('personalInfosForm').addEventListener('submit', (e) => {
         city: document.getElementById('infoCity').value
     };
 
-    // Génération d'un code à 6 chiffres
+    // Vérifie qu'un numéro de téléphone est bien associé au compte
+    if (!user.privatePhone) {
+        alert("Aucun numéro de téléphone n'est enregistré sur ce compte pour recevoir le SMS.");
+        return;
+    }
+
+    // Génération d'un code à 6 chiffres envoyé uniquement par SMS
     generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    const destination = user.privatePhone
-        ? `SMS au ${user.privatePhone} et par e-mail à ${user.email}`
-        : `e-mail à ${user.email}`;
-
     document.getElementById('otpSentInfo').innerHTML =
-        `Un code de confirmation a été envoyé par <strong>${destination}</strong>.<br>` +
-        `<span style="color:#009444; font-size:0.8rem;">(Mode test : votre code est <strong>${generatedOtp}</strong>)</span>`;
+        `Un code SMS de confirmation a été envoyé au numéro <strong>${user.privatePhone}</strong>.<br>` +
+        `<span style="color:#009444; font-size:0.8rem;">(Mode test : votre code SMS est <strong>${generatedOtp}</strong>)</span>`;
+
+
 
     document.getElementById('otpErrorMsg').textContent = '';
     document.getElementById('otpCodeInput').value = '';
