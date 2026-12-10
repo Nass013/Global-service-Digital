@@ -18,14 +18,16 @@ const toggleRegisterBtn = document.getElementById('toggleRegisterBtn');
 const authFeedback = document.getElementById('authFeedback');
 
 let isRegisterMode = false;
+window.signupOtpCode = null;
 
-// Clic sur le bouton "S'inscrire" (juste sous Continuer)
+// Clic sur le bouton "S'inscrire"
 toggleRegisterBtn.addEventListener('click', () => {
     isRegisterMode = !isRegisterMode;
     authFeedback.textContent = '';
+    window.signupOtpCode = null;
+    document.getElementById('registerOtpBox').classList.add('hidden');
 
     if (isRegisterMode) {
-        // Affichage de tous les champs d'inscription
         authTitle.textContent = 'Créer un compte sur Global Service Digital';
         registerExtraFields.classList.remove('hidden');
         registerConfirmFields.classList.remove('hidden');
@@ -44,7 +46,6 @@ toggleRegisterBtn.addEventListener('click', () => {
         continueBtn.textContent = 'Valider mon inscription';
         toggleRegisterBtn.textContent = 'Déjà inscrit ? Se connecter';
     } else {
-        // Retour au formulaire de connexion
         authTitle.textContent = 'Connectez-vous à votre compte Global Service Digital';
         registerExtraFields.classList.add('hidden');
         registerConfirmFields.classList.add('hidden');
@@ -65,7 +66,7 @@ toggleRegisterBtn.addEventListener('click', () => {
     }
 });
 
-// Envoi du formulaire (Connexion ou Inscription)
+// Envoi du formulaire (Connexion ou Inscription avec confirmation SMS)
 authForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const email = emailInput.value.trim();
@@ -85,42 +86,64 @@ authForm.addEventListener('submit', (e) => {
             return;
         }
 
+        const phone = phoneInput.value.trim();
+        const otpBox = document.getElementById('registerOtpBox');
+        const otpInput = document.getElementById('registerOtpInput');
+
+        // Étape 1 : Envoi du code SMS sur le numéro de téléphone
+        if (!window.signupOtpCode) {
+            window.signupOtpCode = Math.floor(100000 + Math.random() * 900000).toString();
+            otpBox.classList.remove('hidden');
+            otpInput.required = true;
+            document.getElementById('registerOtpText').innerHTML =
+                `Code envoyé par SMS au <strong>${phone}</strong>.<br>` +
+                `<span style="color:#009444;">(Mode test : code <strong>${window.signupOtpCode}</strong>)</span>`;
+            continueBtn.textContent = 'Confirmer le code SMS';
+            authFeedback.textContent = '';
+            return;
+        }
+
+        // Étape 2 : Vérification du code SMS saisi
+        if (otpInput.value.trim() !== window.signupOtpCode) {
+            authFeedback.className = 'auth-feedback error';
+            authFeedback.textContent = 'Code SMS incorrect ! Vérifiez le numéro saisi.';
+            return;
+        }
+
+        // Étape 3 : Création définitive du compte (numéro gardé privé)
         const lastName = lastNameInput.value.trim();
         const firstName = firstNameInput.value.trim();
-        const phone = phoneInput.value.trim();
         const city = cityInput.value;
 
-        // Nom public affiché aux autres (ex: "Mamadou D.") — sans numéro
-        const publicName = `${firstName} ${lastName.charAt(0).toUpperCase()}.`;
-
         const userData = {
-            publicName,
+            publicName: `${firstName} ${lastName.charAt(0).toUpperCase()}.`,
             firstName,
             lastName,
-            privatePhone: phone, // Strictement privé : validation uniquement
+            privatePhone: phone,
             city,
             email,
             password
         };
 
         localStorage.setItem('gsd_user', JSON.stringify(userData));
+        window.signupOtpCode = null;
 
         authFeedback.className = 'auth-feedback success';
-        authFeedback.textContent = `Compte créé avec succès ! Bienvenue ${firstName}...`;
+        authFeedback.textContent = `Numéro vérifié ! Bienvenue ${firstName}...`;
         setTimeout(() => {
-            window.location.href = 'index.html';
+            window.location.href = '../index.html';
         }, 1200);
     } else {
         const savedUser = JSON.parse(localStorage.getItem('gsd_user'));
         if (
             savedUser &&
-            (savedUser.email === email || savedUser.phone === email) &&
+            (savedUser.email === email || savedUser.privatePhone === email) &&
             savedUser.password === password
         ) {
             authFeedback.className = 'auth-feedback success';
-            authFeedback.textContent = `Connexion réussie ! Bon retour ${savedUser.firstName || savedUser.fullName}...`;
+            authFeedback.textContent = `Connexion réussie ! Bon retour ${savedUser.firstName || savedUser.publicName}...`;
             setTimeout(() => {
-                window.location.href = 'index.html';
+                window.location.href = '../index.html';
             }, 1000);
         } else {
             authFeedback.className = 'auth-feedback error';
@@ -131,13 +154,13 @@ authForm.addEventListener('submit', (e) => {
 
 // Boutons sociaux
 document.getElementById('btnGoogle').addEventListener('click', () => {
-    const userData = { fullName: 'Utilisateur Google', firstName: 'Utilisateur', email: 'google@gsd.gn', password: '' };
+    const userData = { publicName: 'Utilisateur G.', firstName: 'Utilisateur', email: 'google@gsd.gn', password: '' };
     localStorage.setItem('gsd_user', JSON.stringify(userData));
-    window.location.href = 'index.html';
+    window.location.href = '../index.html';
 });
 
 document.getElementById('btnApple').addEventListener('click', () => {
-    const userData = { fullName: 'Utilisateur Apple', firstName: 'Utilisateur', email: 'apple@gsd.gn', password: '' };
+    const userData = { publicName: 'Utilisateur A.', firstName: 'Utilisateur', email: 'apple@gsd.gn', password: '' };
     localStorage.setItem('gsd_user', JSON.stringify(userData));
-    window.location.href = 'index.html';
+    window.location.href = '../index.html';
 });
