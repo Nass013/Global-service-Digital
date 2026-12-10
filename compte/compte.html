@@ -17,9 +17,10 @@
 </head>
 <body class="compte-page-body">
 
+    <!-- En-tête épuré avec uniquement le logo -->
     <header class="navbar">
         <div class="navbar-top">
-            <a href="../index.html" class="logo">
+            <a href="../index.html" class="logo" title="Retour à l'accueil">
                 <img src="../images/logo.png" alt="Logo Global Service Digital">
             </a>
         </div>
@@ -40,13 +41,18 @@
         <!-- Contenu dynamique à droite -->
         <section class="dashboard-content">
 
-            <!-- 1. MON PROFIL & ABONNÉS -->
+            <!-- 1. MON PROFIL & ABONNÉS (Photo + Bio uniquement) -->
             <div class="tab-panel" id="tab-profil">
                 <div class="profile-banner">
-                    <div class="big-avatar" id="bigAvatar">B</div>
+                    <div class="avatar-upload-box">
+                        <div class="big-avatar" id="bigAvatar">B</div>
+                        <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
+                        <button type="button" class="btn-change-photo" id="btnChangePhoto">📷 Changer la photo</button>
+                    </div>
                     <div class="profile-stats-box">
                         <h2 id="profilePublicName">Bintou_B</h2>
                         <p id="profileCityText">📍 Conakry, Guinée · 🔒 Numéro masqué au public</p>
+                        <p id="profileBioPreview" class="bio-preview-text"></p>
                         <div class="followers-row">
                             <div class="stat-pill"><strong id="followersCount">24</strong> Abonnés</div>
                             <div class="stat-pill"><strong id="followingCount">11</strong> Abonnements</div>
@@ -56,23 +62,13 @@
                 </div>
 
                 <div class="card-box">
-                    <h3>Modifier mon profil public</h3>
+                    <h3>Modifier ma présentation vendeur</h3>
                     <form id="editProfilForm">
-                        <div class="form-row-2">
-                            <div class="input-block">
-                                <label>Prénom</label>
-                                <input type="text" id="profFirstName" required>
-                            </div>
-                            <div class="input-block">
-                                <label>Nom</label>
-                                <input type="text" id="profLastName" required>
-                            </div>
-                        </div>
                         <div class="input-block">
-                            <label>Bio / Présentation vendeur</label>
+                            <label for="profBio">Bio / Présentation vendeur</label>
                             <input type="text" id="profBio" placeholder="Ex: Vente de produits de qualité à Conakry...">
                         </div>
-                        <button type="submit" class="btn-continue">Enregistrer le profil</button>
+                        <button type="submit" class="btn-continue">Enregistrer la bio</button>
                         <p class="auth-feedback success" id="profilFeedback"></p>
                     </form>
                 </div>
@@ -112,7 +108,7 @@
             <div class="tab-panel hidden" id="tab-annonces">
                 <div class="panel-header-row">
                     <h2>Mes annonces publiées</h2>
-                    <button type="button" class="btn-continue" style="width:auto; padding:10px 20px;" id="btnNewAdQuick">+ Nouvelle annonce</button>
+                    <button type="button" class="btn-continue" id="btnNewAdQuick">+ Nouvelle annonce</button>
                 </div>
                 <div id="myAdsList" class="ads-grid-list"></div>
             </div>
@@ -165,3 +161,71 @@
                         <h3>🏪 Boutique & Grossistes</h3>
                         <p>Créez votre vitrine professionnelle pour vendre en gros et au détail partout en Guinée.</p>
                         <button type="button" class="btn-register-outline" onclick="alert('Demande de vitrine pro enregistrée !')">Ouvrir ma boutique</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. MES INFOS PERSONNELLES (Nom, Prénom, Email, Ville + Téléphone masqué) -->
+            <div class="tab-panel hidden" id="tab-infos">
+                <div class="card-box">
+                    <h3>Mes informations personnelles</h3>
+                    <p class="privacy-note" style="margin-bottom:16px;">🔒 Votre numéro de téléphone reste strictement privé et invisible pour les autres membres.</p>
+                    <form id="personalInfosForm">
+                        <div class="form-row-2">
+                            <div class="input-block">
+                                <label for="infoFirstName">Prénom</label>
+                                <input type="text" id="infoFirstName" required>
+                            </div>
+                            <div class="input-block">
+                                <label for="infoLastName">Nom</label>
+                                <input type="text" id="infoLastName" required>
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                                                <div class="input-block">
+                                <label for="infoEmail">Adresse e-mail</label>
+                                <input type="email" id="infoEmail" required>
+                            </div>
+                            <div class="input-block">
+                                <label for="infoCity">Ville / Préfecture</label>
+                                <select id="infoCity">
+                                    <option value="Conakry">Conakry</option>
+                                    <option value="Kindia">Kindia</option>
+                                    <option value="Labé">Labé</option>
+                                    <option value="Kankan">Kankan</option>
+                                    <option value="N'Zérékoré">N'Zérékoré</option>
+                                    <option value="Mamou">Mamou</option>
+                                    <option value="Boké">Boké</option>
+                                    <option value="Faranah">Faranah</option>
+                                    <option value="Coyah">Coyah</option>
+                                    <option value="Dubréka">Dubréka</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="info-line" style="margin-bottom:16px;">
+                            <span>Numéro de téléphone (validation)</span>
+                            <strong id="privatePhoneDisplay" style="color:#009444;"></strong>
+                        </div>
+                        <button type="submit" class="btn-continue">Mettre à jour mes informations</button>
+                        <p class="auth-feedback success" id="infosFeedback"></p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 7. PARAMÈTRES & AIDE -->
+            <div class="tab-panel hidden" id="tab-parametres">
+                <div class="card-box">
+                    <h3>Paramètres & Sécurité</h3>
+                    <p style="margin-bottom:12px;">✔️ Protection du numéro de téléphone : <strong>Activée</strong></p>
+                    <p style="margin-bottom:16px;">✔️ Notifications de messagerie : <strong>Activées</strong></p>
+                    <button type="button" class="dd-btn-logout" style="max-width:240px;" id="btnLogoutTab">Me déconnecter</button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="compte.js"></script>
+</body>
+</html>
+
