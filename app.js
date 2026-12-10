@@ -12,7 +12,6 @@ function getConnectedUser() {
 
 const currentUser = getConnectedUser();
 
-// Redirection vers la page de connexion
 function goToLogin(e) {
     if (e) e.preventDefault();
     window.location.href = 'page%20connexion/login.html';
@@ -41,52 +40,92 @@ actionLinks.forEach((link) => {
     }
 });
 
-// 3. Si l'utilisateur EST connecté : afficher uniquement l'icône profil + menu au survol
+// 3. Remplacer "Bintou (Déconnexion)" par l'icône seule + le menu déroulant complet au survol
 if (currentUser) {
     const loginLink = document.getElementById('loginNavLink') || actionLinks[actionLinks.length - 1];
     if (loginLink) {
-        const displayName = currentUser.firstName || currentUser.fullName || 'Mon profil';
-        const userCity = currentUser.city || 'Guinée';
+        const firstName = currentUser.firstName || 'Membre';
+        const lastName = currentUser.lastName || '';
+        const pseudo = lastName ? `${firstName}_${lastName.charAt(0).toUpperCase()}` : firstName;
+        const initial = firstName.charAt(0).toUpperCase();
 
-        // Création du conteneur avec menu déroulant au survol
         const dropdownWrapper = document.createElement('div');
         dropdownWrapper.className = 'profile-dropdown-wrapper';
 
         dropdownWrapper.innerHTML = `
-            <a href="#" class="action-item profile-trigger" aria-label="Menu profil">
+            <a href="#" class="action-item profile-trigger" aria-label="Mon compte">
                 <span class="online-dot"></span>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                     <circle cx="12" cy="7" r="4"></circle>
                 </svg>
-                <span>Profil ▾</span>
             </a>
 
             <div class="profile-dropdown-menu">
-                <div class="dropdown-header">
-                    <span class="dropdown-user-name">${displayName}</span>
-                    <span class="dropdown-user-city">📍 ${userCity}</span>
+                <!-- Carte Pseudo (numéro masqué) -->
+                <div class="dd-user-card">
+                    <div class="dd-user-left">
+                        <div class="dd-avatar">${initial}</div>
+                        <div>
+                            <span class="dd-username">${pseudo}</span>
+                            <span class="dd-privacy">🔒 Numéro masqué</span>
+                        </div>
+                    </div>
+                    <span>›</span>
                 </div>
-                <a href="profil.html" class="dropdown-item">👤 Mon profil</a>
-                <a href="mes-annonces.html" class="dropdown-item">📦 Mes annonces</a>
-                <a href="message/message.html" class="dropdown-item">💬 Messages</a>
-                <a href="parametres.html" class="dropdown-item">⚙️ Paramètres</a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item logout-item" id="logoutBtn">🚪 Se déconnecter</a>
+
+                <!-- Porte-monnaie -->
+                <div class="dd-wallet-card">
+                    <div>
+                        <span>Porte-monnaie</span>
+                        <strong>0 GNF</strong>
+                        <span>Solde disponible</span>
+                    </div>
+                    <span>›</span>
+                </div>
+
+                <!-- Mes activités -->
+                <div class="dd-activities-grid">
+                    <a href="#" class="dd-activity-btn">📋 <span>Annonces</span></a>
+                    <a href="#" class="dd-activity-btn">🪙 <span>Transactions</span></a>
+                </div>
+
+                <!-- Mes projets -->
+                <div class="dd-section-title">Mes projets</div>
+                <a href="#" class="dd-link">
+                    <div>🏠 Immobilier <small>Gérer mon dossier locataire</small></div>
+                    <span>›</span>
+                </a>
+                <a href="#" class="dd-link">
+                    <div>💼 Emploi <small>Candidatures et alertes</small></div>
+                    <span>›</span>
+                </a>
+                <a href="#" class="dd-link">
+                    <div>⛱️ Vacances <small>Louer un logement</small></div>
+                    <span>›</span>
+                </a>
+
+                <!-- Mon compte -->
+                <div class="dd-section-title">Mon compte</div>
+                <a href="#" class="dd-link">🛡️ Mes informations personnelles <span>›</span></a>
+                <a href="#" class="dd-link">⚙️ Mes paramètres <span>›</span></a>
+                <a href="#" class="dd-link">➕ Nouveautés <span>›</span></a>
+
+                <!-- Boutons bas -->
+                <div class="dd-footer-btns">
+                    <button type="button" class="dd-btn-help">💬 Besoin d'aide ?</button>
+                    <button type="button" class="dd-btn-logout" id="logoutBtn">Me déconnecter</button>
+                </div>
             </div>
         `;
 
-        // Remplace l'ancien lien "Se connecter" par ce menu propre
         loginLink.replaceWith(dropdownWrapper);
 
-        // Empêcher le saut en haut de page au clic sur l'icône profil
         dropdownWrapper.querySelector('.profile-trigger').addEventListener('click', (e) => {
             e.preventDefault();
         });
 
-        // Action du bouton "Se déconnecter"
-        document.getElementById('logoutBtn').addEventListener('click', (e) => {
-            e.preventDefault();
+        document.getElementById('logoutBtn').addEventListener('click', () => {
             localStorage.removeItem('gsd_user');
             window.location.reload();
         });
