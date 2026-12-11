@@ -93,6 +93,10 @@
                         <button type="button" class="btn-circle-icon" id="btnMainFav" title="Ajouter aux favoris"></button>
                     </div>
                     <div id="detailImageContainer" class="detail-img-holder"></div>
+                <!-- Flèches de défilement et compteur (max 3 photos) -->
+                    <button type="button" class="gallery-nav-btn gallery-prev" id="btnPrevPhoto" style="display:none;">‹</button>
+                    <button type="button" class="gallery-nav-btn gallery-next" id="btnNextPhoto" style="display:none;">›</button>
+                    <span class="gallery-counter" id="galleryCounter" style="display:none;">1 / 1</span>
                 </div>
 
                 <!-- Titre & Prix -->
@@ -209,6 +213,12 @@
             </aside>
         </div>
     </main>
+        <!-- Lightbox Zoom plein écran -->
+    <div class="zoom-lightbox" id="zoomLightbox">
+        <button type="button" class="zoom-close-btn" id="closeZoomBtn">✕ Fermer</button>
+        <img id="zoomLightboxImg" src="" alt="Zoom photo">
+        <span class="zoom-hint">🔍 Cliquez sur la photo pour zoomer / dézoomer</span>
+    </div>
     <script src="../navbar.js"></script>
     <script src="detail.js"></script>
 </body>
