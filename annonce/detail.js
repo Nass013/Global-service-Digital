@@ -146,27 +146,27 @@ function renderDetailFavs() {
     });
 }
 
-renderDetailFavs();
-document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#stickyFavBtn, #btnMainFav');
-    if (!btn) return;
-    
-    e.preventDefault();
-    e.stopPropagation();
-    
-    if (!requireLogin(e)) return;
-    isAdFav = !isAdFav;
-    renderDetailFavs();
+// 6. Boutons Favoris en vert (#009444) - même logique que l'accueil
+const heartOutline = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+const heartFilled = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#009444" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
 
-    try {
-        const lightAd = { ...selectedAd, photo: '' };
-        if (isAdFav) {
-            savedFavs.unshift(lightAd);
-        } else {
-            savedFavs = savedFavs.filter(item => String(item.id) !== String(selectedAd.id));
-        }
-        localStorage.setItem('gsd_favorites', JSON.stringify(savedFavs));
-    } catch (err) {
-        console.warn('Mémoire locale pleine');
-    }
+const detailFavBtns = [document.getElementById('stickyFavBtn'), document.getElementById('btnMainFav')];
+
+detailFavBtns.forEach(btn => {
+    if (!btn) return;
+    btn.innerHTML = heartOutline;
+    btn.dataset.liked = 'false';
+
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!requireLogin(e)) return;
+        const isLiked = btn.dataset.liked === 'true';
+        const nextState = isLiked ? 'false' : 'true';
+
+        detailFavBtns.forEach(b => {
+            if (!b) return;
+            b.dataset.liked = nextState;
+            b.innerHTML = nextState === 'true' ? heartFilled : heartOutline;
+        });
+    });
 });
