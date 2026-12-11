@@ -117,3 +117,59 @@ document.getElementById('sideBuyBtn').addEventListener('click', (e) => {
         window.location.href = '../compte/compte.html?tab=transactions';
     }
 });
+// 1. Bouton Partager l'annonce (copie le lien ou ouvre le partage)
+const btnShareAd = document.getElementById('btnShareAd');
+if (btnShareAd) {
+    btnShareAd.addEventListener('click', () => {
+        const shareUrl = window.location.href;
+        if (navigator.share) {
+            navigator.share({
+                title: selectedAd.title + ' - Global Service Digital',
+                text: 'Regarde cette annonce en Guinée : ' + selectedAd.title + ' à ' + Number(selectedAd.price).toLocaleString('fr-FR') + ' GNF',
+                url: shareUrl
+            });
+        } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(shareUrl);
+            alert('🔗 Lien de l\'annonce copié ! Vous pouvez le coller et l\'envoyer.');
+        } else {
+            alert('Lien de l\'annonce : ' + shareUrl);
+        }
+    });
+}
+
+// 2. Boutons Favoris en vert (#009444) + sauvegarde dans localStorage
+let savedFavs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+let isAdFav = savedFavs.some(item => item.id === selectedAd.id);
+
+const favButtons = [document.getElementById('stickyFavBtn'), document.getElementById('btnMainFav')];
+
+function updateFavHearts() {
+    favButtons.forEach(btn => {
+        if (!btn) return;
+        const path = btn.querySelector('path');
+        if (path) {
+            path.setAttribute('fill', isAdFav ? '#009444' : 'none');
+        } else {
+            btn.style.color = '#009444';
+            btn.textContent = isAdFav ? '💚' : '♡';
+        }
+    });
+}
+
+updateFavHearts();
+
+favButtons.forEach(btn => {
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+        if (!requireLogin(e)) return;
+        isAdFav = !isAdFav;
+
+        if (isAdFav) {
+            savedFavs.unshift(selectedAd);
+        } else {
+            savedFavs = savedFavs.filter(item => item.id !== selectedAd.id);
+        }
+        localStorage.setItem('gsd_favorites', JSON.stringify(savedFavs));
+        updateFavHearts();
+    });
+});
