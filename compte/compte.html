@@ -134,6 +134,16 @@
                         </div>
                         <button type="submit" class="btn-continue">Envoyer le paiement</button>
                         <p class="auth-feedback" id="txFeedback"></p>
+                        <div id="txOtpBox" class="otp-box" style="display: none;">
+                            <p class="otp-title">🔐 Validation du paiement par SMS</p>
+                            <p id="txOtpInfo" class="otp-desc"></p>
+                            <div class="otp-input-row">
+                                <input type="text" id="txOtpInput" maxlength="6" placeholder="Code à 6 chiffres">
+                                <button type="button" class="btn-continue" id="btnConfirmTxOtp" style="width: auto; padding: 11px 20px;">Valider le paiement</button>
+                            </div>
+                            <small id="txOtpError" style="color: #d93025; font-weight: 700; display: block; margin-top: 6px;"></small>
+                        </div>
+
                     </form>
                 </div>
 
