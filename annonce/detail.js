@@ -48,19 +48,35 @@ document.getElementById('remiseCityText').textContent = `À ${selectedAd.city} �
 document.getElementById('locFullText').textContent = fullLoc;
 document.getElementById('mapPinCity').textContent = selectedAd.city;
 
-// 2. Informations du vendeur (numéro masqué)
+// 2. Informations du vendeur (Photo de profil si disponible + clic vers le profil)
 const sellerName = selectedAd.sellerName || 'Membre_GSD';
 const sellerInit = sellerName.charAt(0).toUpperCase();
 const sellerRating = `★ ${selectedAd.rating || '5 (12)'}`;
 
-document.getElementById('sideSellerAvatar').textContent = sellerInit;
+const currentPseudo = currentUser
+    ? (currentUser.lastName ? `${currentUser.firstName}_${currentUser.lastName.charAt(0).toUpperCase()}` : currentUser.firstName)
+    : '';
+const sellerPhoto = selectedAd.sellerAvatar || (currentUser && currentPseudo === sellerName ? currentUser.avatarUrl : '');
+
+const sellerAvatarHtml = sellerPhoto
+    ? `<img src="${sellerPhoto}" alt="${sellerName}">`
+    : sellerInit;
+
+document.getElementById('sideSellerAvatar').innerHTML = sellerAvatarHtml;
 document.getElementById('sideSellerName').textContent = sellerName;
 document.getElementById('sideSellerRating').textContent = sellerRating;
 
-document.getElementById('bottomSellerAvatar').textContent = sellerInit;
+document.getElementById('bottomSellerAvatar').innerHTML = sellerAvatarHtml;
 document.getElementById('bottomSellerName').textContent = sellerName;
 document.getElementById('bottomSellerRating').textContent = sellerRating;
 document.getElementById('otherAdsTitle').textContent = `Les annonces de ${sellerName}`;
+
+document.querySelectorAll('.seller-card-top, .seller-left-info').forEach(el => {
+    el.addEventListener('click', (e) => {
+        if (!requireLogin(e)) return;
+        window.location.href = '../compte/compte.html?tab=profil';
+    });
+});
 
 // 3. Barre fixe au défilement
 window.addEventListener('scroll', () => {
@@ -126,7 +142,7 @@ if (btnShareAd && shareDropdown) {
     const pageUrl = encodeURIComponent(window.location.href);
     const shareText = encodeURIComponent(`Découvrez "${selectedAd.title}" à ${Number(selectedAd.price).toLocaleString('fr-FR')} GNF sur Global Service Digital : `);
 
-    document.getElementById('shareWhatsapp').href = `https://whatsapp.com{shareText}${pageUrl}`;
+    document.getElementById('shareWhatsapp').href = `https://wa.me{shareText}${pageUrl}`;
     document.getElementById('shareFacebook').href = `https://facebook.com{pageUrl}`;
     document.getElementById('shareMail').href = `mailto:?subject=${encodeURIComponent(selectedAd.title)}&body=${shareText}${pageUrl}`;
 
@@ -150,26 +166,12 @@ if (btnShareAd && shareDropdown) {
         shareDropdown.classList.remove('open');
     });
 }
+
 // 6. Boutons Favoris en vert (#009444)
-const greenHeartOutline = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
-const greenHeartFilled = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#009444" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
-
-let savedFavs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
-let isAdFav = savedFavs.some(item => String(item.id) === String(selectedAd.id));
-const favBtns = [document.getElementById('stickyFavBtn'), document.getElementById('btnMainFav')];
-
-function renderDetailFavs() {
-    favBtns.forEach(btn => {
-        if (btn) btn.innerHTML = isAdFav ? greenHeartFilled : greenHeartOutline;
-    });
-}
-
-// 6. Boutons Favoris en vert (#009444) - même logique que l'accueil
 const heartOutline = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
 const heartFilled = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#009444" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
 
 const detailFavBtns = [document.getElementById('stickyFavBtn'), document.getElementById('btnMainFav')];
-
 detailFavBtns.forEach(btn => {
     if (!btn) return;
     btn.innerHTML = heartOutline;
@@ -180,7 +182,6 @@ detailFavBtns.forEach(btn => {
         if (!requireLogin(e)) return;
         const isLiked = btn.dataset.liked === 'true';
         const nextState = isLiked ? 'false' : 'true';
-
         detailFavBtns.forEach(b => {
             if (!b) return;
             b.dataset.liked = nextState;
