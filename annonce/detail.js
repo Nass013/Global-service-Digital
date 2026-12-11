@@ -154,11 +154,8 @@ favBtns.forEach(btn => {
         e.stopPropagation();
         if (!requireLogin(e)) return;
         isAdFav = !isAdFav;
-        
-        // 1. On remplit le cœur en vert immédiatement
         renderDetailFavs();
 
-        // 2. On sauvegarde l'annonce sans surcharger la mémoire du navigateur
         try {
             const lightAd = { ...selectedAd, photo: '' };
             if (isAdFav) {
