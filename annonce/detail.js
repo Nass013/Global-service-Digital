@@ -154,12 +154,21 @@ favBtns.forEach(btn => {
         e.stopPropagation();
         if (!requireLogin(e)) return;
         isAdFav = !isAdFav;
-        if (isAdFav) {
-            savedFavs.unshift(selectedAd);
-        } else {
-            savedFavs = savedFavs.filter(item => String(item.id) !== String(selectedAd.id));
-        }
-        localStorage.setItem('gsd_favorites', JSON.stringify(savedFavs));
+        
+        // 1. On remplit le cœur en vert immédiatement
         renderDetailFavs();
+
+        // 2. On sauvegarde l'annonce sans surcharger la mémoire du navigateur
+        try {
+            const lightAd = { ...selectedAd, photo: '' };
+            if (isAdFav) {
+                savedFavs.unshift(lightAd);
+            } else {
+                savedFavs = savedFavs.filter(item => String(item.id) !== String(selectedAd.id));
+            }
+            localStorage.setItem('gsd_favorites', JSON.stringify(savedFavs));
+        } catch (err) {
+            console.warn('Mémoire locale pleine');
+        }
     });
 });
