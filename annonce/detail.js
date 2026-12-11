@@ -147,25 +147,26 @@ function renderDetailFavs() {
 }
 
 renderDetailFavs();
-
-favBtns.forEach(btn => {
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#stickyFavBtn, #btnMainFav');
     if (!btn) return;
-    btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!requireLogin(e)) return;
-        isAdFav = !isAdFav;
-        renderDetailFavs();
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!requireLogin(e)) return;
+    isAdFav = !isAdFav;
+    renderDetailFavs();
 
-        try {
-            const lightAd = { ...selectedAd, photo: '' };
-            if (isAdFav) {
-                savedFavs.unshift(lightAd);
-            } else {
-                savedFavs = savedFavs.filter(item => String(item.id) !== String(selectedAd.id));
-            }
-            localStorage.setItem('gsd_favorites', JSON.stringify(savedFavs));
-        } catch (err) {
-            console.warn('Mémoire locale pleine');
+    try {
+        const lightAd = { ...selectedAd, photo: '' };
+        if (isAdFav) {
+            savedFavs.unshift(lightAd);
+        } else {
+            savedFavs = savedFavs.filter(item => String(item.id) !== String(selectedAd.id));
         }
-    });
+        localStorage.setItem('gsd_favorites', JSON.stringify(savedFavs));
+    } catch (err) {
+        console.warn('Mémoire locale pleine');
+    }
 });
