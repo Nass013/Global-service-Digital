@@ -25,22 +25,16 @@ function goToLogin(e) {
 const btnDeposer = document.getElementById('btnDeposer');
 if (btnDeposer) {
     btnDeposer.addEventListener('click', (e) => {
-        if (!currentUser) {
-            goToLogin(e);
-        } else {
-            window.location.href = 'annonce/deposer.html';
-        }
+        if (!currentUser) goToLogin(e);
+        else window.location.href = 'annonce/deposer.html';
     });
 }
 
 const btnBannerDeposer = document.getElementById('btnBannerDeposer');
 if (btnBannerDeposer) {
     btnBannerDeposer.addEventListener('click', (e) => {
-        if (!currentUser) {
-            goToLogin(e);
-        } else {
-            window.location.href = 'annonce/deposer.html';
-        }
+        if (!currentUser) goToLogin(e);
+        else window.location.href = 'annonce/deposer.html';
     });
 }
 
@@ -48,9 +42,7 @@ const actionLinks = document.querySelectorAll('.user-actions .action-item');
 actionLinks.forEach((link) => {
     const label = link.textContent.trim();
     if (label !== 'Se connecter' && !currentUser) {
-        link.addEventListener('click', (e) => {
-            goToLogin(e);
-        });
+        link.addEventListener('click', (e) => goToLogin(e));
     }
 });
 
@@ -250,11 +242,8 @@ function createLbcCard(ad) {
     });
 
     card.addEventListener('click', (e) => {
-        if (!currentUser) {
-            goToLogin(e);
-        } else {
-            window.location.href = 'message/message.html';
-        }
+        if (!currentUser) goToLogin(e);
+        else window.location.href = 'message/message.html';
     });
 
     return card;
@@ -270,3 +259,125 @@ function renderHomeFeed() {
     const recentSection = document.createElement('section');
     recentSection.className = 'home-block';
     recentSection.innerHTML = `
+        <p style="font-size:0.85rem; color:#4a4a4a; font-weight:700; margin-bottom:2px;">En ce moment sur Global Service Digital</p>
+        <div class="row-header">
+function renderHomeFeed() {
+    const container = document.getElementById('homeFeedSections');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const allAds = getAllAds();
+
+    // Rangée 1 : En ce moment sur Global Service Digital
+    const recentSection = document.createElement('section');
+    recentSection.className = 'home-block';
+
+    const subtitle = document.createElement('p');
+    subtitle.style.cssText = 'font-size:0.85rem; color:#4a4a4a; font-weight:700; margin-bottom:2px;';
+    subtitle.textContent = 'En ce moment sur Global Service Digital';
+
+    const header1 = document.createElement('div');
+    header1.className = 'row-header';
+    header1.innerHTML = '<h3 class="block-title" style="margin-bottom:0;">Annonces à la une en Guinée</h3><button type="button" class="btn-see-more" onclick="filterByCategory(\'ALL\')">Voir plus d\'annonces →</button>';
+
+    const rowRecent = document.createElement('div');
+    rowRecent.className = 'lbc-cards-row';
+    allAds.slice(0, 5).forEach(ad => rowRecent.appendChild(createLbcCard(ad)));
+
+    recentSection.appendChild(subtitle);
+    recentSection.appendChild(header1);
+    recentSection.appendChild(rowRecent);
+    container.appendChild(recentSection);
+
+    // Rangées par catégories
+    const sections = ['Véhicules', 'Électronique', 'Immobilier'];
+    sections.forEach(cat => {
+        const catAds = allAds.filter(a => a.category === cat);
+        if (catAds.length === 0) return;
+
+        const sec = document.createElement('section');
+        sec.className = 'home-block';
+
+        const hdr = document.createElement('div');
+        hdr.className = 'row-header';
+        hdr.innerHTML = `<h3 class="block-title" style="margin-bottom:0;">${cat}</h3><button type="button" class="btn-see-more" onclick="filterByCategory('${cat}')">Voir plus d'annonces →</button>`;
+
+        const grid = document.createElement('div');
+        grid.className = 'lbc-cards-row';
+        catAds.slice(0, 5).forEach(ad => grid.appendChild(createLbcCard(ad)));
+
+        sec.appendChild(hdr);
+        sec.appendChild(grid);
+        container.appendChild(sec);
+    });
+}
+
+renderHomeFeed();
+
+const filteredSection = document.getElementById('filteredResultsSection');
+const filteredTitle = document.getElementById('filteredTitle');
+const filteredGrid = document.getElementById('filteredCardsGrid');
+const homeFeedSections = document.getElementById('homeFeedSections');
+
+window.filterByCategory = function(catName) {
+    const all = getAllAds();
+    const list = catName === 'ALL' ? all : all.filter(a => a.category.toLowerCase() === catName.toLowerCase());
+    filteredTitle.textContent = catName === 'ALL' ? 'Toutes les annonces en Guinée' : catName;
+    filteredGrid.innerHTML = '';
+    list.forEach(ad => filteredGrid.appendChild(createLbcCard(ad)));
+
+    homeFeedSections.classList.add('hidden');
+    filteredSection.classList.remove('hidden');
+};
+
+const btnClearFilter = document.getElementById('btnClearFilter');
+if (btnClearFilter) {
+    btnClearFilter.addEventListener('click', () => {
+        filteredSection.classList.add('hidden');
+        homeFeedSections.classList.remove('hidden');
+    });
+}
+
+document.querySelectorAll('.trend-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+        e.preventDefault();
+        filterByCategory(card.dataset.cat);
+    });
+});
+
+document.querySelectorAll('.categories-nav a').forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const txt = link.textContent.trim();
+        filterByCategory(txt === 'Bons plans !' ? 'ALL' : txt);
+    });
+});
+
+const searchForm = document.getElementById('searchForm');
+const searchInput = document.getElementById('searchInput');
+if (searchForm) {
+    searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = searchInput.value.trim();
+        if (!q) return;
+
+        const recentBox = document.getElementById('recentSearchBox');
+        if (recentBox) {
+            recentBox.innerHTML = `<strong>🔍 Dernière recherche : "${q}"</strong><p>Cliquez pour relancer cette recherche en Guinée</p>`;
+        }
+
+        const results = getAllAds().filter(a =>
+            a.title.toLowerCase().includes(q.toLowerCase()) ||
+            a.city.toLowerCase().includes(q.toLowerCase()) ||
+            a.category.toLowerCase().includes(q.toLowerCase())
+        );
+        filteredTitle.textContent = `Résultats pour "${q}"`;
+        filteredGrid.innerHTML = '';
+        results.forEach(ad => filteredGrid.appendChild(createLbcCard(ad)));
+
+        homeFeedSections.classList.add('hidden');
+        filteredSection.classList.remove('hidden');
+    });
+}
+
+
