@@ -17,18 +17,17 @@ function goToLogin(e) {
     if (e) e.preventDefault();
     window.location.href = 'page%20connexion/login.html';
 }
-
-// 1. Protéger le bouton "Déposer une annonce"
 const btnDeposer = document.getElementById('btnDeposer');
 if (btnDeposer) {
     btnDeposer.addEventListener('click', (e) => {
         if (!currentUser) {
             goToLogin(e);
         } else {
-            window.location.href = 'compte/compte.html?tab=annonces';
+            window.location.href = 'annonce/deposer.html';
         }
     });
 }
+
 
 // 2. Protéger les liens du menu utilisateur (Mes recherches, Favoris, Messages)
 const actionLinks = document.querySelectorAll('.user-actions .action-item');
