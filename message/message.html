@@ -3,94 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Messages - Global Service Digital</title>
+    <title>Messagerie - Global Service Digital</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="message.css">
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
     <script>
-        const user = JSON.parse(localStorage.getItem('gsd_user'));
-        // Si aucun utilisateur valide n'est connecté, redirection immédiate
-        if (!user || !user.email) {
-            window.location.href = '../page%20connexion/login.html';
+        if (!localStorage.getItem('gsd_user')) {
+            window.location.replace('../page%20connexion/login.html');
         }
     </script>
 </head>
 <body class="msg-body">
 
-    <!-- En-tête simplifié avec retour et logo -->
-    <header class="navbar">
-        <div class="navbar-top">
-            <a href="../index.html" class="logo">
-                <img src="../images/logo.png" alt="Logo Global Service Digital">
-            </a>
+    <header class="navbar"></header>
 
-            <h2 class="page-header-title">Messagerie</h2>
-
-            <nav class="user-actions">
-                <a href="../index.html" class="action-item">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                    </svg>
-                    <span>Accueil</span>
-                </a>
-                <a href="page connexion/login.html" class="action-item">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                    <span>Mon compte</span>
-                </a>
-            </nav>
-        </div>
-    </header>
-
-    <!-- Conteneur principal de la messagerie -->
-    <main class="chat-wrapper">
-        
-        <!-- COLONNE GAUCHE : LISTE DES CONVERSATIONS -->
-        <aside class="chat-sidebar" id="chatSidebar">
+    <main class="messenger-container">
+        <!-- Colonne gauche : Liste des discussions -->
+        <aside class="conversations-sidebar">
             <div class="sidebar-header">
-                <h3>Mes discussions</h3>
-                <input type="text" id="searchChat" placeholder="Rechercher un contact ou une annonce...">
+                <h2>Mes discussions</h2>
+                <input type="text" id="searchConvInput" placeholder="Rechercher un contact ou une annonce...">
             </div>
-
-            <div class="conversation-list" id="conversationList">
-                <!-- Généré dynamiquement par messages.js -->
-            </div>
+            <div class="conversations-list" id="conversationsList"></div>
         </aside>
 
-        <!-- COLONNE DROITE : ZONE DE DISCUSSION -->
-        <section class="chat-main" id="chatMain">
-            <!-- Barre de négociation rapide façon Leboncoin / Vinted -->
+        <!-- Colonne droite : Zone de discussion -->
+        <section class="chat-main">
+            <div class="chat-header" id="chatHeader" style="display: none;"></div>
+            <div class="chat-messages" id="chatMessages"></div>
             <div class="offer-pills-bar" id="offerPillsBar" style="display: none;"></div>
-
-                <div class="ad-pill" id="activeAdInfo">
-                    <span class="ad-title">Toyota RAV4 2019</span>
-                    <span class="ad-price">145 000 000 GNF</span>
-                </div>
-            </div>
-
-            <!-- Historique des messages -->
-            <div class="chat-messages" id="chatMessages">
-                <!-- Les bulles de messages s'affichent ici -->
-            </div>
-
-            <!-- Formulaire d'envoi -->
-            <form class="chat-input-area" id="chatForm">
-                <input type="text" id="messageInput" placeholder="Écrivez votre message ici..." autocomplete="off" required>
-                <button type="submit" class="btn-send" aria-label="Envoyer">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                    </svg>
-                </button>
+            <form class="chat-input-area" id="chatInputForm" style="display: none;">
+                <input type="text" id="chatMessageInput" placeholder="Écrivez votre message ou votre offre en GNF..." required>
+                <button type="submit" class="btn-send-msg">➤</button>
             </form>
         </section>
-
     </main>
+
     <script src="../navbar.js"></script>
     <script src="message.js"></script>
 </body>
