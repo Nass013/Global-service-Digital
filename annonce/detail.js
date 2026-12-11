@@ -118,20 +118,38 @@ if (sideBuyBtn) {
     });
 }
 
-// 5. Bouton Partager
+// 5. Menu déroulant de partage (WhatsApp, Facebook, Instagram, Mail, Lien)
 const btnShareAd = document.getElementById('btnShareAd');
-if (btnShareAd) {
-    btnShareAd.addEventListener('click', () => {
-        const shareUrl = window.location.href;
-        if (navigator.share) {
-            navigator.share({ title: selectedAd.title, url: shareUrl });
-        } else if (navigator.clipboard) {
-            navigator.clipboard.writeText(shareUrl);
-            alert('🔗 Lien de l\'annonce copié !');
-        }
+const shareDropdown = document.getElementById('shareDropdown');
+
+if (btnShareAd && shareDropdown) {
+    const pageUrl = encodeURIComponent(window.location.href);
+    const shareText = encodeURIComponent(`Découvrez "${selectedAd.title}" à ${Number(selectedAd.price).toLocaleString('fr-FR')} GNF sur Global Service Digital : `);
+
+    document.getElementById('shareWhatsapp').href = `https://whatsapp.com{shareText}${pageUrl}`;
+    document.getElementById('shareFacebook').href = `https://facebook.com{pageUrl}`;
+    document.getElementById('shareMail').href = `mailto:?subject=${encodeURIComponent(selectedAd.title)}&body=${shareText}${pageUrl}`;
+
+    document.getElementById('shareInstagram').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(window.location.href);
+        alert('Lien copié ! Collez-le dans votre story ou message Instagram.');
+    });
+
+    document.getElementById('shareCopyLink').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(window.location.href);
+        alert('🔗 Lien de l\'annonce copié !');
+        shareDropdown.classList.remove('open');
+    });
+
+    btnShareAd.addEventListener('click', (e) => {
+        e.stopPropagation();
+        shareDropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', () => {
+        shareDropdown.classList.remove('open');
     });
 }
-
 // 6. Boutons Favoris en vert (#009444)
 const greenHeartOutline = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
 const greenHeartFilled = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#009444" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
