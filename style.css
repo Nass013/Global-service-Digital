@@ -761,3 +761,58 @@ body {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+/* Alignement horizontal des catégories dans le header global */
+.categories-nav {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 8px 24px 12px 24px;
+}
+
+.categories-nav ul {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+}
+
+.categories-nav li {
+    display: inline-flex;
+    align-items: center;
+}
+
+.categories-nav a {
+    text-decoration: none;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: color 0.2s;
+}
+
+.categories-nav a:hover,
+.categories-nav a.bons-plans {
+    color: #009444;
+}
+
+.categories-nav .dot {
+    color: #9aa0a6;
+    font-weight: 800;
+    user-select: none;
+}
+
+/* Loupe verte dans la barre de recherche globale */
+#globalSearchForm .search-btn {
+    background-color: #009444;
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
