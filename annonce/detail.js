@@ -24,12 +24,66 @@ if (selectedAd.photo) {
     document.getElementById('stickyThumb').innerHTML = `<img src="${selectedAd.photo}" alt="">`;
 }
 
+// Galerie photo (maximum 3 photos) + défilement + Zoom au clic
+const adPhotos = (selectedAd.photos && selectedAd.photos.length > 0)
+    ? selectedAd.photos.slice(0, 3)
+    : (selectedAd.photo ? [selectedAd.photo] : []);
+
+let currentPhotoIndex = 0;
 const imgContainer = document.getElementById('detailImageContainer');
-if (selectedAd.photo) {
-    imgContainer.innerHTML = `<img src="${selectedAd.photo}" alt="${selectedAd.title}">`;
-} else {
-    imgContainer.innerHTML = `<div style="text-align:center; color:#009444;"><span style="font-size:3.5rem;">📦</span><br><strong>${selectedAd.category}</strong></div>`;
+const btnPrevPhoto = document.getElementById('btnPrevPhoto');
+const btnNextPhoto = document.getElementById('btnNextPhoto');
+const galleryCounter = document.getElementById('galleryCounter');
+const zoomLightbox = document.getElementById('zoomLightbox');
+const zoomLightboxImg = document.getElementById('zoomLightboxImg');
+
+function renderGalleryPhoto() {
+    if (adPhotos.length === 0) {
+        imgContainer.innerHTML = `<div style="text-align:center; color:#009444;"><span style="font-size:3.5rem;">📦</span><br><strong>${selectedAd.category}</strong></div>`;
+        return;
+    }
+
+    imgContainer.innerHTML = `<img src="${adPhotos[currentPhotoIndex]}" alt="${selectedAd.title}" title="Cliquer pour agrandir et zoomer">`;
+
+    // Clic sur la photo -> ouvre le zoom plein écran
+    imgContainer.querySelector('img').addEventListener('click', () => {
+        zoomLightboxImg.src = adPhotos[currentPhotoIndex];
+        zoomLightboxImg.classList.remove('zoomed');
+        zoomLightbox.classList.add('open');
+    });
+
+    if (adPhotos.length > 1) {
+        btnPrevPhoto.style.display = 'flex';
+        btnNextPhoto.style.display = 'flex';
+        galleryCounter.style.display = 'inline-block';
+        galleryCounter.textContent = `${currentPhotoIndex + 1} / ${adPhotos.length}`;
+    }
 }
+
+if (btnPrevPhoto && btnNextPhoto) {
+    btnPrevPhoto.addEventListener('click', (e) => {
+        e.stopPropagation();
+        currentPhotoIndex = (currentPhotoIndex - 1 + adPhotos.length) % adPhotos.length;
+        renderGalleryPhoto();
+    });
+
+    btnNextPhoto.addEventListener('click', (e) => {
+        e.stopPropagation();
+        currentPhotoIndex = (currentPhotoIndex + 1) % adPhotos.length;
+        renderGalleryPhoto();
+    });
+}
+
+if (zoomLightbox && zoomLightboxImg) {
+    zoomLightboxImg.addEventListener('click', (e) => {
+        e.stopPropagation();
+        zoomLightboxImg.classList.toggle('zoomed');
+    });
+    document.getElementById('closeZoomBtn').addEventListener('click', () => zoomLightbox.classList.remove('open'));
+    zoomLightbox.addEventListener('click', () => zoomLightbox.classList.remove('open'));
+}
+
+renderGalleryPhoto();
 
 document.getElementById('detailTitle').textContent = selectedAd.title;
 document.getElementById('detailPrice').textContent = Number(selectedAd.price).toLocaleString('fr-FR') + ' GNF';
