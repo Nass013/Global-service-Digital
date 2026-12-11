@@ -90,19 +90,20 @@
                 </div>
             </section>
 
-            <!-- Étape 4 : Photo -->
+                    <!-- Étape 4 : Jusqu'à 3 photos -->
             <section class="form-section">
-                <h2>4. Ajoutez une photo</h2>
+                <h2>4. Ajoutez vos photos (maximum 3)</h2>
                 <div class="photo-dropzone" id="photoDropzone">
-                    <input type="file" id="adPhotoInput" accept="image/*" style="display: none;">
+                    <input type="file" id="adPhotoInput" accept="image/*" multiple style="display: none;">
                     <div id="photoPlaceholder">
                         <span class="camera-icon">📷</span>
-                        <p><strong>Cliquez ici pour choisir une photo</strong></p>
-                        <small>Format JPG ou PNG · Une belle photo augmente vos ventes !</small>
+                        <p><strong>Cliquez ici pour choisir jusqu'à 3 photos</strong></p>
+                        <small>Format JPG ou PNG · Montrez l'article sous plusieurs angles</small>
                     </div>
-                    <img id="adPhotoPreview" class="photo-preview" style="display: none;" alt="">
+                    <div id="adPhotosPreviewGrid" style="display: none; grid-template-columns: repeat(3, 1fr); gap: 10px;"></div>
                 </div>
             </section>
+
 
             <!-- Étape 5 : Localisation & Contact protégé -->
             <section class="form-section">
