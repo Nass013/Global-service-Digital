@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détail de l'annonce - Global Service Digital</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="detail.css">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+</head>
+<body class="detail-body">
+
+    <!-- Barre fixe au défilement (comme sur ta capture) -->
+    <div class="sticky-ad-bar" id="stickyAdBar">
+        <div class="sticky-inner">
+            <div class="sticky-left">
+                <div class="sticky-thumb" id="stickyThumb">📦</div>
+                <div>
+                    <strong id="stickyTitle">Titre de l'annonce</strong>
+                    <span id="stickyPrice">0 GNF</span>
+                </div>
+            </div>
+            <div class="sticky-right">
+                <button type="button" class="btn-green-msg" id="stickyMsgBtn">Message</button>
+                <button type="button" class="btn-circle-icon" id="stickyFavBtn">♡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barre de navigation -->
+    <header class="navbar">
+        <div class="navbar-top">
+            <a href="../index.html" class="logo">
+                <img src="../images/logo.png" alt="Logo Global Service Digital">
+            </a>
+            <nav class="user-actions">
+                <a href="../index.html" class="action-item">
+                    <span>🏠 Accueil</span>
+                </a>
+                <a href="../message/message.html" class="action-item" id="navMsgLink">
+                    <span>💬 Messages</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="detail-container">
+        <!-- Fil d'Ariane -->
+        <nav class="breadcrumb" id="adBreadcrumb">
+            Accueil › Catégorie › Guinée › Annonce
+        </nav>
+
+        <div class="detail-grid">
+            <!-- COLONNE GAUCHE : CONTENU DE L'ANNONCE -->
+            <div class="detail-main-col">
+
+                <!-- Grande photo -->
+                <div class="detail-photo-stage" id="detailPhotoStage">
+                    <div class="photo-top-actions">
+                        <button type="button" class="btn-circle-icon" id="btnShareAd" title="Partager">🔗</button>
+                        <button type="button" class="btn-circle-icon" id="btnMainFav" title="Favoris">♡</button>
+                    </div>
+                    <div id="detailImageContainer" class="detail-img-holder"></div>
+                </div>
+
+                <!-- Titre & Prix -->
+                <section class="detail-section">
+                    <h1 class="detail-title" id="detailTitle">Chargement...</h1>
+                    <div class="detail-price" id="detailPrice">0 GNF</div>
+                    <div class="secure-tag">🛡️ Transaction sécurisée incluse · Paiement protégé</div>
+                    <p class="detail-date" id="detailDate">Publiée aujourd'hui</p>
+                </section>
+
+                <!-- Les informations clés -->
+                <section class="detail-section">
+                    <h2>Les informations clés</h2>
+                    <div class="key-infos-grid">
+                        <div class="key-item"><span>🏷️ État</span><strong id="keyCondition">Très bon état</strong></div>
+                        <div class="key-item"><span>📂 Catégorie</span><strong id="keyCategory">Général</strong></div>
+                        <div class="key-item"><span>📍 Ville</span><strong id="keyCity">Conakry</strong></div>
+                        <div class="key-item"><span>🏘️ Quartier</span><strong id="keyDistrict">Centre</strong></div>
+                    </div>
+                </section>
+
+                <!-- Description -->
+                <section class="detail-section">
+                    <h2>Description</h2>
+                    <p class="detail-description" id="detailDescription"></p>
+                </section>
+
+                <!-- Modes de remise -->
+                <section class="detail-section">
+                    <h2>Modes de remise</h2>
+                    <div class="delivery-option">
+                        <strong>🤝 Remise en main propre</strong>
+                        <p id="remiseCityText">À Conakry — Rencontrez le vendeur pour vérifier l'article avant de valider le paiement.</p>
+                    </div>
+                    <div class="delivery-option">
+                        <strong>🚚 Livraison locale (Conakry & Régions)</strong>
+                        <p>Expédition sécurisée sous 24h à 72h · Dès 25 000 GNF</p>
+                    </div>
+
+                    <!-- Encadré Transaction sécurisée (bleu/vert doux comme sur ta capture) -->
+                    <div class="secure-box">
+                        <h3>Avec la Transaction sécurisée, achetez en toute confiance !</h3>
+                        <ul>
+                            <li>🔄 Remboursement en cas de problème</li>
+                            <li>🔒 Paiement bloqué jusqu'à la réception de l'article</li>
+                            <li>⭐ Avis vendeurs vérifiés en Guinée</li>
+                            <li>📱 Compatible Porte-monnaie GSD, Orange Money & MTN MoMo</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Localisation -->
+                <section class="detail-section">
+                    <h2>Localisation</h2>
+                    <p class="loc-heading" id="locFullText">Conakry, Guinée</p>
+                    <div class="map-placeholder">
+                        <div class="map-pin-circle">📍 <span id="mapPinCity">Conakry</span></div>
+                        <small>Zone approximative · L'adresse exacte est communiquée dans la messagerie</small>
+                    </div>
+                </section>
+
+                <!-- Bloc Vendu par (en bas comme sur ta capture) -->
+                <section class="detail-section">
+                    <h2>Vendu par</h2>
+                    <div class="seller-bottom-header">
+                        <div class="seller-left-info">
+                            <div class="seller-big-circle" id="bottomSellerAvatar">V</div>
+                            <div>
+                                <strong class="seller-name-lg" id="bottomSellerName">Vendeur</strong>
+                                <div class="seller-rating-line" id="bottomSellerRating">★ 5 (12)</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-follow" id="btnFollowSeller">Suivre</button>
+                    </div>
+                    <p class="seller-activity">📅 Membre actif · 🔒 Numéro de téléphone masqué</p>
+
+                    <div class="seller-badges-row">
+                        <div class="s-badge"><span>⭐</span><small>Profil recommandé</small></div>
+                        <div class="s-badge"><span>⚡</span><small>Réactif</small></div>
+                        <div class="s-badge"><span>🛡️</span><small>Vérifié</small></div>
+                    </div>
+                </section>
+
+                <!-- Les autres annonces du vendeur -->
+                <section class="detail-section" style="border-bottom:none;">
+                    <div class="row-header">
+                        <h2 id="otherAdsTitle" style="margin-bottom:0;">Autres annonces disponibles</h2>
+                        <a href="../index.html" class="btn-see-more">Voir plus d'annonces →</a>
+                    </div>
+                    <div class="seller-other-grid" id="sellerOtherAds"></div>
+                </section>
+
+            </div>
+
+            <!-- COLONNE DROITE : CARTE VENDEUR & BOUTON MESSAGE / ACHETER -->
+            <aside class="detail-sidebar-col">
+                <div class="seller-sticky-card">
+                    <div class="seller-card-top">
+                        <div class="seller-big-circle" id="sideSellerAvatar">V</div>
+                        <div>
+                            <strong class="seller-name-lg" id="sideSellerName">Vendeur</strong>
+                            <div class="seller-rating-line" id="sideSellerRating">★ 5 (12) · Annonces</div>
+                        </div>
+                    </div>
+
+                    <div class="side-pills">
+                        <span>⭐ Profil recommandé</span>
+                        <span>⚡ Réactif</span>
+                    </div>
+                    <p class="seller-activity">🔒 Contact uniquement via messagerie sécurisée</p>
+
+                    <button type="button" class="btn-side-message" id="sideMsgBtn">Message</button>
+                    <button type="button" class="btn-side-buy" id="sideBuyBtn">Acheter (Paiement sécurisé)</button>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="detail.js"></script>
+</body>
+</html>
