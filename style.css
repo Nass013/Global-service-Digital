@@ -816,3 +816,8 @@ body {
     justify-content: center;
     cursor: pointer;
 }
+.btn-deposer,
+.btn-deposer:hover,
+.btn-deposer:visited {
+    text-decoration: none !important;
+}
