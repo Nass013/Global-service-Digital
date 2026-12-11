@@ -821,3 +821,25 @@ body {
 .btn-deposer:visited {
     text-decoration: none !important;
 }
+/* Compteur vert de messages non lus sur l'icône Messages */
+.action-item {
+    position: relative;
+}
+
+.msg-unread-badge {
+    position: absolute;
+    top: -4px;
+    right: 6px;
+    background-color: #009444;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border: 2px solid #ffffff;
+}
