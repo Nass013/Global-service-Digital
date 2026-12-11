@@ -12,7 +12,7 @@
 </head>
 <body class="detail-body">
 
-    <!-- Barre fixe au défilement (comme sur ta capture) -->
+    <!-- Barre fixe au défilement -->
     <div class="sticky-ad-bar" id="stickyAdBar">
         <div class="sticky-inner">
             <div class="sticky-left">
@@ -24,11 +24,7 @@
             </div>
             <div class="sticky-right">
                 <button type="button" class="btn-green-msg" id="stickyMsgBtn">Message</button>
-                <button type="button" class="btn-circle-icon" id="btnMainFav" onclick="toggleDetailFav()" title="Favoris">
-                    <svg id="mainFavSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                </button>
+                <button type="button" class="btn-circle-icon" id="stickyFavBtn"></button>
             </div>
         </div>
     </div>
@@ -51,25 +47,51 @@
     </header>
 
     <main class="detail-container">
-        <!-- Fil d'Ariane -->
         <nav class="breadcrumb" id="adBreadcrumb">
             Accueil › Catégorie › Guinée › Annonce
         </nav>
 
         <div class="detail-grid">
-            <!-- COLONNE GAUCHE : CONTENU DE L'ANNONCE -->
+            <!-- COLONNE GAUCHE -->
             <div class="detail-main-col">
 
-                <!-- Grande photo -->
+                <!-- Grande photo + Bouton Partage Triangle + Favori Vert -->
                 <div class="detail-photo-stage" id="detailPhotoStage">
                     <div class="photo-top-actions">
-                        <button type="button" class="btn-circle-icon" id="btnShareAd" title="Partager">🔗</button>
-                    <button type="button" class="btn-circle-icon" id="btnMainFav" onclick="toggleDetailFav()" title="Favoris">
-                    <svg id="mainFavSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                    </button>
-                 </div>
+                        <div class="share-wrapper">
+                            <button type="button" class="btn-circle-icon" id="btnShareAd" title="Partager l'annonce">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="18" cy="5" r="3"></circle>
+                                    <circle cx="6" cy="12" r="3"></circle>
+                                    <circle cx="18" cy="19" r="3"></circle>
+                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                                </svg>
+                            </button>
+
+                            <div class="share-dropdown" id="shareDropdown">
+                                <a href="#" class="share-item" id="shareWhatsapp" target="_blank">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/></svg>
+                                    WhatsApp
+                                </a>
+                                <a href="#" class="share-item" id="shareFacebook" target="_blank">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+                                    Facebook
+                                </a>
+                                <a href="https://instagram.com" class="share-item" id="shareInstagram" target="_blank">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E4405F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                                    Instagram
+                                </a>
+                                <a href="#" class="share-item" id="shareMail">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                    E-mail
+                                </a>
+                                <button type="button" class="share-item" id="shareCopyLink">🔗 Copier le lien</button>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-circle-icon" id="btnMainFav" title="Ajouter aux favoris"></button>
+                    </div>
                     <div id="detailImageContainer" class="detail-img-holder"></div>
                 </div>
 
@@ -110,7 +132,6 @@
                         <p>Expédition sécurisée sous 24h à 72h · Dès 25 000 GNF</p>
                     </div>
 
-                    <!-- Encadré Transaction sécurisée (bleu/vert doux comme sur ta capture) -->
                     <div class="secure-box">
                         <h3>Avec la Transaction sécurisée, achetez en toute confiance !</h3>
                         <ul>
@@ -132,17 +153,17 @@
                     </div>
                 </section>
 
-                <!-- Bloc Vendu par (en bas comme sur ta capture) -->
+                <!-- Bloc Vendu par (cliquable vers le profil du vendeur) -->
                 <section class="detail-section">
                     <h2>Vendu par</h2>
                     <div class="seller-bottom-header">
-                        <div class="seller-left-info">
+                        <a href="../compte/compte.html?tab=profil" class="seller-left-info" style="text-decoration:none; color:inherit;">
                             <div class="seller-big-circle" id="bottomSellerAvatar">V</div>
                             <div>
                                 <strong class="seller-name-lg" id="bottomSellerName">Vendeur</strong>
                                 <div class="seller-rating-line" id="bottomSellerRating">★ 5 (12)</div>
                             </div>
-                        </div>
+                        </a>
                         <button type="button" class="btn-follow" id="btnFollowSeller">Suivre</button>
                     </div>
                     <p class="seller-activity">📅 Membre actif · 🔒 Numéro de téléphone masqué</p>
@@ -165,16 +186,16 @@
 
             </div>
 
-            <!-- COLONNE DROITE : CARTE VENDEUR & BOUTON MESSAGE / ACHETER -->
+            <!-- COLONNE DROITE : CARTE VENDEUR CLIQUABLE VERS SON PROFIL -->
             <aside class="detail-sidebar-col">
                 <div class="seller-sticky-card">
-                    <div class="seller-card-top">
+                    <a href="../compte/compte.html?tab=profil" class="seller-card-top" style="text-decoration:none; color:inherit;">
                         <div class="seller-big-circle" id="sideSellerAvatar">V</div>
                         <div>
                             <strong class="seller-name-lg" id="sideSellerName">Vendeur</strong>
                             <div class="seller-rating-line" id="sideSellerRating">★ 5 (12) · Annonces</div>
                         </div>
-                    </div>
+                    </a>
 
                     <div class="side-pills">
                         <span>⭐ Profil recommandé</span>
@@ -189,22 +210,6 @@
         </div>
     </main>
 
-    
     <script src="detail.js"></script>
-    <script>
-    let favActive = false;
-    function toggleDetailFav() {
-        if (!localStorage.getItem('gsd_user')) {
-            window.location.href = '../page%20connexion/login.html';
-            return;
-        }
-        favActive = !favActive;
-        const color = favActive ? '#009444' : 'none';
-        document.querySelectorAll('#mainFavSvg path, #stickyFavBtn path').forEach(p => {
-            p.setAttribute('fill', color);
-        });
-    }
-    </script>
-
 </body>
 </html>
