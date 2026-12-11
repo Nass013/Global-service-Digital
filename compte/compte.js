@@ -218,6 +218,9 @@ window.simulateSale = function(index) {
     renderMyAds();
     alert(`🎉 Félicitations ! Votre article "${soldAd.title}" a été acheté. ${Number(soldAd.price).toLocaleString('fr-FR')} GNF ont été ajoutés à votre porte-monnaie !`);
 };
+document.getElementById('btnNewAdQuick').addEventListener('click', () => {
+    window.location.href = '../annonce/deposer.html';
+});
 
 
 // 4. Transactions sécurisées (GNF) avec confirmation SMS
