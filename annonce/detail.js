@@ -173,3 +173,50 @@ favButtons.forEach(btn => {
         updateFavHearts();
     });
 });
+// Partager l'annonce
+const btnShareAd = document.getElementById('btnShareAd');
+if (btnShareAd) {
+    btnShareAd.addEventListener('click', () => {
+        const shareUrl = window.location.href;
+        if (navigator.share) {
+            navigator.share({
+                title: selectedAd.title + ' - Global Service Digital',
+                url: shareUrl
+            });
+        } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(shareUrl);
+            alert('🔗 Lien de l\'annonce copié !');
+        }
+    });
+}
+
+// Injecter et activer le cœur vert (#009444) automatiquement
+const greenHeartOutline = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+const greenHeartFilled = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#009444" stroke="#009444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+
+let savedFavs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+let isAdFav = savedFavs.some(item => item.id === selectedAd.id);
+const favBtns = [document.getElementById('stickyFavBtn'), document.getElementById('btnMainFav')];
+
+function renderDetailFavs() {
+    favBtns.forEach(btn => {
+        if (btn) btn.innerHTML = isAdFav ? greenHeartFilled : greenHeartOutline;
+    });
+}
+
+renderDetailFavs();
+
+favBtns.forEach(btn => {
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+        if (!requireLogin(e)) return;
+        isAdFav = !isAdFav;
+        if (isAdFav) {
+            savedFavs.unshift(selectedAd);
+        } else {
+            savedFavs = savedFavs.filter(item => item.id !== selectedAd.id);
+        }
+        localStorage.setItem('gsd_favorites', JSON.stringify(savedFavs));
+        renderDetailFavs();
+    });
+});
