@@ -100,18 +100,64 @@
             </ul>
         </nav>
     </header>
-    <!-- Grille des annonces publiées -->
-    <main class="home-ads-container">
-        <div class="ads-section-header">
-            <h2 id="adsSectionTitle">Annonces récentes en Guinée</h2>
-            <button type="button" id="resetFilterBtn" class="btn-reset-filter" style="display: none;">Voir toutes les annonces</button>
-        </div>
+    <!-- Habillage de fond (mets ton image dans images/fond-accueil.jpg) -->
+    <div class="home-bg-backdrop"></div>
 
-        <div class="ads-grid" id="homeAdsGrid">
-            <!-- Les cartes d'annonces s'affichent ici automatiquement -->
-        </div>
+    <!-- Conteneur blanc centré par-dessus le fond -->
+    <main class="home-white-sheet">
+
+        <!-- 1. Bannière "C'est le moment de vendre" -->
+        <section class="sell-cta-banner">
+            <h2>C'est le moment de vendre</h2>
+            <button type="button" class="btn-deposer-banner" id="btnBannerDeposer">
+                <span class="plus-box">+</span> Déposer une annonce
+            </button>
+        </section>
+
+        <!-- 2. Recherches récentes -->
+        <section class="home-block">
+            <h3 class="block-title">Recherches récentes</h3>
+            <div class="recent-search-card" id="recentSearchBox">
+                <strong>Et si vous lanciez une première recherche ?</strong>
+                <p>Vos recherches s'afficheront ici pour y accéder facilement à tout moment.</p>
+            </div>
+        </section>
+
+        <!-- 3. Tendance en ce moment (5 cartes visuelles) -->
+        <section class="home-block">
+            <h3 class="block-title">Tendance en ce moment</h3>
+            <div class="trends-row">
+                <a href="#" class="trend-card" data-cat="Maison & Jardin" style="background: linear-gradient(135deg, #2d5a43, #1a3829);">
+                    <span>Changez de décor</span>
+                </a>
+                <a href="#" class="trend-card" data-cat="Électronique" style="background: linear-gradient(135deg, #3b4252, #1f242d);">
+                    <span>Équipez-vous</span>
+                </a>
+                <a href="#" class="trend-card" data-cat="Loisirs" style="background: linear-gradient(135deg, #009444, #005c2a);">
+                    <span>Relevez de nouveaux défis</span>
+                </a>
+                <a href="#" class="trend-card" data-cat="Immobilier" style="background: linear-gradient(135deg, #5c4033, #3a271e);">
+                    <span>Trouvez votre nouveau cocon</span>
+                </a>
+                <a href="#" class="trend-card" data-cat="Véhicules" style="background: linear-gradient(135deg, #2b3a4a, #16202a);">
+                    <span>Véhicules & Mobilité</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 4. Zone de résultats filtrés (cachée par défaut, s'ouvre lors d'une recherche/catégorie) -->
+        <section class="home-block hidden" id="filteredResultsSection">
+            <div class="row-header">
+                <h3 class="block-title" id="filteredTitle">Résultats</h3>
+                <button type="button" class="btn-see-more" id="btnClearFilter">← Retour à l'accueil</button>
+            </div>
+            <div class="lbc-cards-row" id="filteredCardsGrid"></div>
+        </section>
+
+        <!-- 5. Sections d'annonces par catégories (remplies automatiquement par app.js) -->
+        <div id="homeFeedSections"></div>
+
     </main>
-
 
     <script src="app.js"></script>
 </body>
