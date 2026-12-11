@@ -332,3 +332,42 @@
     background-color: #009444;
     color: #ffffff;
 }
+/* Bouton de suppression d'une conversation */
+.btn-delete-conv-mini {
+    background: none;
+    border: none;
+    color: #9aa0a6;
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.btn-delete-conv-mini:hover {
+    color: #d93025;
+    background-color: #fdecea;
+}
+
+.chat-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-delete-chat-header {
+    background-color: #fff5f5;
+    color: #d93025;
+    border: 1px solid #f5c2c0;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.btn-delete-chat-header:hover {
+    background-color: #d93025;
+    color: #ffffff;
+}
