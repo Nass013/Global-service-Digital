@@ -149,17 +149,23 @@ if (btnFollow) {
         btnFollow.textContent = btnFollow.textContent === 'Suivre' ? '✔ Suivi' : 'Suivre';
     });
 }
-
-['sideMsgBtn', 'stickyMsgBtn', 'navMsgLink'].forEach(id => {
+// Ouvrir la messagerie avec les informations exactes de cette annonce
+['sideMsgBtn', 'stickyMsgBtn'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
         el.addEventListener('click', (e) => {
             if (!requireLogin(e)) return;
+            localStorage.setItem('gsd_chat_context', JSON.stringify({
+                adId: selectedAd.id,
+                adTitle: selectedAd.title,
+                adPrice: selectedAd.price,
+                sellerName: sellerName,
+                sellerCity: selectedAd.city
+            }));
             window.location.href = '../message/message.html';
         });
     }
 });
-
 const sideBuyBtn = document.getElementById('sideBuyBtn');
 if (sideBuyBtn) {
     sideBuyBtn.addEventListener('click', (e) => {
