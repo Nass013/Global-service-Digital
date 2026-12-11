@@ -27,8 +27,8 @@ adPhotoInput.addEventListener('change', (e) => {
     reader.onload = (event) => {
         uploadedPhotoData = event.target.result;
         adPhotoPreview.src = uploadedPhotoData;
-        adPhotoPreview.classList.remove('hidden');
-        photoPlaceholder.classList.add('hidden');
+        adPhotoPreview.style.display = 'block';
+        photoPlaceholder.style.display = 'none';
     };
     reader.readAsDataURL(file);
 });
