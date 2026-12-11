@@ -475,3 +475,18 @@
         height: 280px;
     }
 }
+/* Empêcher la photo de profil du vendeur de déborder */
+.seller-big-circle {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.seller-big-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
