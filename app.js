@@ -202,8 +202,6 @@ const homeFeedSections = document.getElementById('homeFeedSections');
 
 function filterByCategory(catName) {
     const all = getAllAds();
-function filterByCategory(catName) {
-    const all = getAllAds();
     const list = catName === 'ALL' ? all : all.filter(a => a.category.toLowerCase() === catName.toLowerCase());
     if (filteredTitle) filteredTitle.textContent = catName === 'ALL' ? 'Toutes les annonces en Guinée' : catName;
     if (filteredGrid) {
