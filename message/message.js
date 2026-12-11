@@ -7,7 +7,6 @@ const storageKey = 'gsd_chats_' + (currentUser.email || currentUser.firstName);
 let conversations = JSON.parse(localStorage.getItem(storageKey)) || [];
 let activeChatId = null;
 
-// Récupérer l'annonce depuis laquelle on a cliqué sur "Message"
 const rawContext = localStorage.getItem('gsd_chat_context');
 if (rawContext) {
     localStorage.removeItem('gsd_chat_context');
@@ -16,9 +15,6 @@ if (rawContext) {
 
     if (!existing) {
         const priceNum = Number(ctx.adPrice) || 0;
-        const p90 = Math.round(priceNum * 0.9).toLocaleString('fr-FR');
-        const p80 = Math.round(priceNum * 0.8).toLocaleString('fr-FR');
-
         existing = {
             id: 'chat_' + Date.now(),
             adId: ctx.adId,
@@ -26,15 +22,11 @@ if (rawContext) {
             rawPrice: priceNum,
             adPrice: priceNum.toLocaleString('fr-FR') + ' GNF',
             contactName: ctx.sellerName,
+            contactAvatar: ctx.sellerAvatar || '',
             contactCity: ctx.sellerCity || 'Guinée',
+            offerChosen: false, // Tant qu'une offre n'est pas choisie
             unread: 0,
-            messages: [
-                {
-                    sender: 'system',
-                    text: `💡 Négociation rapide pour « ${ctx.adTitle} » (${priceNum.toLocaleString('fr-FR')} GNF) : choisissez une offre à -10% (${p90} GNF), -20% (${p80} GNF) ou écrivez directement au vendeur.`,
-                    time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-                }
-            ]
+            messages: []
         };
         conversations.unshift(existing);
         saveChats();
@@ -50,13 +42,13 @@ function saveChats() {
 function updateGlobalUnreadBadge() {
     const totalUnread = conversations.reduce((sum, c) => sum + (c.unread || 0), 0);
     document.querySelectorAll('.msg-unread-badge').forEach(badge => {
-        if (totalUnread > 0) {
-            badge.textContent = totalUnread;
-            badge.style.display = 'flex';
-        } else {
-            badge.style.display = 'none';
-        }
+        badge.textContent = totalUnread;
+        badge.style.display = totalUnread > 0 ? 'flex' : 'none';
     });
+}
+
+function getAvatarHtml(name, avatarUrl) {
+    return avatarUrl ? '<img src="' + avatarUrl + '" alt="">' : (name || 'U').charAt(0).toUpperCase();
 }
 
 function renderConversationsList(filterText = '') {
@@ -76,25 +68,27 @@ function renderConversationsList(filterText = '') {
 
     filtered.forEach(chat => {
         const lastObj = chat.messages[chat.messages.length - 1];
-        const lastMsg = lastObj ? lastObj.text : 'Nouvelle discussion';
+        const lastMsg = lastObj ? lastObj.text : 'Faites une offre au vendeur...';
         const lastTime = lastObj ? lastObj.time : '';
         const item = document.createElement('div');
         item.className = 'conv-item' + (chat.id === activeChatId ? ' active' : '');
         item.innerHTML =
-            '<div class="conv-avatar">' + chat.contactName.charAt(0).toUpperCase() + '</div>' +
+            '<div class="conv-avatar">' + getAvatarHtml(chat.contactName, chat.contactAvatar) + '</div>' +
             '<div class="conv-info">' +
                 '<div class="conv-top"><strong>' + chat.contactName + '</strong><span class="conv-time">' + lastTime + '</span></div>' +
                 '<div class="conv-ad-title">' + chat.adTitle + '</div>' +
-                '<div class="conv-preview">' + lastMsg.slice(0, 42) + '...</div>' +
+                '<div class="conv-preview">' + lastMsg + '</div>' +
             '</div>';
         item.addEventListener('click', () => openChat(chat.id));
         listEl.appendChild(item);
     });
 }
 
-function sendMessageInChat(chatId, text) {
+function sendMessageInChat(chatId, text, isOffer = false) {
     const chat = conversations.find(c => c.id === chatId);
     if (!chat) return;
+
+    if (isOffer) chat.offerChosen = true; // Une seule offre choisie -> verrouille les autres
 
     const now = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     chat.messages.push({ sender: 'me', text, time: now });
@@ -103,8 +97,8 @@ function sendMessageInChat(chatId, text) {
 
     setTimeout(() => {
         const replyTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-        const replyText = (text.includes('-10%') || text.includes('-20%'))
-            ? `Bonjour ! J'ai bien reçu votre offre pour « ${chat.adTitle} ». On peut en discuter à ${chat.contactCity}, quand êtes-vous disponible ?`
+        const replyText = isOffer
+            ? `Bonjour ! J'ai bien reçu votre proposition pour « ${chat.adTitle} ». On peut en discuter à ${chat.contactCity}, quand êtes-vous disponible ?`
             : `Bonjour ! Merci pour votre message. « ${chat.adTitle} » est toujours disponible à ${chat.contactCity}.`;
 
         chat.messages.push({ sender: 'them', text: replyText, time: replyTime });
@@ -129,46 +123,48 @@ function openChat(chatId) {
     const headerEl = document.getElementById('chatHeader');
     const messagesBox = document.getElementById('chatMessages');
     const inputForm = document.getElementById('chatInputForm');
-    const offerBar = document.getElementById('offerPillsBar');
 
     if (headerEl) {
         headerEl.style.display = 'flex';
         headerEl.innerHTML =
             '<div class="chat-user-info">' +
-                '<div class="conv-avatar">' + chat.contactName.charAt(0).toUpperCase() + '</div>' +
+                '<div class="conv-avatar">' + getAvatarHtml(chat.contactName, chat.contactAvatar) + '</div>' +
                 '<div><strong>' + chat.contactName + '</strong><small style="color:#009444;display:block;">📍 ' + chat.contactCity + ' · En ligne</small></div>' +
             '</div>' +
             '<div class="chat-ad-badge"><strong>' + chat.adTitle + '</strong><span>' + chat.adPrice + '</span></div>';
-    }
-
-    if (offerBar && chat.rawPrice > 0) {
-        const p100 = chat.rawPrice;
-        const p90 = Math.round(chat.rawPrice * 0.9);
-        const p80 = Math.round(chat.rawPrice * 0.8);
-        offerBar.style.display = 'flex';
-        offerBar.innerHTML =
-            '<button type="button" class="offer-pill-btn" data-msg="Bonjour, « ' + chat.adTitle + ' » est-il disponible à ' + p100.toLocaleString('fr-FR') + ' GNF ?">Prix affiché (' + p100.toLocaleString('fr-FR') + ' GNF)</button>' +
-            '<button type="button" class="offer-pill-btn" data-msg="Bonjour, je vous propose ' + p90.toLocaleString('fr-FR') + ' GNF (-10%) pour « ' + chat.adTitle + ' ».">Offre -10% (' + p90.toLocaleString('fr-FR') + ' GNF)</button>' +
-            '<button type="button" class="offer-pill-btn" data-msg="Bonjour, seriez-vous d\'accord pour ' + p80.toLocaleString('fr-FR') + ' GNF (-20%) ?">Offre -20% (' + p80.toLocaleString('fr-FR') + ' GNF)</button>';
-
-        offerBar.querySelectorAll('.offer-pill-btn').forEach(btn => {
-            btn.addEventListener('click', () => sendMessageInChat(chat.id, btn.dataset.msg));
-        });
     }
 
     if (inputForm) inputForm.style.display = 'flex';
 
     if (messagesBox) {
         messagesBox.innerHTML = '';
+
+        // Afficher la carte de choix d'UNE seule offre tant que l'acheteur n'en a pas choisi une
+        if (!chat.offerChosen && chat.rawPrice > 0) {
+            const p100 = chat.rawPrice;
+            const p90 = Math.round(chat.rawPrice * 0.9);
+            const p80 = Math.round(chat.rawPrice * 0.8);
+
+            const offerCard = document.createElement('div');
+            offerCard.className = 'single-offer-card';
+            offerCard.innerHTML =
+                '<h4>💰 Choisissez une offre pour démarrer la discussion :</h4>' +
+                '<div class="offer-choices-list">' +
+                    '<button type="button" class="offer-choice-btn" data-offer="Bonjour, votre article « ' + chat.adTitle + ' » est-il disponible au prix affiché de ' + p100.toLocaleString('fr-FR') + ' GNF ?"><span>Prix affiché (100%)</span><strong>' + p100.toLocaleString('fr-FR') + ' GNF</strong></button>' +
+                    '<button type="button" class="offer-choice-btn" data-offer="Bonjour, je vous fais une offre à ' + p90.toLocaleString('fr-FR') + ' GNF (-10%) pour « ' + chat.adTitle + ' »."><span>Offre -10%</span><strong>' + p90.toLocaleString('fr-FR') + ' GNF</strong></button>' +
+                    '<button type="button" class="offer-choice-btn" data-offer="Bonjour, seriez-vous d\'accord pour ' + p80.toLocaleString('fr-FR') + ' GNF (-20%) pour « ' + chat.adTitle + ' » ?"><span>Offre -20%</span><strong>' + p80.toLocaleString('fr-FR') + ' GNF</strong></button>' +
+                '</div>';
+
+            offerCard.querySelectorAll('.offer-choice-btn').forEach(btn => {
+                btn.addEventListener('click', () => sendMessageInChat(chat.id, btn.dataset.offer, true));
+            });
+            messagesBox.appendChild(offerCard);
+        }
+
         chat.messages.forEach(m => {
             const bubble = document.createElement('div');
-            if (m.sender === 'system') {
-                bubble.style.cssText = 'background:#eef9f2; border:1px solid #ccebd8; color:#005c2a; padding:12px 16px; border-radius:12px; font-size:0.86rem; margin-bottom:10px; align-self:center; max-width:85%; text-align:center;';
-                bubble.innerHTML = m.text;
-            } else {
-                bubble.className = 'msg-bubble ' + (m.sender === 'me' ? 'sent' : 'received');
-                bubble.innerHTML = '<p>' + m.text + '</p><span class="msg-time">' + m.time + '</span>';
-            }
+            bubble.className = 'msg-bubble ' + (m.sender === 'me' ? 'sent' : 'received');
+            bubble.innerHTML = '<p>' + m.text + '</p><span class="msg-time">' + m.time + '</span>';
             messagesBox.appendChild(bubble);
         });
         messagesBox.scrollTop = messagesBox.scrollHeight;
@@ -183,7 +179,7 @@ if (chatForm && chatInput) {
         const text = chatInput.value.trim();
         if (!text || !activeChatId) return;
         chatInput.value = '';
-        sendMessageInChat(activeChatId, text);
+        sendMessageInChat(activeChatId, text, false);
     });
 }
 
@@ -193,7 +189,7 @@ if (activeChatId) {
 } else {
     const messagesBox = document.getElementById('chatMessages');
     if (messagesBox) {
-        messagesBox.innerHTML = '<div style="margin:auto; text-align:center; color:#666; padding:30px;"><span style="font-size:2.5rem;">💬</span><h3 style="color:#1a1a1a; margin:10px 0 6px 0;">Aucun message pour le moment</h3><p style="font-size:0.9rem;">Cliquez sur <strong>Message</strong> sur une annonce pour discuter ou faire une offre de prix.</p></div>';
+        messagesBox.innerHTML = '<div style="margin:auto; text-align:center; color:#666; padding:30px;"><span style="font-size:2.5rem;">💬</span><h3 style="color:#1a1a1a; margin:10px 0 6px 0;">Aucun message pour le moment</h3><p style="font-size:0.9rem;">Cliquez sur <strong>Message</strong> sur une annonce pour envoyer une offre au vendeur.</p></div>';
     }
 }
 updateGlobalUnreadBadge();
