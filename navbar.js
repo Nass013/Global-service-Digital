@@ -1,0 +1,166 @@
+(function injectGlobalNavbar() {
+    const headerEl = document.querySelector('header.navbar');
+    if (!headerEl) return;
+
+    const userRaw = localStorage.getItem('gsd_user');
+    let user = null;
+    try { user = userRaw ? JSON.parse(userRaw) : null; } catch (e) { user = null; }
+
+    // Injecter le HTML complet de la barre (adapté aux sous-dossiers ../ )
+    headerEl.innerHTML = `
+        <div class="navbar-top">
+            <a href="../index.html" class="logo" title="Accueil Global Service Digital">
+                <img src="../images/logo.png" alt="Logo Global Service Digital">
+            </a>
+
+            <a href="../annonce/deposer.html" class="btn-deposer" id="globalBtnDeposer">
+                <span class="plus-box">+</span>
+                <span>Déposer une annonce</span>
+            </a>
+
+            <form class="search-bar" id="globalSearchForm">
+                <input type="text" id="globalSearchInput" placeholder="Rechercher sur Global Service Digital" aria-label="Rechercher">
+                <button type="submit" class="search-btn" aria-label="Lancer la recherche">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+            </form>
+
+            <nav class="user-actions">
+                <a href="../index.html" class="action-item global-protected">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span>Mes recherches</span>
+                </a>
+
+                <a href="../index.html" class="action-item global-protected">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <span>Favoris</span>
+                </a>
+
+                <a href="../message/message.html" class="action-item global-protected">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>Messages</span>
+                </a>
+
+                <div id="globalAccountSlot"></div>
+            </nav>
+        </div>
+
+        <nav class="categories-nav" aria-label="Catégories">
+            <ul>
+                <li><a href="../index.html?cat=Immobilier">Immobilier</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html?cat=Véhicules">Véhicules</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html?cat=Matériel pro">Matériel pro</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html?cat=Emploi">Emploi</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html?cat=Mode">Mode</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html?cat=Maison & Jardin">Maison & Jardin</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html?cat=Famille">Famille</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html?cat=Électronique">Électronique</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html?cat=Loisirs">Loisirs</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html?cat=Autres">Autres</a></li>
+                <li class="dot">·</li>
+                <li><a href="../index.html" class="bons-plans">Bons plans !</a></li>
+            </ul>
+        </nav>
+    `;
+
+    // Protection visiteur
+    function goLogin(e) {
+        if (e) e.preventDefault();
+        window.location.href = '../page%20connexion/login.html';
+    }
+
+    document.getElementById('globalBtnDeposer').addEventListener('click', (e) => {
+        if (!user) goLogin(e);
+    });
+
+    document.querySelectorAll('.global-protected').forEach(el => {
+        el.addEventListener('click', (e) => {
+            if (!user) goLogin(e);
+        });
+    });
+
+    // Recherche depuis n'importe quelle page -> renvoie vers l'accueil avec le mot-clé
+    document.getElementById('globalSearchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('globalSearchInput').value.trim();
+        if (q) window.location.href = '../index.html?q=' + encodeURIComponent(q);
+    });
+
+    // Avatar connecté ou bouton Se connecter
+    const slot = document.getElementById('globalAccountSlot');
+    if (user) {
+        const first = user.firstName || 'Membre';
+        const last = user.lastName || '';
+        const pseudo = last ? first + '_' + last.charAt(0).toUpperCase() : first;
+        const avatar = user.avatarUrl ? '<img src="' + user.avatarUrl + '">' : first.charAt(0).toUpperCase();
+
+        slot.innerHTML = `
+            <div class="profile-dropdown-wrapper">
+                <a href="#" class="action-item profile-trigger">
+                    <span class="online-dot"></span>
+                    <div class="nav-avatar-circle">${avatar}</div>
+                </a>
+                <div class="profile-dropdown-menu">
+                    <a href="../compte/compte.html?tab=profil" class="dd-user-card" style="text-decoration:none;">
+                        <div class="dd-user-left">
+                            <div class="dd-avatar">${avatar}</div>
+                            <div>
+                                <span class="dd-username">${pseudo}</span>
+                                <span class="dd-privacy">🔒 Numéro masqué</span>
+                            </div>
+                        </div>
+                        <span>›</span>
+                    </a>
+                    <a href="../compte/compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none;">
+                        <div>
+                            <span>Porte-monnaie</span>
+                            <strong>${Number(user.balance || 0).toLocaleString('fr-FR')} GNF</strong>
+                            <span>Solde disponible</span>
+                        </div>
+                        <span>›</span>
+                    </a>
+                    <div class="dd-activities-grid">
+                        <a href="../compte/compte.html?tab=annonces" class="dd-activity-btn">📋 <span>Annonces</span></a>
+                        <a href="../compte/compte.html?tab=transactions" class="dd-activity-btn">🪙 <span>Transactions</span></a>
+                    </div>
+                    <div class="dd-section-title">Mon compte</div>
+                    <a href="../compte/compte.html?tab=infos" class="dd-link">🛡️ Mes informations <span>›</span></a>
+                    <a href="../compte/compte.html?tab=parametres" class="dd-link">⚙️ Paramètres <span>›</span></a>
+                    <div class="dd-footer-btns">
+                        <button type="button" class="dd-btn-logout" id="globalLogoutBtn">Me déconnecter</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        slot.querySelector('.profile-trigger').addEventListener('click', e => e.preventDefault());
+        document.getElementById('globalLogoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('gsd_user');
+            window.location.href = '../index.html';
+        });
+    } else {
+        slot.innerHTML = `
+            <a href="../page%20connexion/login.html" class="action-item">
+                <span>Se connecter</span>
+            </a>
+        `;
+    }
+})();
