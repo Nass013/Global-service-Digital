@@ -23,8 +23,16 @@ function activateTab(tabName) {
 }
 
 tabs.forEach(tab => {
-    tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+    tab.addEventListener('click', () => {
+        const targetName = tab.dataset.tab;
+        activateTab(targetName);
+        const targetPanel = document.getElementById(`tab-${targetName}`);
+        if (targetPanel) {
+            targetPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
 });
+
 
 const urlParams = new URLSearchParams(window.location.search);
 const initialTab = urlParams.get('tab') || 'profil';
@@ -104,11 +112,15 @@ document.getElementById('btnWithdraw').addEventListener('click', () => {
     withdrawBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
-// Clic sur "Faire une transaction" -> envoie directement sur l'onglet Transactions
+// Clic sur "Faire une transaction" -> ouvre l'onglet Transactions et scrolle directement dessus
 document.getElementById('btnGoToTx').addEventListener('click', () => {
     activateTab('transactions');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const txSection = document.getElementById('tab-transactions');
+    if (txSection) {
+        txSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 });
+
 
 // Validation du rechargement
 document.getElementById('depositForm').addEventListener('submit', (e) => {
