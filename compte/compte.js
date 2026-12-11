@@ -78,22 +78,43 @@ document.getElementById('editProfilForm').addEventListener('submit', (e) => {
 });
 
 
-// 2. Porte-monnaie GNF
+// 2. Porte-monnaie GNF (Rechargement, Retrait avec SMS, et lien vers Transactions)
 function renderWallet() {
     document.getElementById('walletBalanceDisplay').textContent = `${Number(user.balance).toLocaleString('fr-FR')} GNF`;
 }
 renderWallet();
 
+const depositBox = document.getElementById('depositBox');
+const withdrawBox = document.getElementById('withdrawBox');
+
+// Bouton + Recharger
 document.getElementById('btnDeposit').addEventListener('click', () => {
-    document.getElementById('depositBox').classList.toggle('hidden');
+    withdrawBox.classList.add('hidden');
+    depositBox.classList.toggle('hidden');
 });
 
+// Bouton Retirer vers Mobile Money
+document.getElementById('btnWithdraw').addEventListener('click', () => {
+    depositBox.classList.add('hidden');
+    withdrawBox.classList.toggle('hidden');
+    if (user.privatePhone) {
+        document.getElementById('withdrawPhone').value = user.privatePhone;
+    }
+});
+
+// Bouton rapide "Faire une transaction" -> ouvre l'onglet Transactions
+document.getElementById('btnGoToTx').addEventListener('click', () => {
+    activateTab('transactions');
+});
+
+// Traitement du rechargement
 document.getElementById('depositForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const amount = Number(document.getElementById('depositAmount').value);
     const op = document.getElementById('operatorSelect').value;
     user.balance += amount;
     user.transactions.unshift({
+        ref: 'GSD-' + Math.floor(10000 + Math.random() * 90000),
         type: 'Rechargement',
         detail: op,
         amount: `+${amount.toLocaleString('fr-FR')} GNF`,
@@ -102,23 +123,71 @@ document.getElementById('depositForm').addEventListener('submit', (e) => {
     localStorage.setItem('gsd_user', JSON.stringify(user));
     renderWallet();
     renderTransactions();
-    document.getElementById('depositBox').classList.add('hidden');
+    depositBox.classList.add('hidden');
     document.getElementById('depositAmount').value = '';
 });
 
-document.getElementById('btnWithdraw').addEventListener('click', () => {
-    if (user.balance <= 0) {
-        alert('Votre solde est à 0 GNF.');
-    } else {
-        alert(`Demande de retrait de ${user.balance.toLocaleString('fr-FR')} GNF envoyée vers votre Mobile Money !`);
+// Traitement du retrait avec vérification SMS OTP
+let pendingWithdraw = null;
+let withdrawOtpCode = null;
+
+document.getElementById('withdrawForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const operator = document.getElementById('withdrawOperator').value;
+    const phone = document.getElementById('withdrawPhone').value.trim();
+    const amount = Number(document.getElementById('withdrawAmount').value);
+    const fb = document.getElementById('withdrawFeedback');
+    fb.textContent = '';
+
+    if (amount > user.balance) {
+        alert(`Solde insuffisant (${user.balance.toLocaleString('fr-FR')} GNF disponibles).`);
+        return;
     }
+
+    pendingWithdraw = { operator, phone, amount };
+    withdrawOtpCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+    document.getElementById('withdrawOtpInfo').innerHTML =
+        `Retrait de <strong>${amount.toLocaleString('fr-FR')} GNF</strong> vers <strong>${operator} (${phone})</strong>.<br>` +
+        `Entrez le code SMS envoyé au <strong>${user.privatePhone || phone}</strong> <span style="color:#009444;">(Code test : <strong>${withdrawOtpCode}</strong>)</span>`;
+
+    document.getElementById('withdrawOtpError').textContent = '';
+    document.getElementById('withdrawOtpInput').value = '';
+    document.getElementById('withdrawOtpBox').style.display = 'block';
 });
 
-// 3. Mes Annonces
+document.getElementById('btnConfirmWithdrawOtp').addEventListener('click', () => {
+    const code = document.getElementById('withdrawOtpInput').value.trim();
+    if (code !== withdrawOtpCode) {
+        document.getElementById('withdrawOtpError').textContent = 'Code SMS incorrect.';
+        return;
+    }
+
+    user.balance -= pendingWithdraw.amount;
+    const refNum = 'RET-' + Math.floor(10000 + Math.random() * 90000);
+
+    user.transactions.unshift({
+        ref: refNum,
+        type: `Retrait ${pendingWithdraw.operator}`,
+        detail: `Vers ${pendingWithdraw.phone}`,
+        amount: `-${pendingWithdraw.amount.toLocaleString('fr-FR')} GNF`,
+        date: new Date().toLocaleDateString('fr-FR')
+    });
+
+    localStorage.setItem('gsd_user', JSON.stringify(user));
+    renderWallet();
+    renderTransactions();
+
+    document.getElementById('withdrawOtpBox').style.display = 'none';
+    document.getElementById('withdrawFeedback').textContent = `✔️ Retrait de ${pendingWithdraw.amount.toLocaleString('fr-FR')} GNF effectué vers ${pendingWithdraw.operator} !`;
+    document.getElementById('withdrawForm').reset();
+});
+
+// 3. Mes Annonces (avec simulation d'achat par un client qui crédite le porte-monnaie)
 function renderMyAds() {
     const list = document.getElementById('myAdsList');
     list.innerHTML = '';
-    user.myAds.forEach(ad => {
+    user.myAds.forEach((ad, index) => {
         const div = document.createElement('div');
         div.className = 'ad-row-item';
         div.innerHTML = `
@@ -126,8 +195,9 @@ function renderMyAds() {
                 <strong>${ad.title}</strong>
                 <div style="font-size:0.84rem; color:#4a4a4a;">${ad.category} · ${ad.city}</div>
             </div>
-            <div style="text-align:right;">
+            <div style="text-align:right; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <strong style="color:#009444;">${Number(ad.price).toLocaleString('fr-FR')} GNF</strong>
+                <button type="button" class="btn-change-photo" onclick="simulateSale(${index})">💰 Simuler vente</button>
             </div>
         `;
         list.appendChild(div);
@@ -135,15 +205,28 @@ function renderMyAds() {
 }
 renderMyAds();
 
-document.getElementById('btnNewAdQuick').addEventListener('click', () => {
-    const title = prompt("Titre de l'annonce :");
-    const price = Number(prompt("Prix en GNF :"));
-    if (title && price > 0) {
-        user.myAds.unshift({ id: Date.now(), title, price, city: user.city || 'Conakry', category: 'Général' });
-        localStorage.setItem('gsd_user', JSON.stringify(user));
-        renderMyAds();
-    }
-});
+// Quand un acheteur achète l'article -> l'argent arrive dans le porte-monnaie !
+window.simulateSale = function(index) {
+    const soldAd = user.myAds[index];
+    if (!soldAd) return;
+
+    user.balance += Number(soldAd.price);
+    user.transactions.unshift({
+        ref: 'VNT-' + Math.floor(10000 + Math.random() * 90000),
+        type: `Vente : ${soldAd.title}`,
+        detail: 'Acheté par un membre vérifié',
+        amount: `+${Number(soldAd.price).toLocaleString('fr-FR')} GNF`,
+        date: new Date().toLocaleDateString('fr-FR')
+    });
+
+    user.myAds.splice(index, 1);
+    localStorage.setItem('gsd_user', JSON.stringify(user));
+    renderWallet();
+    renderTransactions();
+    renderMyAds();
+    alert(`🎉 Félicitations ! Votre article "${soldAd.title}" a été acheté. ${Number(soldAd.price).toLocaleString('fr-FR')} GNF ont été ajoutés à votre porte-monnaie !`);
+};
+
 
 // 4. Transactions sécurisées (GNF) avec confirmation SMS
 let pendingTx = null;
