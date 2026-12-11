@@ -77,8 +77,7 @@ document.getElementById('editProfilForm').addEventListener('submit', (e) => {
     document.getElementById('profilFeedback').textContent = 'Bio mise à jour avec succès !';
 });
 
-
-// 2. Porte-monnaie GNF (Rechargement, Retrait avec SMS, et lien vers Transactions)
+// 2. Porte-monnaie GNF (Navigation directe Recharger / Retirer / Transaction)
 function renderWallet() {
     document.getElementById('walletBalanceDisplay').textContent = `${Number(user.balance).toLocaleString('fr-FR')} GNF`;
 }
@@ -86,102 +85,83 @@ renderWallet();
 
 const depositBox = document.getElementById('depositBox');
 const withdrawBox = document.getElementById('withdrawBox');
+const walletMsg = document.getElementById('walletFeedback');
 
-// Bouton + Recharger
+// Clic sur "+ Recharger" -> ouvre uniquement le formulaire Recharger et scrolle dessus
 document.getElementById('btnDeposit').addEventListener('click', () => {
-    withdrawBox.classList.add('hidden');
-    depositBox.classList.toggle('hidden');
+    withdrawBox.style.display = 'none';
+    depositBox.style.display = 'block';
+    depositBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
-// Bouton Retirer vers Mobile Money
+// Clic sur "Retirer vers Mobile Money" -> ouvre uniquement le formulaire Retirer et scrolle dessus
 document.getElementById('btnWithdraw').addEventListener('click', () => {
-    depositBox.classList.add('hidden');
-    withdrawBox.classList.toggle('hidden');
+    depositBox.style.display = 'none';
+    withdrawBox.style.display = 'block';
     if (user.privatePhone) {
         document.getElementById('withdrawPhone').value = user.privatePhone;
     }
+    withdrawBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
-// Bouton rapide "Faire une transaction" -> ouvre l'onglet Transactions
+// Clic sur "Faire une transaction" -> envoie directement sur l'onglet Transactions
 document.getElementById('btnGoToTx').addEventListener('click', () => {
     activateTab('transactions');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-// Traitement du rechargement
+// Validation du rechargement
 document.getElementById('depositForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const amount = Number(document.getElementById('depositAmount').value);
     const op = document.getElementById('operatorSelect').value;
+
     user.balance += amount;
     user.transactions.unshift({
-        ref: 'GSD-' + Math.floor(10000 + Math.random() * 90000),
+        ref: 'REC-' + Math.floor(10000 + Math.random() * 90000),
         type: 'Rechargement',
         detail: op,
         amount: `+${amount.toLocaleString('fr-FR')} GNF`,
         date: new Date().toLocaleDateString('fr-FR')
     });
+
     localStorage.setItem('gsd_user', JSON.stringify(user));
     renderWallet();
     renderTransactions();
-    depositBox.classList.add('hidden');
-    document.getElementById('depositAmount').value = '';
+    depositBox.style.display = 'none';
+    document.getElementById('depositForm').reset();
+    alert(`✔️ Rechargement de ${amount.toLocaleString('fr-FR')} GNF effectué avec succès !`);
 });
 
-// Traitement du retrait avec vérification SMS OTP
-let pendingWithdraw = null;
-let withdrawOtpCode = null;
-
+// Validation directe du retrait Mobile Money
 document.getElementById('withdrawForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const operator = document.getElementById('withdrawOperator').value;
     const phone = document.getElementById('withdrawPhone').value.trim();
     const amount = Number(document.getElementById('withdrawAmount').value);
-    const fb = document.getElementById('withdrawFeedback');
-    fb.textContent = '';
 
     if (amount > user.balance) {
-        alert(`Solde insuffisant (${user.balance.toLocaleString('fr-FR')} GNF disponibles).`);
+        alert(`Solde insuffisant ! Vous disposez de ${user.balance.toLocaleString('fr-FR')} GNF.`);
         return;
     }
 
-    pendingWithdraw = { operator, phone, amount };
-    withdrawOtpCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-    document.getElementById('withdrawOtpInfo').innerHTML =
-        `Retrait de <strong>${amount.toLocaleString('fr-FR')} GNF</strong> vers <strong>${operator} (${phone})</strong>.<br>` +
-        `Entrez le code SMS envoyé au <strong>${user.privatePhone || phone}</strong> <span style="color:#009444;">(Code test : <strong>${withdrawOtpCode}</strong>)</span>`;
-
-    document.getElementById('withdrawOtpError').textContent = '';
-    document.getElementById('withdrawOtpInput').value = '';
-    document.getElementById('withdrawOtpBox').style.display = 'block';
-});
-
-document.getElementById('btnConfirmWithdrawOtp').addEventListener('click', () => {
-    const code = document.getElementById('withdrawOtpInput').value.trim();
-    if (code !== withdrawOtpCode) {
-        document.getElementById('withdrawOtpError').textContent = 'Code SMS incorrect.';
-        return;
-    }
-
-    user.balance -= pendingWithdraw.amount;
-    const refNum = 'RET-' + Math.floor(10000 + Math.random() * 90000);
-
+    user.balance -= amount;
     user.transactions.unshift({
-        ref: refNum,
-        type: `Retrait ${pendingWithdraw.operator}`,
-        detail: `Vers ${pendingWithdraw.phone}`,
-        amount: `-${pendingWithdraw.amount.toLocaleString('fr-FR')} GNF`,
+        ref: 'RET-' + Math.floor(10000 + Math.random() * 90000),
+        type: `Retrait ${operator}`,
+        detail: `Vers ${phone}`,
+        amount: `-${amount.toLocaleString('fr-FR')} GNF`,
         date: new Date().toLocaleDateString('fr-FR')
     });
 
     localStorage.setItem('gsd_user', JSON.stringify(user));
     renderWallet();
     renderTransactions();
-
-    document.getElementById('withdrawOtpBox').style.display = 'none';
-    document.getElementById('withdrawFeedback').textContent = `✔️ Retrait de ${pendingWithdraw.amount.toLocaleString('fr-FR')} GNF effectué vers ${pendingWithdraw.operator} !`;
+    withdrawBox.style.display = 'none';
     document.getElementById('withdrawForm').reset();
+    alert(`✔️ Retrait de ${amount.toLocaleString('fr-FR')} GNF envoyé vers ${operator} (${phone}) !`);
 });
+
 
 // 3. Mes Annonces (avec simulation d'achat par un client qui crédite le porte-monnaie)
 function renderMyAds() {
