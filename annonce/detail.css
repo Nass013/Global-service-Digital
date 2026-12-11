@@ -490,3 +490,97 @@
     object-fit: cover;
     display: block;
 }
+/* Empêcher le header principal de suivre au défilement sur la page détail */
+body.detail-body header.navbar {
+    position: static !important;
+}
+
+/* Flèches et compteur du carrousel photo (max 3 photos) */
+.gallery-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e6e8ea;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #009444;
+    cursor: pointer;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gallery-prev { left: 12px; }
+.gallery-next { right: 12px; }
+
+.gallery-counter {
+    position: absolute;
+    bottom: 12px;
+    right: 14px;
+    background-color: rgba(0, 0, 0, 0.68);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    z-index: 20;
+}
+
+.detail-img-holder img {
+    cursor: zoom-in;
+}
+
+/* Fenêtre Lightbox plein écran avec Zoom */
+.zoom-lightbox {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.92);
+    z-index: 3000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.zoom-lightbox.open {
+    display: flex;
+}
+
+.zoom-lightbox img {
+    max-width: 90vw;
+    max-height: 82vh;
+    object-fit: contain;
+    transition: transform 0.25s ease;
+    cursor: zoom-in;
+}
+
+.zoom-lightbox img.zoomed {
+    transform: scale(1.85);
+    cursor: zoom-out;
+}
+
+.zoom-close-btn {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    background: #ffffff;
+    color: #1a1a1a;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.zoom-hint {
+    color: #ffffff;
+    font-size: 0.85rem;
+    margin-top: 12px;
+    opacity: 0.85;
+}
