@@ -312,3 +312,29 @@
         display: none;
     }
 }
+/* Barre de négociation de prix (100%, -10%, -20%) */
+.offer-pills-bar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 18px;
+    background-color: #f6fbf8;
+    border-top: 1px solid #e6e8ea;
+    flex-wrap: wrap;
+}
+
+.offer-pill-btn {
+    background-color: #ffffff;
+    border: 1.5px solid #009444;
+    color: #009444;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.offer-pill-btn:hover {
+    background-color: #009444;
+    color: #ffffff;
+}
