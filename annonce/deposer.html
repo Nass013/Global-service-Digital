@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Déposer une annonce - Global Service Digital</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="deposer.css">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <script>
+        if (!localStorage.getItem('gsd_user')) {
+            window.location.replace('../page%20connexion/login.html');
+        }
+    </script>
+</head>
+<body class="deposer-body">
+
+    <!-- En-tête épuré avec retour à l'accueil -->
+    <header class="navbar">
+        <div class="navbar-top">
+            <a href="../index.html" class="logo" title="Retour à l'accueil">
+                <img src="../images/logo.png" alt="Logo Global Service Digital">
+            </a>
+            <span class="header-step-label">Déposer une annonce</span>
+        </div>
+    </header>
+
+    <main class="deposer-container">
+        <form id="publishAdForm" class="deposer-form-card">
+
+            <!-- Étape 1 : Titre et Catégorie -->
+            <section class="form-section">
+                <h2>1. Quel bien ou service proposez-vous ?</h2>
+                
+                <div class="input-block">
+                    <label for="adTitle">Titre de l'annonce <span class="req">*</span></label>
+                    <input type="text" id="adTitle" placeholder="Ex: Toyota Corolla 2018, Appartement Kipé, iPhone 15..." required>
+                </div>
+
+                <div class="input-block">
+                    <label for="adCategory">Catégorie <span class="req">*</span></label>
+                    <select id="adCategory" required>
+                        <option value="">-- Choisir une catégorie --</option>
+                        <option value="Immobilier">Immobilier</option>
+                        <option value="Véhicules">Véhicules</option>
+                        <option value="Matériel pro">Matériel pro</option>
+                        <option value="Emploi">Emploi</option>
+                        <option value="Mode">Mode</option>
+                        <option value="Maison & Jardin">Maison & Jardin</option>
+                        <option value="Famille">Famille</option>
+                        <option value="Électronique">Électronique</option>
+                        <option value="Loisirs">Loisirs</option>
+                        <option value="Autres">Autres</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Étape 2 : Description et État -->
+            <section class="form-section">
+                <h2>2. Décrivez votre article</h2>
+
+                <div class="input-block">
+                    <label for="adCondition">État du produit <span class="req">*</span></label>
+                    <select id="adCondition" required>
+                        <option value="Neuf">Neuf (jamais utilisé)</option>
+                        <option value="Très bon état">Très bon état</option>
+                        <option value="Bon état">Bon état</option>
+                        <option value="État satisfaisant">État satisfaisant</option>
+                        <option value="Service / Non applicable">Service / Non applicable</option>
+                    </select>
+                </div>
+
+                <div class="input-block">
+                    <label for="adDescription">Description détaillée <span class="req">*</span></label>
+                    <textarea id="adDescription" rows="4" placeholder="Précisez les caractéristiques, la marque, les accessoires inclus..." required></textarea>
+                </div>
+            </section>
+
+            <!-- Étape 3 : Prix en GNF -->
+            <section class="form-section">
+                <h2>3. Votre prix</h2>
+                <div class="input-block">
+                    <label for="adPrice">Prix en Francs Guinéens (GNF) <span class="req">*</span></label>
+                    <div class="price-input-wrapper">
+                        <input type="number" id="adPrice" min="1000" step="500" placeholder="Ex: 1500000" required>
+                        <span class="currency-tag">GNF</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Étape 4 : Photo -->
+            <section class="form-section">
+                <h2>4. Ajoutez une photo</h2>
+                <div class="photo-dropzone" id="photoDropzone">
+                    <input type="file" id="adPhotoInput" accept="image/*" style="display: none;">
+                    <div id="photoPlaceholder">
+                        <span class="camera-icon">📷</span>
+                        <p><strong>Cliquez ici pour choisir une photo</strong></p>
+                        <small>Format JPG ou PNG · Une belle photo augmente vos ventes !</small>
+                    </div>
+                    <img id="adPhotoPreview" class="photo-preview hidden" alt="Aperçu de l'annonce">
+                </div>
+            </section>
+
+            <!-- Étape 5 : Localisation & Contact protégé -->
+            <section class="form-section">
+                <h2>5. Localisation & Contact</h2>
+                <div class="form-row-2">
+                    <div class="input-block">
+                        <label for="adCity">Ville / Préfecture <span class="req">*</span></label>
+                        <select id="adCity" required>
+                            <option value="Conakry">Conakry</option>
+                            <option value="Kindia">Kindia</option>
+                            <option value="Labé">Labé</option>
+                            <option value="Kankan">Kankan</option>
+                            <option value="N'Zérékoré">N'Zérékoré</option>
+                            <option value="Mamou">Mamou</option>
+                            <option value="Boké">Boké</option>
+                            <option value="Faranah">Faranah</option>
+                            <option value="Coyah">Coyah</option>
+                            <option value="Dubréka">Dubréka</option>
+                        </select>
+                    </div>
+                    <div class="input-block">
+                        <label for="adDistrict">Quartier / Secteur</label>
+                        <input type="text" id="adDistrict" placeholder="Ex: Kipé, Kaloum, Madina, Lambanyi...">
+                    </div>
+                </div>
+
+                <div class="privacy-banner">
+                    🔒 <strong>Confidentialité garantie :</strong> Les acheteurs vous contacteront uniquement via la <strong>Messagerie intégrée</strong>. Votre numéro de téléphone reste strictement masqué.
+                </div>
+            </section>
+
+            <button type="submit" class="btn-publish-ad">Publier mon annonce gratuitement</button>
+        </form>
+    </main>
+
+    <script src="deposer.js"></script>
+</body>
+</html>
