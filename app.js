@@ -141,11 +141,9 @@ function createLbcCard(ad) {
         favBtn.dataset.liked = isLiked ? 'false' : 'true';
         favBtn.innerHTML = isLiked ? heartOutline : heartFilled;
     });
-
-
-    card.addEventListener('click', (e) => {
-        if (!currentUser) goToLogin(e);
-        else window.location.href = 'message/message.html';
+    card.addEventListener('click', () => {
+        localStorage.setItem('gsd_selected_ad', JSON.stringify(ad));
+        window.location.href = 'annonce/detail.html';
     });
 
     return card;
