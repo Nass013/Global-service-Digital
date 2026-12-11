@@ -145,22 +145,32 @@ document.getElementById('btnNewAdQuick').addEventListener('click', () => {
     }
 });
 
-// 4. Transactions
+// 4. Transactions sécurisées (GNF) avec confirmation SMS
+let pendingTx = null;
+let txOtpCode = null;
+
 function renderTransactions() {
     const list = document.getElementById('txHistoryList');
-    if (user.transactions.length === 0) {
+    if (!user.transactions || user.transactions.length === 0) {
         list.innerHTML = '<p style="color:#666; font-size:0.9rem;">Aucune transaction effectuée pour le moment.</p>';
         return;
     }
     list.innerHTML = user.transactions.map(tx => `
         <div class="tx-row-item">
-            <div><strong>${tx.type}</strong> · ${tx.detail}<br><small style="color:#666;">${tx.date}</small></div>
-            <strong style="color:#009444;">${tx.amount}</strong>
+            <div>
+                <strong>${tx.type}</strong> · ${tx.detail}
+                <br><small style="color:#666;">Réf: ${tx.ref || 'GSD-TX'} · ${tx.date}</small>
+            </div>
+            <div style="text-align:right;">
+                <strong style="color:${tx.amount.startsWith('+') ? '#009444' : '#d93025'};">${tx.amount}</strong>
+                <br><span style="font-size:0.75rem; color:#009444; font-weight:700;">✔ Confirmé</span>
+            </div>
         </div>
     `).join('');
 }
 renderTransactions();
 
+// Étape 1 : Vérifier le solde et envoyer le code SMS
 document.getElementById('transactionForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const recipient = document.getElementById('txRecipient').value.trim();
@@ -168,26 +178,66 @@ document.getElementById('transactionForm').addEventListener('submit', (e) => {
     const reason = document.getElementById('txReason').value.trim();
     const fb = document.getElementById('txFeedback');
 
-    if (amount > user.balance) {
+    fb.textContent = '';
+
+    if (amount > (user.balance || 0)) {
         fb.className = 'auth-feedback error';
-        fb.textContent = 'Solde insuffisant ! Rechargez votre porte-monnaie d\'abord.';
+        fb.style.color = '#d93025';
+        fb.style.fontWeight = '700';
+        fb.textContent = `Solde insuffisant (${Number(user.balance || 0).toLocaleString('fr-FR')} GNF disponibles). Rechargez votre porte-monnaie d'abord !`;
         return;
     }
 
-    user.balance -= amount;
+    pendingTx = { recipient, amount, reason };
+    txOtpCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+    const phoneTarget = user.privatePhone || 'votre numéro enregistré';
+    document.getElementById('txOtpInfo').innerHTML =
+        `Vous allez envoyer <strong>${amount.toLocaleString('fr-FR')} GNF</strong> à <strong>${recipient}</strong>.<br>` +
+        `Entrez le code SMS envoyé au <strong>${phoneTarget}</strong> <span style="color:#009444;">(Code test : <strong>${txOtpCode}</strong>)</span>`;
+
+    document.getElementById('txOtpError').textContent = '';
+    document.getElementById('txOtpInput').value = '';
+    document.getElementById('txOtpBox').style.display = 'block';
+});
+
+// Étape 2 : Confirmer le code SMS et exécuter le transfert
+document.getElementById('btnConfirmTxOtp').addEventListener('click', () => {
+    const code = document.getElementById('txOtpInput').value.trim();
+    const errEl = document.getElementById('txOtpError');
+
+    if (code !== txOtpCode) {
+        errEl.textContent = 'Code SMS incorrect. Vérifiez votre message.';
+        return;
+    }
+
+    user.balance -= pendingTx.amount;
+    const refNumber = 'GSD-' + Math.floor(10000 + Math.random() * 90000);
+
     user.transactions.unshift({
-        type: `Envoi à ${recipient}`,
-        detail: reason,
-        amount: `-${amount.toLocaleString('fr-FR')} GNF`,
-        date: new Date().toLocaleDateString('fr-FR')
+        ref: refNumber,
+        type: `Paiement envoyé à ${pendingTx.recipient}`,
+        detail: pendingTx.reason,
+        amount: `-${pendingTx.amount.toLocaleString('fr-FR')} GNF`,
+        date: new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
     });
+
     localStorage.setItem('gsd_user', JSON.stringify(user));
     renderWallet();
     renderTransactions();
+
+    document.getElementById('txOtpBox').style.display = 'none';
+    const fb = document.getElementById('txFeedback');
     fb.className = 'auth-feedback success';
-    fb.textContent = `Transaction de ${amount.toLocaleString('fr-FR')} GNF envoyée à ${recipient} !`;
-    e.target.reset();
+    fb.style.color = '#009444';
+    fb.style.fontWeight = '700';
+    fb.textContent = `✔️ Transaction (${refNumber}) de ${pendingTx.amount.toLocaleString('fr-FR')} GNF envoyée à ${pendingTx.recipient} !`;
+
+    document.getElementById('transactionForm').reset();
+    pendingTx = null;
+    txOtpCode = null;
 });
+
 
 // 6. Mes informations personnelles (voir et modifier Nom, Prénom, Email, Ville)
 function renderPersonalInfos() {
