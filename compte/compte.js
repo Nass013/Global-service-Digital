@@ -221,8 +221,6 @@ window.simulateSale = function(index) {
 document.getElementById('btnNewAdQuick').addEventListener('click', () => {
     window.location.href = '../annonce/deposer.html';
 });
-
-
 // 4. Transactions sécurisées (GNF) avec confirmation SMS
 let pendingTx = null;
 let txOtpCode = null;
