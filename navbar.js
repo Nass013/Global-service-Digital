@@ -49,6 +49,7 @@
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                     </svg>
                     <span>Messages</span>
+                    <span>Messages</span><span class="msg-unread-badge"></span>
                 </a>
 
                 <div id="globalAccountSlot"></div>
@@ -162,5 +163,17 @@
                 <span>Se connecter</span>
             </a>
         `;
+    }
+        // Afficher le compteur de messages reçus non lus
+    if (user) {
+        const key = 'gsd_chats_' + (user.email || user.firstName);
+        const chats = JSON.parse(localStorage.getItem(key)) || [];
+        const unreadTotal = chats.reduce((sum, c) => sum + (c.unread || 0), 0);
+        document.querySelectorAll('.msg-unread-badge').forEach(b => {
+            if (unreadTotal > 0) {
+                b.textContent = unreadTotal;
+                b.style.display = 'flex';
+            }
+        });
     }
 })();
