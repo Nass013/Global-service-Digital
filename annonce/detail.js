@@ -157,6 +157,7 @@ if (btnFollow) {
                 adTitle: selectedAd.title,
                 adPrice: selectedAd.price,
                 sellerName: sellerName,
+                sellerAvatar: sellerPhoto,
                 sellerCity: cityName
             }));
             window.location.href = '../message/message.html';
