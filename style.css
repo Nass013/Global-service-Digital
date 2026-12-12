@@ -846,3 +846,78 @@ body {
 .hidden {
     display: none !important;
 }
+/* =========================================================
+   TES PROPRES IMAGES POUR "TENDANCE EN CE MOMENT"
+   ========================================================= */
+.trends-grid > div,
+.trends-grid > a {
+    position: relative;
+    background-size: cover !important;
+    background-position: center !important;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    min-height: 170px;
+    border-radius: 16px;
+}
+
+/* Voile sombre léger en bas pour que le texte blanc reste lisible sur tes photos */
+.trends-grid > div::before,
+.trends-grid > a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.15) 65%, transparent 100%);
+    z-index: 1;
+}
+
+.trends-grid > div *,
+.trends-grid > a * {
+    position: relative;
+    z-index: 2;
+}
+
+/* 1. Changez de décor */
+.trends-grid > :nth-child(1) {
+    background-image: url('images/tendance-decor.jpg') !important;
+}
+
+/* 2. Équipez-vous */
+.trends-grid > :nth-child(2) {
+    background-image: url('images/tendance-tech.jpg') !important;
+}
+
+/* 3. Relevez de nouveaux défis */
+.trends-grid > :nth-child(3) {
+    background-image: url('images/tendance-defis.jpg') !important;
+}
+
+/* 4. Trouvez votre nouveau cocon */
+.trends-grid > :nth-child(4) {
+    background-image: url('images/tendance-cocon.jpg') !important;
+}
+
+/* 5. Véhicules & Mobilité */
+.trends-grid > :nth-child(5) {
+    background-image: url('images/tendance-vehicules.jpg') !important;
+}
+
+/* Zone photo uniforme pour les vraies photos des annonces */
+.lbc-photo-box {
+    width: 100%;
+    height: 185px !important;
+    background-color: #eef5f0;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lbc-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
