@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Favoris - Global Service Digital</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <script>
+        if (!localStorage.getItem('gsd_user')) {
+            window.location.replace('../page%20connexion/login.html');
+        }
+    </script>
+    <style>
+        .fav-page-wrap {
+            max-width: 1120px;
+            margin: 28px auto 60px auto;
+            padding: 0 20px;
+        }
+        .fav-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .fav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+        }
+        .fav-empty-box {
+            background-color: #ffffff;
+            border: 1px solid #e6e8ea;
+            border-radius: 18px;
+            padding: 48px 24px;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body style="background-color:#f6f7f9;">
+
+    <header class="navbar"></header>
+
+    <main class="fav-page-wrap">
+        <div class="fav-top-bar">
+            <div>
+                <h1 style="font-size:1.6rem; font-weight:800;">Mes annonces favorites</h1>
+                <p id="favCountText" style="color:#555; font-size:0.9rem;">0 annonce sauvegardée</p>
+            </div>
+            <button type="button" id="btnClearAllFavs" style="background:#fff; border:1.5px solid #d0d5dd; border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer;">Tout vider</button>
+        </div>
+
+        <div class="fav-grid" id="favAdsGrid"></div>
+    </main>
+
+    <script src="../navbar.js"></script>
+    <script>
+        const heartFillSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="#009444" stroke="#009444" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+
+        function renderFavoritesPage() {
+            const favList = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+            const grid = document.getElementById('favAdsGrid');
+            const countText = document.getElementById('favCountText');
+
+            countText.textContent = favList.length + (favList.length > 1 ? ' annonces sauvegardées' : ' annonce sauvegardée');
+            grid.innerHTML = '';
+
+            if (favList.length === 0) {
+                grid.innerHTML = `
+                    <div class="fav-empty-box">
+                        <span style="font-size:3rem;">💚</span>
+                        <h2 style="margin:12px 0 6px 0; font-size:1.25rem;">Aucun favori pour le moment</h2>
+                        <p style="color:#666; margin-bottom:18px;">Cliquez sur le petit cœur vert sur une annonce pour la retrouver ici à tout moment.</p>
+                        <a href="../index.html" class="btn-deposer" style="display:inline-flex;">Découvrir les annonces</a>
+                    </div>
+                `;
+                return;
+            }
+
+            favList.forEach(ad => {
+                const card = document.createElement('div');
+                card.className = 'lbc-card';
+                const imgHtml = ad.photo
+                    ? `<img src="${ad.photo}" alt="${ad.title}">`
+                    : `<span style="color:#009444; font-weight:800;">📦 ${ad.category}</span>`;
+
+                card.innerHTML = `
+                    <div class="lbc-seller-top">
+                        <span class="lbc-seller-dot">${(ad.sellerName || 'V')[0]}</span>
+                        <span class="lbc-seller-name">${ad.sellerName || 'Vendeur'}</span>
+                    </div>
+                    <div class="lbc-photo-box">
+                        ${imgHtml}
+                        <button type="button" class="lbc-fav-btn" title="Retirer des favoris">${heartFillSvg}</button>
+                    </div>
+                    <div class="lbc-title">${ad.title}</div>
+                    <div class="lbc-price">${Number(ad.price).toLocaleString('fr-FR')} GNF</div>
+                    <div class="lbc-location">${ad.city}${ad.district ? ' · ' + ad.district : ''}</div>
+                `;
+
+                card.querySelector('.lbc-fav-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const updated = favList.filter(item => String(item.id) !== String(ad.id));
+                    localStorage.setItem('gsd_favorites', JSON.stringify(updated));
+                    renderFavoritesPage();
+                });
+
+                card.addEventListener('click', () => {
+                    localStorage.setItem('gsd_selected_ad', JSON.stringify(ad));
+                    window.location.href = '../annonce/detail.html';
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        document.getElementById('btnClearAllFavs').addEventListener('click', () => {
+            if (confirm('Voulez-vous retirer toutes vos annonces favorites ?')) {
+                localStorage.setItem('gsd_favorites', JSON.stringify([]));
+                renderFavoritesPage();
+            }
+        });
+
+        renderFavoritesPage();
+    </script>
+</body>
+</html>
