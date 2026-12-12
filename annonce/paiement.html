@@ -276,6 +276,18 @@
                 amount: '-' + total.toLocaleString('fr-FR') + ' GNF',
                 date: new Date().toLocaleDateString('fr-FR')
             });
+                        // Retirer automatiquement l'annonce achetée des publications en ligne
+            const allAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
+            const remainingAds = allAds.filter(item =>
+                !(String(item.id) === String(adToBuy.id) ||
+                  (item.title === adToBuy.title && item.sellerName === adToBuy.sellerName))
+            );
+            localStorage.setItem('gsd_all_ads', JSON.stringify(remainingAds));
+
+            // Retirer aussi des favoris si elle y était
+            const favAds = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+            const remainingFavs = favAds.filter(item => String(item.id) !== String(adToBuy.id));
+            localStorage.setItem('gsd_favorites', JSON.stringify(remainingFavs));
 
             localStorage.setItem('gsd_user', JSON.stringify(user));
             localStorage.removeItem('gsd_checkout_ad');
