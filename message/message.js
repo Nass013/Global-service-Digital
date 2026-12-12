@@ -9,14 +9,16 @@ let activeChatId = null;
 
 const trashSvgIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
 
+// Récupérer le contexte quand on clique sur "Message" depuis une annonce
 const rawContext = localStorage.getItem('gsd_chat_context');
 if (rawContext) {
     localStorage.removeItem('gsd_chat_context');
     const ctx = JSON.parse(rawContext);
+    const priceNum = Number(ctx.adPrice) || 0;
+
     let existing = conversations.find(c => String(c.adId) === String(ctx.adId) && c.contactName === ctx.sellerName);
 
     if (!existing) {
-        const priceNum = Number(ctx.adPrice) || 0;
         existing = {
             id: 'chat_' + Date.now(),
             adId: ctx.adId,
@@ -31,8 +33,13 @@ if (rawContext) {
             messages: []
         };
         conversations.unshift(existing);
-        saveChats();
+    } else {
+        existing.rawPrice = priceNum;
+        existing.adPrice = priceNum.toLocaleString('fr-FR') + ' GNF';
+        existing.contactAvatar = ctx.sellerAvatar || existing.contactAvatar;
+        if (existing.messages.length === 0) existing.offerChosen = false;
     }
+    saveChats();
     activeChatId = existing.id;
 }
 
@@ -113,11 +120,18 @@ function sendMessageInChat(chatId, text, isOffer = false) {
     const chat = conversations.find(c => c.id === chatId);
     if (!chat) return;
 
-    // Réponse automatique uniquement après le choix de l'offre ; ensuite discussion libre
+    if (isOffer) chat.offerChosen = true;
+
+    const now = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    chat.messages.push({ sender: 'me', text, time: now });
+    saveChats();
+    openChat(chatId);
+
+    // Une seule réponse automatique après le choix de l'offre, ensuite discussion libre
     if (isOffer) {
         setTimeout(() => {
             const replyTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-            const replyText = `Bonjour ! J'ai bien reçu votre proposition pour « ${chat.adTitle} ». On peut en discuter ici par message !`;
+            const replyText = 'Bonjour ! J\'ai bien reçu votre proposition pour « ' + chat.adTitle + ' ». On peut en discuter ici par message !';
 
             chat.messages.push({ sender: 'them', text: replyText, time: replyTime });
             if (activeChatId !== chatId) chat.unread = (chat.unread || 0) + 1;
@@ -126,6 +140,8 @@ function sendMessageInChat(chatId, text, isOffer = false) {
             if (activeChatId === chatId) openChat(chatId);
         }, 1200);
     }
+}
+
 function openChat(chatId) {
     activeChatId = chatId;
     const chat = conversations.find(c => c.id === chatId);
@@ -146,11 +162,12 @@ function openChat(chatId) {
         headerEl.innerHTML =
             '<div class="chat-user-info" id="openContactProfile" style="cursor:pointer;" title="Voir le profil public">' +
                 '<div class="conv-avatar">' + getAvatarHtml(chat.contactName, chat.contactAvatar) + '</div>' +
-                               '<div><strong>' + chat.contactName + '</strong><small style="color:#009444;display:block;">💬 On s\'écrit en message</small></div>' +
+                '<div><strong>' + chat.contactName + '</strong><small style="color:#009444;display:block;">💬 On s\'écrit en message</small></div>' +
             '</div>' +
             '<div class="chat-header-right">' +
                 '<button type="button" class="btn-delete-chat-header" id="deleteActiveChatBtn" style="display:inline-flex;align-items:center;gap:6px;">' + trashSvgIcon + ' Supprimer</button>' +
             '</div>';
+
         document.getElementById('openContactProfile').addEventListener('click', () => {
             localStorage.setItem('gsd_public_seller', JSON.stringify({
                 name: chat.contactName,
