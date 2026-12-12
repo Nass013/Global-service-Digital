@@ -120,11 +120,44 @@
         const avatarBox = document.getElementById('pubSellerAvatar');
         avatarBox.innerHTML = sellerAvatar ? '<img src="' + sellerAvatar + '" alt="">' : sellerName.charAt(0).toUpperCase();
 
-        const btnFollow = document.getElementById('btnFollowPublic');
-        btnFollow.addEventListener('click', () => {
-            btnFollow.textContent = btnFollow.textContent === 'Suivre' ? '✔ Suivi' : 'Suivre';
-        });
+             const btnFollow = document.getElementById('btnFollowPublic');
+        let me = JSON.parse(localStorage.getItem('gsd_user'));
 
+        // Vérifier au chargement si on suit déjà ce vendeur
+        if (me && Array.isArray(me.following) && me.following.some(f => f.name === sellerName)) {
+            btnFollow.textContent = '✔ Suivi';
+            btnFollow.style.borderColor = '#009444';
+            btnFollow.style.color = '#009444';
+        }
+
+        btnFollow.addEventListener('click', () => {
+            if (!me) {
+                window.location.href = '../page%20connexion/login.html';
+                return;
+            }
+            if (!Array.isArray(me.following)) me.following = [];
+
+            const index = me.following.findIndex(f => f.name === sellerName);
+            if (index === -1) {
+                // Ajouter aux abonnements
+                me.following.push({
+                    name: sellerName,
+                    avatar: sellerAvatar,
+                    city: sellerCity,
+                    date: new Date().toLocaleDateString('fr-FR')
+                });
+                btnFollow.textContent = '✔ Suivi';
+                btnFollow.style.borderColor = '#009444';
+                btnFollow.style.color = '#009444';
+            } else {
+                // Retirer des abonnements
+                me.following.splice(index, 1);
+                btnFollow.textContent = 'Suivre';
+                btnFollow.style.borderColor = '#1a1a1a';
+                btnFollow.style.color = '#1a1a1a';
+            }
+            localStorage.setItem('gsd_user', JSON.stringify(me));
+        });
         // Charger uniquement les annonces publiques de ce vendeur
         const allPublished = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
         const sellerAds = allPublished.filter(a => a.sellerName === sellerName);
