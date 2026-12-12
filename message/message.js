@@ -6,7 +6,9 @@ if (!currentUser) {
 const storageKey = 'gsd_chats_' + (currentUser.email || currentUser.firstName);
 let conversations = JSON.parse(localStorage.getItem(storageKey)) || [];
 let activeChatId = null;
+
 const trashSvgIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
+
 const rawContext = localStorage.getItem('gsd_chat_context');
 if (rawContext) {
     localStorage.removeItem('gsd_chat_context');
@@ -24,7 +26,7 @@ if (rawContext) {
             contactName: ctx.sellerName,
             contactAvatar: ctx.sellerAvatar || '',
             contactCity: ctx.sellerCity || 'Guinée',
-            offerChosen: false, // Tant qu'une offre n'est pas choisie
+            offerChosen: false,
             unread: 0,
             messages: []
         };
@@ -38,6 +40,7 @@ function saveChats() {
     localStorage.setItem(storageKey, JSON.stringify(conversations));
     updateGlobalUnreadBadge();
 }
+
 function deleteConversation(chatId) {
     if (!confirm('Voulez-vous vraiment supprimer cette discussion ?')) return;
     conversations = conversations.filter(c => c.id !== chatId);
@@ -95,13 +98,12 @@ function renderConversationsList(filterText = '') {
                 '<div class="conv-ad-title">' + chat.adTitle + '</div>' +
                 '<div class="conv-preview">' + lastMsg + '</div>' +
             '</div>' +
-            '<button type="button" class="btn-delete-conv-mini" title="Supprimer la discussion">🗑️</button>';
+            '<button type="button" class="btn-delete-conv-mini" title="Supprimer la discussion">' + trashSvgIcon + '</button>';
 
         item.querySelector('.btn-delete-conv-mini').addEventListener('click', (e) => {
             e.stopPropagation();
             deleteConversation(chat.id);
         });
-
         item.addEventListener('click', () => openChat(chat.id));
         listEl.appendChild(item);
     });
@@ -111,7 +113,7 @@ function sendMessageInChat(chatId, text, isOffer = false) {
     const chat = conversations.find(c => c.id === chatId);
     if (!chat) return;
 
-    if (isOffer) chat.offerChosen = true; // Une seule offre choisie -> verrouille les autres
+    if (isOffer) chat.offerChosen = true;
 
     const now = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     chat.messages.push({ sender: 'me', text, time: now });
@@ -150,17 +152,24 @@ function openChat(chatId) {
     if (headerEl) {
         headerEl.style.display = 'flex';
         headerEl.innerHTML =
-            '<div class="chat-user-info">' +
+            '<div class="chat-user-info" id="openContactProfile" style="cursor:pointer;" title="Voir le profil public">' +
                 '<div class="conv-avatar">' + getAvatarHtml(chat.contactName, chat.contactAvatar) + '</div>' +
-                '<div><strong>' + chat.contactName + '</strong><small style="color:#009444;display:block;">📍 ' + chat.contactCity + ' · En ligne</small></div>' +
+                '<div><strong style="text-decoration:underline;">' + chat.contactName + '</strong><small style="color:#009444;display:block;">📍 ' + chat.contactCity + ' · En ligne</small></div>' +
             '</div>' +
             '<div class="chat-header-right">' +
                 '<div class="chat-ad-badge"><strong>' + chat.adTitle + '</strong><span>' + chat.adPrice + '</span></div>' +
-                '<button type="button" class="btn-delete-chat-header" id="deleteActiveChatBtn">🗑️ Supprimer</button>' +
+                '<button type="button" class="btn-delete-chat-header" id="deleteActiveChatBtn" style="display:inline-flex;align-items:center;gap:6px;">' + trashSvgIcon + ' Supprimer</button>' +
             '</div>';
 
+        document.getElementById('openContactProfile').addEventListener('click', () => {
+            localStorage.setItem('gsd_public_seller', JSON.stringify({
+                name: chat.contactName,
+                avatar: chat.contactAvatar,
+                city: chat.contactCity
+            }));
+            window.location.href = '../compte/profil-public.html';
+        });
         document.getElementById('deleteActiveChatBtn').addEventListener('click', () => deleteConversation(chat.id));
-
     }
 
     if (inputForm) inputForm.style.display = 'flex';
@@ -168,7 +177,6 @@ function openChat(chatId) {
     if (messagesBox) {
         messagesBox.innerHTML = '';
 
-        // Afficher la carte de choix d'UNE seule offre tant que l'acheteur n'en a pas choisi une
         if (!chat.offerChosen && chat.rawPrice > 0) {
             const p100 = chat.rawPrice;
             const p90 = Math.round(chat.rawPrice * 0.9);
@@ -212,13 +220,23 @@ if (chatForm && chatInput) {
     });
 }
 
+const searchConvInput = document.getElementById('searchConvInput');
+if (searchConvInput) {
+    searchConvInput.addEventListener('input', (e) => renderConversationsList(e.target.value));
+}
+
 renderConversationsList();
 if (activeChatId) {
     openChat(activeChatId);
 } else {
     const messagesBox = document.getElementById('chatMessages');
     if (messagesBox) {
-        messagesBox.innerHTML = '<div style="margin:auto; text-align:center; color:#666; padding:30px;"><span style="font-size:2.5rem;">💬</span><h3 style="color:#1a1a1a; margin:10px 0 6px 0;">Aucun message pour le moment</h3><p style="font-size:0.9rem;">Cliquez sur <strong>Message</strong> sur une annonce pour envoyer une offre au vendeur.</p></div>';
+        messagesBox.innerHTML =
+            '<div style="margin:auto; text-align:center; color:#666; padding:30px;">' +
+                '<span style="font-size:2.5rem;">💬</span>' +
+                '<h3 style="color:#1a1a1a; margin:10px 0 6px 0;">Aucun message pour le moment</h3>' +
+                '<p style="font-size:0.9rem;">Cliquez sur <strong>Message</strong> sur une annonce pour envoyer une offre au vendeur.</p>' +
+            '</div>';
     }
 }
 updateGlobalUnreadBadge();
