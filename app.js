@@ -94,13 +94,7 @@ if (currentUser) {
 }
 
 // 4. ANNONCES SUR LA PAGE D'ACCUEIL
-const defaultAds = [
-    { id: 101, title: "Toyota RAV4 2019 Automatique", category: "Véhicules", price: 145000000, city: "Conakry", district: "Kipé", sellerName: "Ibrahima_B", rating: "4,9 (28)", delivery: "Remise en main propre", createdAt: "aujourd'hui à 18:42" },
-    { id: 102, title: "Appartement 3 pièces moderne", category: "Immobilier", price: 2500000, city: "Conakry", district: "Lambanyi", sellerName: "Aïssatou_C", rating: "5 (14)", delivery: "Visite disponible", createdAt: "aujourd'hui à 16:15" },
-    { id: 103, title: "iPhone 14 Pro Max 256Go", category: "Électronique", price: 9200000, city: "Labé", district: "Centre", sellerName: "Mamadou_D", rating: "4,9 (41)", delivery: "Livraison dès 25 000 GNF", createdAt: "hier à 14:20" },
-    { id: 104, title: "Kit Solaire Complet 3000W", category: "Maison & Jardin", price: 6800000, city: "Kindia", district: "Manquepas", sellerName: "Ousmane_S", rating: "5 (9)", delivery: "Livraison dès 40 000 GNF", createdAt: "hier à 11:05" },
-    { id: 105, title: "Casque Bluetooth sans fil Sony", category: "Électronique", price: 450000, city: "Conakry", district: "Kaloum", sellerName: "Fatoumata_K", rating: "4,8 (19)", delivery: "Livraison dès 15 000 GNF", createdAt: "aujourd'hui à 12:10" }
-];
+const defaultAds = [];
 
 function getAllAds() {
     const publishedAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
