@@ -154,13 +154,11 @@ function openChat(chatId) {
         headerEl.innerHTML =
             '<div class="chat-user-info" id="openContactProfile" style="cursor:pointer;" title="Voir le profil public">' +
                 '<div class="conv-avatar">' + getAvatarHtml(chat.contactName, chat.contactAvatar) + '</div>' +
-                '<div><strong style="text-decoration:underline;">' + chat.contactName + '</strong><small style="color:#009444;display:block;">📍 ' + chat.contactCity + ' · En ligne</small></div>' +
+                '<div><strong>' + chat.contactName + '</strong><small style="color:#009444;display:block;">📍 ' + chat.contactCity + ' · En ligne</small></div>' +
             '</div>' +
             '<div class="chat-header-right">' +
-                '<div class="chat-ad-badge"><strong>' + chat.adTitle + '</strong><span>' + chat.adPrice + '</span></div>' +
                 '<button type="button" class="btn-delete-chat-header" id="deleteActiveChatBtn" style="display:inline-flex;align-items:center;gap:6px;">' + trashSvgIcon + ' Supprimer</button>' +
             '</div>';
-
         document.getElementById('openContactProfile').addEventListener('click', () => {
             localStorage.setItem('gsd_public_seller', JSON.stringify({
                 name: chat.contactName,
