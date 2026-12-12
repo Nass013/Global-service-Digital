@@ -38,6 +38,22 @@ function saveChats() {
     localStorage.setItem(storageKey, JSON.stringify(conversations));
     updateGlobalUnreadBadge();
 }
+function deleteConversation(chatId) {
+    if (!confirm('Voulez-vous vraiment supprimer cette discussion ?')) return;
+    conversations = conversations.filter(c => c.id !== chatId);
+    saveChats();
+
+    if (activeChatId === chatId) {
+        activeChatId = null;
+        if (document.getElementById('chatHeader')) document.getElementById('chatHeader').style.display = 'none';
+        if (document.getElementById('chatInputForm')) document.getElementById('chatInputForm').style.display = 'none';
+        const messagesBox = document.getElementById('chatMessages');
+        if (messagesBox) {
+            messagesBox.innerHTML = '<div style="margin:auto; text-align:center; color:#666; padding:30px;"><span style="font-size:2.5rem;">💬</span><h3 style="color:#1a1a1a; margin:10px 0 6px 0;">Discussion supprimée</h3><p style="font-size:0.9rem;">Sélectionnez une autre discussion à gauche ou cliquez sur <strong>Message</strong> sur une annonce.</p></div>';
+        }
+    }
+    renderConversationsList();
+}
 
 function updateGlobalUnreadBadge() {
     const totalUnread = conversations.reduce((sum, c) => sum + (c.unread || 0), 0);
@@ -78,7 +94,14 @@ function renderConversationsList(filterText = '') {
                 '<div class="conv-top"><strong>' + chat.contactName + '</strong><span class="conv-time">' + lastTime + '</span></div>' +
                 '<div class="conv-ad-title">' + chat.adTitle + '</div>' +
                 '<div class="conv-preview">' + lastMsg + '</div>' +
-            '</div>';
+            '</div>' +
+            '<button type="button" class="btn-delete-conv-mini" title="Supprimer la discussion">🗑️</button>';
+
+        item.querySelector('.btn-delete-conv-mini').addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteConversation(chat.id);
+        });
+
         item.addEventListener('click', () => openChat(chat.id));
         listEl.appendChild(item);
     });
@@ -131,7 +154,13 @@ function openChat(chatId) {
                 '<div class="conv-avatar">' + getAvatarHtml(chat.contactName, chat.contactAvatar) + '</div>' +
                 '<div><strong>' + chat.contactName + '</strong><small style="color:#009444;display:block;">📍 ' + chat.contactCity + ' · En ligne</small></div>' +
             '</div>' +
-            '<div class="chat-ad-badge"><strong>' + chat.adTitle + '</strong><span>' + chat.adPrice + '</span></div>';
+            '<div class="chat-header-right">' +
+                '<div class="chat-ad-badge"><strong>' + chat.adTitle + '</strong><span>' + chat.adPrice + '</span></div>' +
+                '<button type="button" class="btn-delete-chat-header" id="deleteActiveChatBtn">🗑️ Supprimer</button>' +
+            '</div>';
+
+        document.getElementById('deleteActiveChatBtn').addEventListener('click', () => deleteConversation(chat.id));
+
     }
 
     if (inputForm) inputForm.style.display = 'flex';
