@@ -131,6 +131,15 @@ document.getElementById('bottomSellerAvatar').innerHTML = sellerAvatarHtml;
 document.getElementById('bottomSellerName').textContent = sellerName;
 document.getElementById('bottomSellerRating').textContent = sellerRating;
 document.getElementById('otherAdsTitle').textContent = 'Les annonces de ' + sellerName;
+document.querySelectorAll('.seller-card-top, .seller-left-info').forEach(el => {
+    el.addEventListener('click', () => {
+        localStorage.setItem('gsd_public_seller', JSON.stringify({
+            name: sellerName,
+            avatar: sellerPhoto,
+            city: cityName
+        }));
+    });
+});
 
 // 5. Barre fixe au défilement & Suivre
 window.addEventListener('scroll', () => {
