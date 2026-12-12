@@ -84,6 +84,7 @@
                 <div>
                     <h1 id="pubSellerName" style="font-size:1.5rem; font-weight:800; margin-bottom:2px;">Vendeur</h1>
                     <p id="pubSellerMeta" style="color:#009444; font-weight:700; font-size:0.9rem;">★ 5 (12 avis) · Guinée</p>
+                     <p id="pubFollowersCount" style="font-size:0.88rem; font-weight:800; color:#1a1a1a; margin-bottom:4px;">0 abonné · 0 suivi</p>
                     <p style="color:#666; font-size:0.84rem; margin-top:4px;">🔒 Numéro de téléphone masqué · Échanges sécurisés sur la plateforme</p>
                     <div class="pub-badges">
                         <span class="pub-badge">⭐ Profil recommandé</span>
@@ -130,6 +131,29 @@
             btnFollow.style.color = '#009444';
         }
 
+             const btnFollow = document.getElementById('btnFollowPublic');
+        const followersText = document.getElementById('pubFollowersCount');
+        let me = JSON.parse(localStorage.getItem('gsd_user'));
+
+        // Récupérer le compteur réel d'abonnés du vendeur
+        let sellerStats = JSON.parse(localStorage.getItem('gsd_seller_stats')) || {};
+        if (!sellerStats[sellerName]) {
+            sellerStats[sellerName] = { followers: 0, following: 0 };
+        }
+
+        function updateFollowersDisplay() {
+            const count = sellerStats[sellerName].followers;
+            followersText.textContent = count + (count > 1 ? ' abonnés' : ' abonné') + ' · ' + sellerStats[sellerName].following + (sellerStats[sellerName].following > 1 ? ' suivis' : ' suivi');
+        }
+        updateFollowersDisplay();
+
+        // Vérifier au chargement si on suit déjà ce vendeur
+        if (me && Array.isArray(me.following) && me.following.some(f => f.name === sellerName)) {
+            btnFollow.textContent = '✔ Suivi';
+            btnFollow.style.borderColor = '#009444';
+            btnFollow.style.color = '#009444';
+        }
+
         btnFollow.addEventListener('click', () => {
             if (!me) {
                 window.location.href = '../page%20connexion/login.html';
@@ -139,24 +163,21 @@
 
             const index = me.following.findIndex(f => f.name === sellerName);
             if (index === -1) {
-                // Ajouter aux abonnements
-                me.following.push({
-                    name: sellerName,
-                    avatar: sellerAvatar,
-                    city: sellerCity,
-                    date: new Date().toLocaleDateString('fr-FR')
-                });
+                me.following.push({ name: sellerName, avatar: sellerAvatar, city: sellerCity, date: new Date().toLocaleDateString('fr-FR') });
+                sellerStats[sellerName].followers += 1;
                 btnFollow.textContent = '✔ Suivi';
                 btnFollow.style.borderColor = '#009444';
                 btnFollow.style.color = '#009444';
             } else {
-                // Retirer des abonnements
                 me.following.splice(index, 1);
+                sellerStats[sellerName].followers = Math.max(0, sellerStats[sellerName].followers - 1);
                 btnFollow.textContent = 'Suivre';
                 btnFollow.style.borderColor = '#1a1a1a';
                 btnFollow.style.color = '#1a1a1a';
             }
             localStorage.setItem('gsd_user', JSON.stringify(me));
+            localStorage.setItem('gsd_seller_stats', JSON.stringify(sellerStats));
+            updateFollowersDisplay();
         });
         // Charger uniquement les annonces publiques de ce vendeur
         const allPublished = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
