@@ -134,6 +134,17 @@ function createLbcCard(ad) {
         const isLiked = favBtn.dataset.liked === 'true';
         favBtn.dataset.liked = isLiked ? 'false' : 'true';
         favBtn.innerHTML = isLiked ? heartOutline : heartFilled;
+        let favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+        const adId = ad.id || ad.title;
+        if (!isLiked) {
+            if (!favs.some(f => String(f.id || f.title) === String(adId))) {
+                favs.unshift({ ...ad, id: adId });
+            }
+        } else {
+            favs = favs.filter(f => String(f.id || f.title) !== String(adId));
+        }
+        try { localStorage.setItem('gsd_favorites', JSON.stringify(favs)); } catch (err) {}
+
     });
     card.addEventListener('click', () => {
         localStorage.setItem('gsd_selected_ad', JSON.stringify(ad));
