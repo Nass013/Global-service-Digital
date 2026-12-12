@@ -239,4 +239,14 @@ if (openForgotLink && forgotOverlay) {
         forgotOverlay.style.display = 'none';
     });
 }
-
+// Masquer automatiquement "Mot de passe oublié ?" quand on est sur le formulaire d'inscription
+const regBlock = document.getElementById('registerConfirmFields');
+const forgotLink = document.getElementById('openForgotModalLink');
+if (regBlock && forgotLink) {
+    const syncForgotVisibility = () => {
+        const isRegisterMode = !regBlock.classList.contains('hidden');
+        forgotLink.parentElement.style.display = isRegisterMode ? 'none' : 'block';
+    };
+    syncForgotVisibility();
+    new MutationObserver(syncForgotVisibility).observe(regBlock, { attributes: true, attributeFilter: ['class'] });
+}
