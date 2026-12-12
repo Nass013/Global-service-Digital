@@ -42,6 +42,7 @@
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                     </svg>
                     <span>Favoris</span>
+                    <span class="fav-count-badge"></span>
                 </a>
 
                 <a href="../message/message.html" class="action-item global-protected">
@@ -195,5 +196,24 @@
             });
         }
     }
+    // Mise à jour globale des compteurs Favoris et Messages dans la barre du haut
+    window.updateTopNavBadges = function () {
+        const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+        document.querySelectorAll('.fav-count-badge').forEach(b => {
+            b.textContent = favs.length;
+            b.style.display = favs.length > 0 ? 'flex' : 'none';
+        });
+
+        if (user) {
+            const chatKey = 'gsd_chats_' + (user.email || user.firstName);
+            const chats = JSON.parse(localStorage.getItem(chatKey)) || [];
+            const unreadTotal = chats.reduce((sum, c) => sum + (c.unread || 0), 0);
+            document.querySelectorAll('.msg-unread-badge').forEach(b => {
+                b.textContent = unreadTotal;
+                b.style.display = unreadTotal > 0 ? 'flex' : 'none';
+            });
+        }
+    };
+    window.updateTopNavBadges();
 
 })();
