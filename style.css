@@ -843,3 +843,6 @@ body {
     padding: 0 5px;
     border: 2px solid #ffffff;
 }
+.hidden {
+    display: none !important;
+}
