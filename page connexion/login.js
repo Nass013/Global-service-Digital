@@ -164,3 +164,72 @@ document.getElementById('btnApple').addEventListener('click', () => {
     localStorage.setItem('gsd_user', JSON.stringify(userData));
     window.location.href = '../index.html';
 });
+// 1. Boutons œil visuel sur les mots de passe
+document.querySelectorAll('.toggle-eye-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        if (input) input.type = input.type === 'password' ? 'text' : 'password';
+    });
+});
+
+// 2. Modale Mot de passe oublié + Envoi code e-mail
+const forgotOverlay = document.getElementById('forgotPwdOverlay');
+let currentResetCode = '';
+let currentResetEmail = '';
+
+const openForgotLink = document.getElementById('openForgotModalLink');
+if (openForgotLink && forgotOverlay) {
+    openForgotLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('forgotStep1').style.display = 'block';
+        document.getElementById('forgotStep2').style.display = 'none';
+        forgotOverlay.style.display = 'flex';
+    });
+
+    document.getElementById('btnCloseForgotModal').addEventListener('click', () => {
+        forgotOverlay.style.display = 'none';
+    });
+
+    document.getElementById('btnSendForgotCode').addEventListener('click', () => {
+        const email = document.getElementById('forgotEmailInput').value.trim().toLowerCase();
+        const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
+        const userFound = db.find(u => u.email && u.email.toLowerCase() === email);
+
+        if (!email) {
+            alert('Veuillez saisir votre adresse e-mail.');
+            return;
+        }
+        currentResetEmail = email;
+        currentResetCode = String(Math.floor(100000 + Math.random() * 900000));
+        document.getElementById('forgotStep1').style.display = 'none';
+        document.getElementById('forgotStep2').style.display = 'block';
+        document.getElementById('forgotCodeBanner').textContent =
+            userFound
+                ? `📩 E-mail envoyé à ${email} ! Code de vérification : ${currentResetCode}`
+                : `📩 E-mail envoyé à ${email} ! Code de vérification : ${currentResetCode}`;
+    });
+
+    document.getElementById('btnSaveForgotPwd').addEventListener('click', () => {
+        const code = document.getElementById('forgotCodeInput').value.trim();
+        const newPwd = document.getElementById('forgotNewPwdInput').value;
+
+        if (code !== currentResetCode) {
+            alert('Code incorrect. Vérifiez le code affiché.');
+            return;
+        }
+        if (newPwd.length < 4) {
+            alert('Entrez un nouveau mot de passe d\'au moins 4 caractères.');
+            return;
+        }
+
+        const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
+        const idx = db.findIndex(u => u.email && u.email.toLowerCase() === currentResetEmail);
+        if (idx !== -1) {
+            db[idx].password = newPwd;
+            localStorage.setItem('gsd_users_db', JSON.stringify(db));
+        }
+
+        alert('✅ Nouveau mot de passe enregistré ! Vous pouvez vous connecter.');
+        forgotOverlay.style.display = 'none';
+    });
+}
