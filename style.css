@@ -985,3 +985,28 @@ body {
 .trends-grid > :nth-child(3) { background-image: url('images/accueil/tendance-defis.jpeg') !important; }
 .trends-grid > :nth-child(4) { background-image: url('images/accueil/tendance-cocon.jpeg') !important; }
 .trends-grid > :nth-child(5) { background-image: url('images/accueil/tendance-vehicules.jpeg') !important; }
+
+/* Pastille compteur en haut à droite de Favoris et Messages */
+.action-item {
+    position: relative;
+}
+
+.fav-count-badge,
+.msg-unread-badge {
+    position: absolute;
+    top: -4px;
+    right: 6px;
+    background-color: #009444;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border: 2px solid #ffffff;
+}
+
