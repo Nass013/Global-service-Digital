@@ -175,4 +175,25 @@
             }
         });
     }
+        // Mise à jour de la présence en temps réel
+    if (user) {
+        const pseudoPresence = user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName;
+        const updateMyPresence = () => {
+            const pres = JSON.parse(localStorage.getItem('gsd_presence')) || {};
+            pres[pseudoPresence] = { online: true, lastSeen: Date.now() };
+            localStorage.setItem('gsd_presence', JSON.stringify(pres));
+        };
+        updateMyPresence();
+        setInterval(updateMyPresence, 10000);
+
+        const logoutBtn = document.getElementById('globalLogoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                const pres = JSON.parse(localStorage.getItem('gsd_presence')) || {};
+                pres[pseudoPresence] = { online: false, lastSeen: Date.now() };
+                localStorage.setItem('gsd_presence', JSON.stringify(pres));
+            });
+        }
+    }
+
 })();
