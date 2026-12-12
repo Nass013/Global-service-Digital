@@ -846,38 +846,4 @@ body {
 .hidden {
     display: none !important;
 }
-/* Défilement horizontal continu de la mosaïque sur la page connexion */
-.auth-right {
-    overflow: hidden !important;
-    display: flex;
-    align-items: center;
-    background-color: #f6fbf8;
-}
 
-.mosaic-grid {
-    display: flex !important;
-    flex-direction: row !important;
-    gap: 20px;
-    width: max-content;
-    animation: slideHorizontalLoop 26s linear infinite;
-}
-
-.mosaic-grid:hover {
-    animation-play-state: paused;
-}
-
-.mosaic-col {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    min-width: 210px;
-}
-
-@keyframes slideHorizontalLoop {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(-50%);
-    }
-}
