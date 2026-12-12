@@ -190,7 +190,7 @@ if (sideBuyBtn) {
     sideBuyBtn.addEventListener('click', (e) => {
         if (!requireLogin(e)) return;
         localStorage.setItem('gsd_checkout_ad', JSON.stringify(selectedAd));
-        window.location.href = 'paiment.html';
+        window.location.href = 'paiement.html';
     });
 }
 
