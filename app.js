@@ -173,7 +173,11 @@ function renderSection(container, subtitleText, titleText, catFilter, adsList) {
 
     const grid = document.createElement('div');
     grid.className = 'lbc-cards-row';
-    adsList.slice(0, 5).forEach(ad => grid.appendChild(createLbcCard(ad)));
+    if (adsList.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1 / -1; background: #ffffff; border: 1px dashed #d0d5dd; border-radius: 14px; padding: 22px; text-align: center; color: #666;"><strong style="color:#1a1a1a;">Aucune annonce publiée ici pour le moment</strong><br><small>Soyez le premier à déposer une annonce dans cette catégorie !</small></div>';
+        } else {
+        adsList.slice(0, 5).forEach(ad => grid.appendChild(createLbcCard(ad)));
+    }
 
     sec.appendChild(hdr);
     sec.appendChild(grid);
