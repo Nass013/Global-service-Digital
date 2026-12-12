@@ -83,8 +83,8 @@
                 <div class="pub-avatar" id="pubSellerAvatar">V</div>
                 <div>
                     <h1 id="pubSellerName" style="font-size:1.5rem; font-weight:800; margin-bottom:2px;">Vendeur</h1>
+                    <p id="pubFollowersCount" style="font-size:0.88rem; font-weight:800; color:#1a1a1a; margin-bottom:4px;">0 abonné · 0 suivi</p>
                     <p id="pubSellerMeta" style="color:#009444; font-weight:700; font-size:0.9rem;">★ 5 (12 avis) · Guinée</p>
-                     <p id="pubFollowersCount" style="font-size:0.88rem; font-weight:800; color:#1a1a1a; margin-bottom:4px;">0 abonné · 0 suivi</p>
                     <p style="color:#666; font-size:0.84rem; margin-top:4px;">🔒 Numéro de téléphone masqué · Échanges sécurisés sur la plateforme</p>
                     <div class="pub-badges">
                         <span class="pub-badge">⭐ Profil recommandé</span>
@@ -96,7 +96,7 @@
 
             <div style="display:flex; gap:10px;">
                 <button type="button" id="btnFollowPublic" style="background:#fff; border:1.5px solid #1a1a1a; border-radius:999px; padding:10px 22px; font-weight:800; cursor:pointer;">Suivre</button>
-                <a href="../message/message.html" style="background:#009444; color:#fff; text-decoration:none; border-radius:999px; padding:10px 22px; font-weight:800;">Contacter</a>
+                <button type="button" id="btnContactPublic" style="background:#009444; color:#fff; border:none; border-radius:999px; padding:10px 22px; font-weight:800; cursor:pointer;">Contacter</button>
             </div>
         </section>
 
@@ -121,21 +121,10 @@
         const avatarBox = document.getElementById('pubSellerAvatar');
         avatarBox.innerHTML = sellerAvatar ? '<img src="' + sellerAvatar + '" alt="">' : sellerName.charAt(0).toUpperCase();
 
-             const btnFollow = document.getElementById('btnFollowPublic');
-        let me = JSON.parse(localStorage.getItem('gsd_user'));
-
-        // Vérifier au chargement si on suit déjà ce vendeur
-        if (me && Array.isArray(me.following) && me.following.some(f => f.name === sellerName)) {
-            btnFollow.textContent = '✔ Suivi';
-            btnFollow.style.borderColor = '#009444';
-            btnFollow.style.color = '#009444';
-        }
-
-             const btnFollow = document.getElementById('btnFollowPublic');
+        // Compteur d'abonnés en temps réel
+        const btnFollow = document.getElementById('btnFollowPublic');
         const followersText = document.getElementById('pubFollowersCount');
         let me = JSON.parse(localStorage.getItem('gsd_user'));
-
-        // Récupérer le compteur réel d'abonnés du vendeur
         let sellerStats = JSON.parse(localStorage.getItem('gsd_seller_stats')) || {};
         if (!sellerStats[sellerName]) {
             sellerStats[sellerName] = { followers: 0, following: 0 };
@@ -143,11 +132,11 @@
 
         function updateFollowersDisplay() {
             const count = sellerStats[sellerName].followers;
-            followersText.textContent = count + (count > 1 ? ' abonnés' : ' abonné') + ' · ' + sellerStats[sellerName].following + (sellerStats[sellerName].following > 1 ? ' suivis' : ' suivi');
+            const fol = sellerStats[sellerName].following;
+            followersText.textContent = count + (count > 1 ? ' abonnés' : ' abonné') + ' · ' + fol + (fol > 1 ? ' suivis' : ' suivi');
         }
         updateFollowersDisplay();
 
-        // Vérifier au chargement si on suit déjà ce vendeur
         if (me && Array.isArray(me.following) && me.following.some(f => f.name === sellerName)) {
             btnFollow.textContent = '✔ Suivi';
             btnFollow.style.borderColor = '#009444';
@@ -160,16 +149,15 @@
                 return;
             }
             if (!Array.isArray(me.following)) me.following = [];
-
-            const index = me.following.findIndex(f => f.name === sellerName);
-            if (index === -1) {
-                me.following.push({ name: sellerName, avatar: sellerAvatar, city: sellerCity, date: new Date().toLocaleDateString('fr-FR') });
+            const idx = me.following.findIndex(f => f.name === sellerName);
+            if (idx === -1) {
+                me.following.push({ name: sellerName, avatar: sellerAvatar, city: sellerCity });
                 sellerStats[sellerName].followers += 1;
                 btnFollow.textContent = '✔ Suivi';
                 btnFollow.style.borderColor = '#009444';
                 btnFollow.style.color = '#009444';
             } else {
-                me.following.splice(index, 1);
+                me.following.splice(idx, 1);
                 sellerStats[sellerName].followers = Math.max(0, sellerStats[sellerName].followers - 1);
                 btnFollow.textContent = 'Suivre';
                 btnFollow.style.borderColor = '#1a1a1a';
@@ -179,7 +167,25 @@
             localStorage.setItem('gsd_seller_stats', JSON.stringify(sellerStats));
             updateFollowersDisplay();
         });
-        // Charger uniquement les annonces publiques de ce vendeur
+
+        // Bouton Contacter -> ouvre la discussion avec ce vendeur
+        document.getElementById('btnContactPublic').addEventListener('click', () => {
+            if (!me) {
+                window.location.href = '../page%20connexion/login.html';
+                return;
+            }
+            localStorage.setItem('gsd_chat_context', JSON.stringify({
+                adId: 'profil_' + sellerName,
+                adTitle: 'Contact direct',
+                adPrice: 0,
+                sellerName: sellerName,
+                sellerAvatar: sellerAvatar,
+                sellerCity: sellerCity
+            }));
+            window.location.href = '../message/message.html';
+        });
+
+        // Annonces publiques du vendeur
         const allPublished = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
         const sellerAds = allPublished.filter(a => a.sellerName === sellerName);
         const grid = document.getElementById('pubSellerAdsGrid');
