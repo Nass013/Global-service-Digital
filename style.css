@@ -921,3 +921,67 @@ body {
     object-fit: cover;
     display: block;
 }
+/* =========================================================
+   TES IMAGES LOCALES (Dossier images/accueil/)
+   ========================================================= */
+
+/* 1. Arrière-plan de la bannière "C'est le moment de vendre" */
+.sell-banner,
+.cta-banner {
+    position: relative;
+    background-image: url('images/accueil/banniere-vendre.jpeg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    overflow: hidden;
+}
+
+.sell-banner::before,
+.cta-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1;
+}
+
+.sell-banner *,
+.cta-banner * {
+    position: relative;
+    z-index: 2;
+    color: #ffffff !important;
+}
+
+/* 2. Les 5 cartes "Tendance en ce moment" */
+.trends-grid > div,
+.trends-grid > a {
+    position: relative;
+    background-size: cover !important;
+    background-position: center !important;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    min-height: 170px;
+    border-radius: 16px;
+}
+
+.trends-grid > div::before,
+.trends-grid > a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.15) 65%, transparent 100%);
+    z-index: 1;
+}
+
+.trends-grid > div *,
+.trends-grid > a * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Extensions exactes de tes 5 images */
+.trends-grid > :nth-child(1) { background-image: url('images/accueil/tendance-decor.jpg') !important; }
+.trends-grid > :nth-child(2) { background-image: url('images/accueil/tendance-tech.jpeg') !important; }
+.trends-grid > :nth-child(3) { background-image: url('images/accueil/tendance-defis.jpeg') !important; }
+.trends-grid > :nth-child(4) { background-image: url('images/accueil/tendance-cocon.jpeg') !important; }
+.trends-grid > :nth-child(5) { background-image: url('images/accueil/tendance-vehicules.jpeg') !important; }
