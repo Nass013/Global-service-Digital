@@ -141,6 +141,26 @@ function sendMessageInChat(chatId, text, isOffer = false) {
         }, 1200);
     }
 }
+function getRealTimeStatusHtml(contactName) {
+    const pres = JSON.parse(localStorage.getItem('gsd_presence')) || {};
+    const info = pres[contactName];
+
+    // Si l'utilisateur est connecté et actif il y a moins de 30 secondes
+    if (info && info.online && (Date.now() - info.lastSeen < 30000)) {
+        return '<span style="color:#009444; font-weight:700;">🟢 En ligne</span>';
+    }
+
+    // Sinon, calculer depuis combien de temps il est hors ligne
+    const lastTime = info && info.lastSeen ? info.lastSeen : (Date.now() - 180000);
+    const diffMin = Math.max(1, Math.floor((Date.now() - lastTime) / 60000));
+
+    let label = `Hors ligne depuis ${diffMin} min`;
+    if (diffMin >= 60) {
+        const hours = Math.floor(diffMin / 60);
+        label = `Hors ligne depuis ${hours} h`;
+    }
+    return `<span style="color:#777777; font-weight:600;">⚪ ${label}</span>`;
+}
 
 function openChat(chatId) {
     activeChatId = chatId;
@@ -162,7 +182,7 @@ function openChat(chatId) {
         headerEl.innerHTML =
             '<div class="chat-user-info" id="openContactProfile" style="cursor:pointer;" title="Voir le profil public">' +
                 '<div class="conv-avatar">' + getAvatarHtml(chat.contactName, chat.contactAvatar) + '</div>' +
-                '<div><strong>' + chat.contactName + '</strong><small style="color:#009444;display:block;">💬 On s\'écrit en message</small></div>' +
+                '<div><strong>' + chat.contactName + '</strong><small id="liveContactStatus" style="display:block; margin-top:2px;">' + getRealTimeStatusHtml(chat.contactName) + '</small></div>' +
             '</div>' +
             '<div class="chat-header-right">' +
                 '<button type="button" class="btn-delete-chat-header" id="deleteActiveChatBtn" style="display:inline-flex;align-items:center;gap:6px;">' + trashSvgIcon + ' Supprimer</button>' +
@@ -246,4 +266,13 @@ if (activeChatId) {
             '</div>';
     }
 }
+// Actualiser le statut En ligne / Hors ligne en temps réel toutes les 5 secondes
+setInterval(() => {
+    const statusEl = document.getElementById('liveContactStatus');
+    if (statusEl && activeChatId) {
+        const chat = conversations.find(c => c.id === activeChatId);
+        if (chat) statusEl.innerHTML = getRealTimeStatusHtml(chat.contactName);
+    }
+}, 5000);
+
 updateGlobalUnreadBadge();
