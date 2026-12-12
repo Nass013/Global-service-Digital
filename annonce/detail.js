@@ -146,12 +146,23 @@ window.addEventListener('scroll', () => {
     const bar = document.getElementById('stickyAdBar');
     if (bar) bar.classList.toggle('visible', window.scrollY > 360);
 });
-
 const btnFollow = document.getElementById('btnFollowSeller');
 if (btnFollow) {
+    if (currentUser && Array.isArray(currentUser.following) && currentUser.following.some(f => f.name === sellerName)) {
+        btnFollow.textContent = '✔ Suivi';
+    }
     btnFollow.addEventListener('click', (e) => {
         if (!requireLogin(e)) return;
-        btnFollow.textContent = btnFollow.textContent === 'Suivre' ? '✔ Suivi' : 'Suivre';
+        if (!Array.isArray(currentUser.following)) currentUser.following = [];
+        const idx = currentUser.following.findIndex(f => f.name === sellerName);
+        if (idx === -1) {
+            currentUser.following.push({ name: sellerName, avatar: sellerPhoto, city: cityName });
+            btnFollow.textContent = '✔ Suivi';
+        } else {
+            currentUser.following.splice(idx, 1);
+            btnFollow.textContent = 'Suivre';
+        }
+        localStorage.setItem('gsd_user', JSON.stringify(currentUser));
     });
 }
 
