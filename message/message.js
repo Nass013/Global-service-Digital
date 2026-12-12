@@ -113,27 +113,19 @@ function sendMessageInChat(chatId, text, isOffer = false) {
     const chat = conversations.find(c => c.id === chatId);
     if (!chat) return;
 
-    if (isOffer) chat.offerChosen = true;
+    // Réponse automatique uniquement après le choix de l'offre ; ensuite discussion libre
+    if (isOffer) {
+        setTimeout(() => {
+            const replyTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            const replyText = `Bonjour ! J'ai bien reçu votre proposition pour « ${chat.adTitle} ». On peut en discuter ici par message !`;
 
-    const now = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    chat.messages.push({ sender: 'me', text, time: now });
-    saveChats();
-    openChat(chatId);
-
-    setTimeout(() => {
-        const replyTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-        const replyText = isOffer
-            ? `Bonjour ! J'ai bien reçu votre proposition pour « ${chat.adTitle} ». On peut en discuter à ${chat.contactCity}, quand êtes-vous disponible ?`
-            : `Bonjour ! Merci pour votre message. « ${chat.adTitle} » est toujours disponible à ${chat.contactCity}.`;
-
-        chat.messages.push({ sender: 'them', text: replyText, time: replyTime });
-        if (activeChatId !== chatId) chat.unread = (chat.unread || 0) + 1;
-        saveChats();
-        renderConversationsList();
-        if (activeChatId === chatId) openChat(chatId);
-    }, 1200);
-}
-
+            chat.messages.push({ sender: 'them', text: replyText, time: replyTime });
+            if (activeChatId !== chatId) chat.unread = (chat.unread || 0) + 1;
+            saveChats();
+            renderConversationsList();
+            if (activeChatId === chatId) openChat(chatId);
+        }, 1200);
+    }
 function openChat(chatId) {
     activeChatId = chatId;
     const chat = conversations.find(c => c.id === chatId);
@@ -154,7 +146,7 @@ function openChat(chatId) {
         headerEl.innerHTML =
             '<div class="chat-user-info" id="openContactProfile" style="cursor:pointer;" title="Voir le profil public">' +
                 '<div class="conv-avatar">' + getAvatarHtml(chat.contactName, chat.contactAvatar) + '</div>' +
-                '<div><strong>' + chat.contactName + '</strong><small style="color:#009444;display:block;">📍 ' + chat.contactCity + ' · En ligne</small></div>' +
+                               '<div><strong>' + chat.contactName + '</strong><small style="color:#009444;display:block;">💬 On s\'écrit en message</small></div>' +
             '</div>' +
             '<div class="chat-header-right">' +
                 '<button type="button" class="btn-delete-chat-header" id="deleteActiveChatBtn" style="display:inline-flex;align-items:center;gap:6px;">' + trashSvgIcon + ' Supprimer</button>' +
