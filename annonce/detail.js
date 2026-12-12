@@ -241,5 +241,16 @@ favBtns.forEach(btn => {
                 b.innerHTML = next === 'true' ? heartFill : heartOut;
             }
         });
+        let favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+        const adId = selectedAd.id || selectedAd.title;
+        if (next === 'true') {
+            if (!favs.some(f => String(f.id || f.title) === String(adId))) {
+                favs.unshift({ ...selectedAd, id: adId });
+            }
+        } else {
+            favs = favs.filter(f => String(f.id || f.title) !== String(adId));
+        }
+        try { localStorage.setItem('gsd_favorites', JSON.stringify(favs)); } catch (err) {}
+
     });
 });
