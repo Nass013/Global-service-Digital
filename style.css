@@ -846,4 +846,92 @@ body {
 .hidden {
     display: none !important;
 }
+/* =========================================================
+   ARRIÈRE-PLAN VIDÉO HORIZONTAL DERRIÈRE LE BLOC CONNEXION
+   ========================================================= */
+header {
+    position: relative;
+    z-index: 20 !important;
+    background-color: #ffffff;
+}
 
+.auth-split-wrapper,
+.auth-container,
+main {
+    position: relative;
+    min-height: calc(100vh - 70px);
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 30px 16px;
+}
+
+/* La mosaïque occupe tout l'arrière-plan en plein écran */
+.auth-right {
+    position: fixed !important;
+    inset: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center;
+    background-color: #f4f7f5;
+    pointer-events: none;
+}
+
+/* Léger voile flouté pour garder le formulaire parfaitement lisible */
+.auth-right::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.32);
+    backdrop-filter: blur(2px);
+    z-index: 2;
+}
+
+/* Défilement strictement HORIZONTAL en rangées côte à côte */
+.mosaic-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 22px;
+    width: max-content;
+    animation: bgVideoSlideHorizontal 28s linear infinite;
+}
+
+.mosaic-col {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 22px;
+    width: max-content;
+}
+
+.mosaic-card {
+    width: 230px !important;
+    height: 210px !important;
+    flex-shrink: 0 !important;
+}
+
+@keyframes bgVideoSlideHorizontal {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+/* Carte blanche du formulaire flottant au centre par-dessus le défilement */
+.auth-left {
+    position: relative;
+    z-index: 10 !important;
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border-radius: 24px !important;
+    padding: 36px 34px !important;
+    max-width: 450px !important;
+    width: 100% !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    margin: 0 auto !important;
+}
