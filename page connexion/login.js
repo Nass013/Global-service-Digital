@@ -239,3 +239,8 @@ if (openForgotLink && forgotOverlay) {
         forgotOverlay.style.display = 'none';
     });
 }
+// Dupliquer la mosaïque pour un défilement horizontal infini fluide
+const mosaicGrid = document.querySelector('.mosaic-grid');
+if (mosaicGrid) {
+    mosaicGrid.innerHTML += mosaicGrid.innerHTML;
+}
