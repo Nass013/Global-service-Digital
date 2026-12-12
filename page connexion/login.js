@@ -239,3 +239,9 @@ if (openForgotLink && forgotOverlay) {
         forgotOverlay.style.display = 'none';
     });
 }
+document.querySelectorAll('.mosaic-col').forEach(row => {
+    if (!row.dataset.cloned) {
+        row.innerHTML += row.innerHTML + row.innerHTML;
+        row.dataset.cloned = 'true';
+    }
+});
