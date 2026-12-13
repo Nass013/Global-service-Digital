@@ -223,6 +223,68 @@
   if (user && user.settings && user.settings.theme === 'dark') {
     document.body.classList.add('dark-theme');
   }
+  // 1. Appliquer le thème sombre globalement sur toutes les pages
+  if (user && user.settings && user.settings.theme === 'dark') {
+    document.body.classList.add('dark-theme');
+  }
 
+  // 2. Injecter les correctifs CSS prioritaires pour écraser les CSS des sous-pages
+  const darkFixStyle = document.createElement('style');
+  darkFixStyle.textContent = `
+    /* Tous les textes sombres deviennent lisibles */
+    body.dark-theme h1, body.dark-theme h2, body.dark-theme h3, 
+    body.dark-theme p, body.dark-theme label, body.dark-theme a,
+    body.dark-theme li, body.dark-theme span {
+      color: #e2e8f0;
+    }
+
+    /* Tous les conteneurs blancs (Profil, Cartes, Modales, Boîtes) passent en sombre */
+    body.dark-theme [style*="background:#fff"],
+    body.dark-theme [style*="background: #fff"],
+    body.dark-theme [style*="background: white"],
+    body.dark-theme [style*="background-color: #fff"],
+    body.dark-theme [style*="background-color: white"],
+    body.dark-theme .profile-card,
+    body.dark-theme .profile-banner,
+    body.dark-theme .profile-header-card,
+    body.dark-theme .user-card,
+    body.dark-theme .white-box,
+    body.dark-theme .box,
+    body.dark-theme .card {
+      background-color: #1b2420 !important;
+      background: #1b2420 !important;
+      color: #ffffff !important;
+      border-color: #2d3b34 !important;
+    }
+
+    /* Liens du menu latéral et boutons blancs */
+    body.dark-theme nav a, 
+    body.dark-theme aside a,
+    body.dark-theme .sidebar a,
+    body.dark-theme .menu-item {
+      color: #d1d5db !important;
+    }
+
+    /* Petits badges blancs (Abonnés, Abonnements, Avis, etc.) */
+    body.dark-theme .badge,
+    body.dark-theme .pill,
+    body.dark-theme .stat-item,
+    body.dark-theme .profile-stats > * {
+      background-color: #26332d !important;
+      color: #ffffff !important;
+      border: 1px solid #3a4d44 !important;
+    }
+
+    /* Champs de saisie (inputs, textarea, select) */
+    body.dark-theme input, 
+    body.dark-theme textarea, 
+    body.dark-theme select {
+      background-color: #141b18 !important;
+      color: #ffffff !important;
+      border: 1px solid #3a4d44 !important;
+    }
+  `;
+  document.head.appendChild(darkFixStyle);
 
 })();
+
