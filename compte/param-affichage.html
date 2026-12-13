@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affichage - Global Service Digital</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="compte.css">
+</head>
+<body style="background:#f6f7f9;">
+    <header class="navbar"></header>
+    <main style="max-width:720px; margin:28px auto; padding:0 16px;">
+        <div class="card-box" style="padding:26px;">
+            <a href="compte.html?tab=parametres" style="display:inline-block; font-size:1.15rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:16px;">← Affichage</a>
+            <h4 style="font-weight:800; margin-bottom:10px;">Apparence</h4>
+            <div class="settings-group-card">
+                <label style="display:flex; align-items:center; gap:12px; padding:10px 0; cursor:pointer;">
+                    <input type="radio" name="gsdTheme" value="light" checked style="width:18px; height:18px; accent-color:#009444;">
+                    <strong>Thème clair</strong>
+                </label>
+                <label style="display:flex; align-items:center; gap:12px; padding:10px 0; cursor:pointer;">
+                    <input type="radio" name="gsdTheme" value="dark" style="width:18px; height:18px; accent-color:#009444;">
+                    <strong>Thème sombre</strong>
+                </label>
+            </div>
+
+            <h4 style="font-weight:800; margin:16px 0 10px 0;">Visibilité</h4>
+            <div class="settings-group-card">
+                <label class="settings-toggle-row">
+                    <span class="gsd-switch"><input type="checkbox" id="setOnlineVisible" checked><span class="gsd-slider"></span></span>
+                    <strong>En ligne</strong>
+                </label>
+                <p style="font-size:0.86rem; color:#555; margin-top:8px;">Ce statut permet aux membres Global Service Digital de savoir si vous êtes actuellement en ligne sur vos annonces, dans la messagerie et sur votre profil.</p>
+            </div>
+        </div>
+    </main>
+    <script src="../navbar.js"></script>
+    <script src="param-sync.js"></script>
+</body>
+</html>
