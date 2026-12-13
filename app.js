@@ -11,7 +11,9 @@ function getConnectedUser() {
 }
 
 const currentUser = getConnectedUser();
-
+if (currentUser && currentUser.settings && currentUser.settings.theme === 'dark') {
+    document.body.classList.add('dark-theme');
+}
 function goToLogin(e) {
     if (e) e.preventDefault();
     window.location.href = 'page%20connexion/login.html';
