@@ -402,16 +402,25 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
     if (!u) return;
     if (!u.settings) u.settings = {};
 
-    // 1. Navigation entre la liste principale et les 6 sous-pages
+      // 1. Navigation entre la liste principale et les 6 sous-pages
     const mainMenu = document.getElementById('settingsMenuMain');
     document.querySelectorAll('.settings-nav-row').forEach(row => {
-        row.addEventListener('click', () => {
+        row.style.outline = 'none';
+        row.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const subId = row.getAttribute('data-sub');
+            const target = document.getElementById(subId);
+            if (!target) {
+                alert('Erreur HTML : le bloc ' + subId + ' est introuvable dans compte.html');
+                return;
+            }
             if (mainMenu) mainMenu.style.display = 'none';
             document.querySelectorAll('.settings-sub-view').forEach(v => v.style.display = 'none');
-            const target = document.getElementById(row.dataset.sub);
-            if (target) target.style.display = 'block';
+            target.style.display = 'block';
         });
     });
+
 
     document.querySelectorAll('.btn-back-settings').forEach(btn => {
         btn.addEventListener('click', () => {
