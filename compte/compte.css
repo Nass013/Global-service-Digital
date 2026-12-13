@@ -317,5 +317,97 @@
     text-align: center;
     outline: none;
 }
+/* =========================================================
+   MES PARAMÈTRES PRO (SWITCHS, CARTES & THÈME SOMBRE)
+   ========================================================= */
+.settings-group-card {
+    border: 1px solid #d8dee4;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+    background-color: #ffffff;
+}
+
+.settings-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    padding: 8px 0;
+}
+
+/* Interrupteur pilule avec coche ✓ */
+.gsd-switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 30px;
+    flex-shrink: 0;
+}
+
+.gsd-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.gsd-slider {
+    position: absolute;
+    inset: 0;
+    background-color: #cbd5e1;
+    border-radius: 999px;
+    transition: 0.25s;
+}
+
+.gsd-slider::before {
+    content: "";
+    position: absolute;
+    height: 24px;
+    width: 24px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    transition: 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #009444;
+}
+
+.gsd-switch input:checked + .gsd-slider {
+    background-color: #009444;
+}
+
+.gsd-switch input:checked + .gsd-slider::before {
+    transform: translateX(22px);
+    content: "✓";
+}
+
+/* Mode Sombre global quand activé dans Affichage */
+body.dark-theme {
+    background-color: #111614 !important;
+    color: #f1f5f3 !important;
+}
+
+body.dark-theme .card-box,
+body.dark-theme .settings-group-card,
+body.dark-theme .lbc-card {
+    background-color: #1b2420 !important;
+    border-color: #2d3b34 !important;
+    color: #f1f5f3 !important;
+}
+
+body.dark-theme .settings-nav-row,
+body.dark-theme .btn-back-settings,
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme h4,
+body.dark-theme strong {
+    color: #ffffff !important;
+}
 
 
