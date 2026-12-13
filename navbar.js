@@ -223,59 +223,91 @@
   if (user && user.settings && user.settings.theme === 'dark') {
     document.body.classList.add('dark-theme');
   }
-  // 1. Appliquer le thème sombre globalement sur toutes les pages
-  if (user && user.settings && user.settings.theme === 'dark') {
-    document.body.classList.add('dark-theme');
-  }
 
-  // 2. Injecter les correctifs CSS prioritaires pour écraser les CSS des sous-pages
+    // 2. Injecter les correctifs CSS prioritaires pour écraser les CSS des sous-pages
   const darkFixStyle = document.createElement('style');
   darkFixStyle.textContent = `
-    /* Tous les textes sombres deviennent lisibles */
-    body.dark-theme h1, body.dark-theme h2, body.dark-theme h3, 
-    body.dark-theme p, body.dark-theme label, body.dark-theme a,
-    body.dark-theme li, body.dark-theme span {
+    /* 1. Textes généraux lisibles */
+    body.dark-theme h1, body.dark-theme h2, body.dark-theme h3, body.dark-theme h4,
+    body.dark-theme p, body.dark-theme label, body.dark-theme li, body.dark-theme span {
       color: #e2e8f0;
     }
 
-    /* Tous les conteneurs blancs (Profil, Cartes, Modales, Boîtes) passent en sombre */
-    body.dark-theme [style*="background:#fff"],
-    body.dark-theme [style*="background: #fff"],
-    body.dark-theme [style*="background: white"],
-    body.dark-theme [style*="background-color: #fff"],
-    body.dark-theme [style*="background-color: white"],
-    body.dark-theme .profile-card,
-    body.dark-theme .profile-banner,
-    body.dark-theme .profile-header-card,
-    body.dark-theme .user-card,
-    body.dark-theme .white-box,
-    body.dark-theme .box,
-    body.dark-theme .card {
-      background-color: #1b2420 !important;
-      background: #1b2420 !important;
+    /* 2. Menu latéral de la page Compte (.dashboard-sidebar / .side-tab) */
+    body.dark-theme .dashboard-sidebar .side-tab {
+      color: #e2e8f0 !important;
+      background-color: transparent !important;
+    }
+    body.dark-theme .dashboard-sidebar .side-tab:hover {
+      background-color: #26332d !important;
+    }
+    body.dark-theme .dashboard-sidebar .side-tab.active {
+      background-color: #16a34a !important;
       color: #ffffff !important;
-      border-color: #2d3b34 !important;
     }
 
-    /* Liens du menu latéral et boutons blancs */
-    body.dark-theme nav a, 
-    body.dark-theme aside a,
-    body.dark-theme .sidebar a,
-    body.dark-theme .menu-item {
-      color: #d1d5db !important;
-    }
-
-    /* Petits badges blancs (Abonnés, Abonnements, Avis, etc.) */
-    body.dark-theme .badge,
-    body.dark-theme .pill,
-    body.dark-theme .stat-item,
-    body.dark-theme .profile-stats > * {
+    /* 3. Bouton "Changer la photo" et badges Abonnés / Abonnements / Avis */
+    body.dark-theme .btn-change-photo,
+    body.dark-theme .followers-row > *,
+    body.dark-theme .followers-row button,
+    body.dark-theme .followers-row span {
       background-color: #26332d !important;
       color: #ffffff !important;
       border: 1px solid #3a4d44 !important;
     }
 
-    /* Champs de saisie (inputs, textarea, select) */
+    /* 4. Lien "Voir plus d'annonces" sur la page d'accueil */
+    body.dark-theme section a,
+    body.dark-theme .section-header a {
+      color: #4ade80 !important;
+    }
+
+    /* 5. Cartes blanches (Profil, Annonces publiées, Historique des transactions) */
+    body.dark-theme .profile-banner,
+    body.dark-theme [style*="background:#fff"],
+    body.dark-theme [style*="background: #fff"],
+    body.dark-theme [style*="background: white"],
+    body.dark-theme [style*="background-color: #fff"],
+    body.dark-theme [style*="background-color: white"],
+    body.dark-theme [class*="card"],
+    body.dark-theme [class*="transaction"],
+    body.dark-theme [class*="box"] {
+      background-color: #1b2420 !important;
+      color: #e2e8f0 !important;
+      border-color: #2d3b34 !important;
+    }
+
+    /* 6. Petit badge camion livraison sur les annonces d'accueil */
+    body.dark-theme [class*="badge"],
+    body.dark-theme [class*="pill"],
+    body.dark-theme [class*="delivery"],
+    body.dark-theme [class*="livraison"],
+    body.dark-theme span[style*="background:#fff"],
+    body.dark-theme span[style*="background: white"] {
+      background-color: #26332d !important;
+      color: #ffffff !important;
+      border: 1px solid #3a4d44 !important;
+    }
+
+    /* 7. Garder le bouton "+ Déposer une annonce" vert uni partout (sans encadré sur le +) */
+    body.dark-theme a[href*="annonce"],
+    body.dark-theme .btn-deposer,
+    body.dark-theme .btn-post {
+      background-color: #16a34a !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+    body.dark-theme a[href*="annonce"] span,
+    body.dark-theme .btn-deposer span,
+    body.dark-theme .btn-post span {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: #ffffff !important;
+      border: none !important;
+      padding: 0 !important;
+    }
+
+    /* 8. Champs de saisie (inputs, textarea, select) */
     body.dark-theme input, 
     body.dark-theme textarea, 
     body.dark-theme select {
@@ -285,6 +317,7 @@
     }
   `;
   document.head.appendChild(darkFixStyle);
+
 
 })();
 
