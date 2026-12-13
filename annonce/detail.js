@@ -251,6 +251,6 @@ favBtns.forEach(btn => {
             favs = favs.filter(f => String(f.id || f.title) !== String(adId));
         }
         try { localStorage.setItem('gsd_favorites', JSON.stringify(favs)); } catch (err) {}
-
+        if (window.updateTopNavBadges) window.updateTopNavBadges();
     });
 });
