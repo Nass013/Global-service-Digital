@@ -146,9 +146,20 @@ function createLbcCard(ad) {
         } else {
             favs = favs.filter(f => String(f.id || f.title) !== String(adId));
         }
-        try { localStorage.setItem('gsd_favorites', JSON.stringify(favs)); } catch (err) {}
-        if (typeof refreshHomeBadges === 'function') refreshHomeBadges();
-    });
+        try {
+            localStorage.setItem('gsd_favorites', JSON.stringify(favs));
+        } catch (err) {
+            // Si la photo est trop lourde pour le cache, sauvegarder sans la photo
+            const lightFavs = favs.map(item => ({ ...item, photo: '' }));
+            localStorage.setItem('gsd_favorites', JSON.stringify(lightFavs));
+        }
+
+        // Mise à jour immédiate de la pastille compteur en haut
+        document.querySelectorAll('.fav-count-badge').forEach(b => {
+            b.textContent = favs.length;
+            b.style.display = favs.length > 0 ? 'flex' : 'none';
+        });
+
     card.addEventListener('click', () => {
         localStorage.setItem('gsd_selected_ad', JSON.stringify(ad));
         window.location.href = 'annonce/detail.html';
