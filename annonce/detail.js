@@ -229,8 +229,10 @@ const heartFill = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#009444
 const favBtns = [document.getElementById('stickyFavBtn'), document.getElementById('btnMainFav')];
 favBtns.forEach(btn => {
     if (!btn) return;
-    btn.innerHTML = heartOut;
-    btn.dataset.liked = 'false';
+    const savedDetailFavs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+    const isDetailLiked = savedDetailFavs.some(f => String(f.id || f.title) === String(selectedAd.id || selectedAd.title));
+    btn.innerHTML = isDetailLiked ? heartFill : heartOut;
+    btn.dataset.liked = isDetailLiked ? 'true' : 'false';
     btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (!requireLogin(e)) return;
