@@ -395,62 +395,112 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
     window.location.href = '../index.html';
 });
 // =========================================================
-// GESTION PRO DES PARAMÈTRES, SÉCURITÉ & ASSISTANCE
+// GESTION COMPLÈTE DE MES PARAMÈTRES (6 SOUS-PAGES + SWITCHS)
 // =========================================================
 (function initSecuritySettings() {
     let u = JSON.parse(localStorage.getItem('gsd_user'));
     if (!u) return;
+    if (!u.settings) u.settings = {};
 
-    const hidePhoneChk = document.getElementById('setHidePhone');
-    const notifMsgChk = document.getElementById('setNotifMsg');
-    const twoFaChk = document.getElementById('set2FA');
+    // 1. Navigation entre la liste principale et les 6 sous-pages
+    const mainMenu = document.getElementById('settingsMenuMain');
+    document.querySelectorAll('.settings-nav-row').forEach(row => {
+        row.addEventListener('click', () => {
+            if (mainMenu) mainMenu.style.display = 'none';
+            document.querySelectorAll('.settings-sub-view').forEach(v => v.style.display = 'none');
+            const target = document.getElementById(row.dataset.sub);
+            if (target) target.style.display = 'block';
+        });
+    });
 
-    if (!u.settings) {
-        u.settings = { hidePhone: true, notifMsg: true, twoFA: true };
-    }
+    document.querySelectorAll('.btn-back-settings').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.settings-sub-view').forEach(v => v.style.display = 'none');
+            if (mainMenu) mainMenu.style.display = 'block';
+        });
+    });
 
-    if (hidePhoneChk) {
-        hidePhoneChk.checked = u.settings.hidePhone !== false;
-        hidePhoneChk.addEventListener('change', () => {
-            u.settings.hidePhone = hidePhoneChk.checked;
+    // 2. Sauvegarde automatique de tous les interrupteurs (Switchs)
+    const switchIds = [
+        'set2FA', 'setMaturity', 'setMatchAnalysis', 'setHidePhone',
+        'notifMsgMobile', 'notifMsgEmail', 'notifFavMobile',
+        'notifFavEmail', 'notifLiveMobile', 'notifFollowEmail', 'setOnlineVisible'
+    ];
+    switchIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (typeof u.settings[id] === 'boolean') {
+            el.checked = u.settings[id];
+        }
+        el.addEventListener('change', () => {
+            u.settings[id] = el.checked;
             localStorage.setItem('gsd_user', JSON.stringify(u));
         });
-    }
-    if (notifMsgChk) {
-        notifMsgChk.checked = u.settings.notifMsg !== false;
-        notifMsgChk.addEventListener('change', () => {
-            u.settings.notifMsg = notifMsgChk.checked;
+    });
+
+    // 3. Réductions sur les lots (activation + pourcentages 2, 3, 5 articles)
+    const bundleToggle = document.getElementById('bundleToggle');
+    const bundleTiers = document.getElementById('bundleTiersBox');
+    const bundleBanner = document.getElementById('bundleSavedBanner');
+    if (bundleToggle && bundleTiers) {
+        bundleToggle.checked = !!u.settings.bundleEnabled;
+        bundleTiers.style.display = bundleToggle.checked ? 'block' : 'none';
+        bundleToggle.addEventListener('change', () => {
+            u.settings.bundleEnabled = bundleToggle.checked;
+            bundleTiers.style.display = bundleToggle.checked ? 'block' : 'none';
             localStorage.setItem('gsd_user', JSON.stringify(u));
+            if (bundleBanner && bundleToggle.checked) bundleBanner.style.display = 'block';
         });
-    }
-    if (twoFaChk) {
-        twoFaChk.checked = u.settings.twoFA !== false;
-        twoFaChk.addEventListener('change', () => {
-            u.settings.twoFA = twoFaChk.checked;
-            localStorage.setItem('gsd_user', JSON.stringify(u));
+
+        ['bundle2Pct', 'bundle3Pct', 'bundle5Pct'].forEach(id => {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            if (u.settings[id]) sel.value = u.settings[id];
+            sel.addEventListener('change', () => {
+                u.settings[id] = sel.value;
+                localStorage.setItem('gsd_user', JSON.stringify(u));
+                if (bundleBanner) bundleBanner.style.display = 'block';
+            });
         });
     }
 
-    // Changement de mot de passe
+    // 4. Apparence : Thème Clair / Thème Sombre
+    if (u.settings.theme === 'dark') {
+        document.body.classList.add('dark-theme');
+    }
+    document.querySelectorAll('input[name="gsdTheme"]').forEach(radio => {
+        if (u.settings.theme === radio.value) radio.checked = true;
+        radio.addEventListener('change', () => {
+            u.settings.theme = radio.value;
+            localStorage.setItem('gsd_user', JSON.stringify(u));
+            document.body.classList.toggle('dark-theme', radio.value === 'dark');
+        });
+    });
+
+    // 5. Télécharger ses données personnelles en JSON
+    const btnExport = document.getElementById('btnExportMyData');
+    if (btnExport) {
+        btnExport.addEventListener('click', () => {
+            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(u, null, 2));
+            const a = document.createElement('a');
+            a.href = dataStr;
+            a.download = 'mes-donnees-global-service-digital.json';
+            a.click();
+        });
+    }
+
+    // 6. Changement de mot de passe
     const btnPwd = document.getElementById('btnUpdatePassword');
     if (btnPwd) {
         btnPwd.addEventListener('click', () => {
             const oldPwd = document.getElementById('oldPwdInput').value;
             const newPwd = document.getElementById('newPwdInput').value;
-
-            if (u.password && oldPwd !== u.password) {
-                alert('❌ Le mot de passe actuel est incorrect.');
-                return;
-            }
-            if (newPwd.length < 4) {
-                alert('⚠️ Le nouveau mot de passe doit contenir au moins 4 caractères.');
-                return;
-            }
+            if (u.password && oldPwd !== u.password) return alert('❌ Mot de passe actuel incorrect.');
+            if (newPwd.length < 4) return alert('⚠️ Le nouveau mot de passe doit contenir au moins 4 caractères.');
 
             u.password = newPwd;
             localStorage.setItem('gsd_user', JSON.stringify(u));
 
-            // Mettre à jour aussi dans la base globale des comptes
             const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
             const idx = db.findIndex(item => item.email && u.email && item.email.toLowerCase() === u.email.toLowerCase());
             if (idx !== -1) {
@@ -460,17 +510,17 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
 
             document.getElementById('oldPwdInput').value = '';
             document.getElementById('newPwdInput').value = '';
-            alert('✅ Votre mot de passe a été mis à jour avec succès !');
+            alert('✅ Mot de passe mis à jour avec succès !');
         });
     }
 
-    // Bouton Contacter l'assistance GSD -> ouvre un chat direct avec le support
+    // 7. Assistance GSD
     const btnSupport = document.getElementById('btnContactSupport');
     if (btnSupport) {
         btnSupport.addEventListener('click', () => {
             localStorage.setItem('gsd_chat_context', JSON.stringify({
                 adId: 'support_gsd',
-                adTitle: 'Assistance & Sécurité Global Service Digital',
+                adTitle: 'Assistance Global Service Digital',
                 adPrice: 0,
                 sellerName: 'Support_GSD',
                 sellerAvatar: '',
@@ -480,11 +530,11 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
         });
     }
 
-    // Suppression définitive du compte
+    // 8. Suppression définitive du compte
     const btnDeleteAcc = document.getElementById('btnDeleteAccount');
     if (btnDeleteAcc) {
         btnDeleteAcc.addEventListener('click', () => {
-            if (!confirm('⚠️ Attention : cette action supprimera définitivement votre compte et vos annonces. Continuer ?')) return;
+            if (!confirm('⚠️ Attention : supprimer définitivement votre compte ?')) return;
             const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
             const filteredDb = db.filter(item => !(item.email && u.email && item.email.toLowerCase() === u.email.toLowerCase()));
             localStorage.setItem('gsd_users_db', JSON.stringify(filteredDb));
@@ -492,31 +542,6 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
             window.location.replace('../index.html');
         });
     }
-        // Navigation façon Vinted dans Mes paramètres
-    const mainSettingsMenu = document.getElementById('settingsMenuMain');
-    document.querySelectorAll('.settings-nav-row').forEach(row => {
-        row.addEventListener('click', () => {
-            if (mainSettingsMenu) mainSettingsMenu.style.display = 'none';
-            document.querySelectorAll('.settings-sub-view').forEach(v => v.style.display = 'none');
-            const target = document.getElementById(row.dataset.sub);
-            if (target) target.style.display = 'block';
-        });
-    });
-
-    document.querySelectorAll('.btn-back-settings').forEach(backBtn => {
-        backBtn.addEventListener('click', () => {
-            document.querySelectorAll('.settings-sub-view').forEach(v => v.style.display = 'none');
-            if (mainSettingsMenu) mainSettingsMenu.style.display = 'block';
-        });
-    });
-
-    const bundleSelect = document.getElementById('setBundleDiscount');
-    if (bundleSelect) {
-        bundleSelect.value = u.settings.bundleDiscount || '0';
-        bundleSelect.addEventListener('change', () => {
-            u.settings.bundleDiscount = bundleSelect.value;
-            localStorage.setItem('gsd_user', JSON.stringify(u));
-        });
-    }
+})();
 
 })();
