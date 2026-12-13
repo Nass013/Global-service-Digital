@@ -1009,4 +1009,60 @@ body {
     padding: 0 5px;
     border: 2px solid #ffffff;
 }
+/* =========================================================
+   THÈME SOMBRE GLOBAL (TEXTE BLANC AUTOMATIQUE PARTOUT)
+   ========================================================= */
+body.dark-theme {
+    background-color: #111614 !important;
+    color: #ffffff !important;
+}
 
+body.dark-theme header.navbar,
+body.dark-theme .navbar,
+body.dark-theme .categories-bar {
+    background-color: #18201c !important;
+    border-bottom: 1px solid #2a3630 !important;
+}
+
+body.dark-theme header.navbar a,
+body.dark-theme header.navbar span,
+body.dark-theme .categories-bar a,
+body.dark-theme .action-item,
+body.dark-theme .card-box,
+body.dark-theme .card-box a,
+body.dark-theme .settings-group-card,
+body.dark-theme .lbc-card,
+body.dark-theme .lbc-title,
+body.dark-theme .lbc-price,
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme h4,
+body.dark-theme label,
+body.dark-theme strong,
+body.dark-theme span {
+    color: #ffffff !important;
+}
+
+body.dark-theme .card-box,
+body.dark-theme .settings-group-card,
+body.dark-theme .lbc-card {
+    background-color: #1b2420 !important;
+    border-color: #2d3b34 !important;
+}
+
+body.dark-theme p,
+body.dark-theme small,
+body.dark-theme .lbc-location {
+    color: #cbd5e1 !important;
+}
+
+body.dark-theme input[type="text"],
+body.dark-theme input[type="password"],
+body.dark-theme input[type="tel"],
+body.dark-theme select,
+body.dark-theme textarea {
+    background-color: #222d28 !important;
+    color: #ffffff !important;
+    border-color: #384940 !important;
+}
