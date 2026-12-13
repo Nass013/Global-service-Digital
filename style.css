@@ -1130,4 +1130,34 @@ body.dark-theme span[style*="background"] {
     background-color: #222d28 !important;
     color: #ffffff !important;
 }
+/* 1. Corriger les liens du menu de gauche sur la page Compte */
+body.dark-theme .compte-sidebar a,
+body.dark-theme .compte-sidebar li,
+body.dark-theme .compte-sidebar button {
+  color: #e0e0e0 !important;
+}
+
+/* 2. Corriger la carte profil Monkey D_L (fond blanc) et ses sous-éléments */
+body.dark-theme .profile-banner-card,
+body.dark-theme .profile-banner-card > div,
+body.dark-theme .profile-info-box {
+  background-color: #1b2420 !important;
+  color: #ffffff !important;
+}
+
+/* Corriger les petits badges blancs (Abonnés, Abonnements, Avis) */
+body.dark-theme .profile-banner-card span,
+body.dark-theme .profile-banner-card .stat-badge,
+body.dark-theme .profile-banner-card button {
+  background-color: #26332d !important;
+  color: #ffffff !important;
+  border: 1px solid #3a4d44 !important;
+}
+
+/* 3. Corriger le lien "Voir plus d'annonces" à droite des catégories */
+body.dark-theme section a,
+body.dark-theme .section-header a,
+body.dark-theme .voir-plus {
+  color: #4ade80 !important; /* Vert clair bien lisible */
+}
 
