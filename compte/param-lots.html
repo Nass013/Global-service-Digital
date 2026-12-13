@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réductions sur les lots - Global Service Digital</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="compte.css">
+</head>
+<body style="background:#f6f7f9;">
+    <header class="navbar"></header>
+    <main style="max-width:720px; margin:28px auto; padding:0 16px;">
+        <div class="card-box" style="padding:26px;">
+            <a href="compte.html?tab=parametres" style="display:inline-block; font-size:1.15rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:14px;">← Réductions</a>
+            <h3 style="font-size:1.25rem; font-weight:800; margin-bottom:8px;">Vos réductions sur les lots !</h3>
+            <p style="color:#555; font-size:0.9rem; margin-bottom:16px;">Augmentez vos ventes en activant la réduction sur les achats d'articles en lot.</p>
+
+            <label class="settings-toggle-row" style="margin-bottom:16px;">
+                <span class="gsd-switch"><input type="checkbox" id="bundleToggle"><span class="gsd-slider"></span></span>
+                <strong style="font-size:1rem;">Réductions sur les lots</strong>
+            </label>
+
+            <div class="settings-group-card" style="background:#f6f7f9; border:none;">
+                <p style="margin-bottom:8px; font-weight:700;">⏱️ Des ventes plus rapides</p>
+                <p style="margin-bottom:8px; font-weight:700;">📦 Un seul colis à préparer</p>
+                <p style="font-weight:700;">💰 Des prix plus attractifs en GNF</p>
+            </div>
+
+            <div id="bundleTiersBox" style="display:none; margin-top:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #eef0f2;">
+                    <strong>2 articles</strong>
+                    <select id="bundle2Pct" style="padding:8px 18px; border-radius:999px; border:1.5px solid #d0d5dd; font-weight:800;">
+                        <option value="5">5%</option><option value="10">10%</option><option value="15">15%</option>
+                    </select>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #eef0f2;">
+                    <strong>3 articles</strong>
+                    <select id="bundle3Pct" style="padding:8px 18px; border-radius:999px; border:1.5px solid #d0d5dd; font-weight:800;">
+                        <option value="10">10%</option><option value="15">15%</option><option value="20">20%</option>
+                    </select>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0;">
+                    <strong>5 articles et plus</strong>
+                    <select id="bundle5Pct" style="padding:8px 18px; border-radius:999px; border:1.5px solid #d0d5dd; font-weight:800;">
+                        <option value="15">15%</option><option value="20">20%</option><option value="25">25%</option>
+                    </select>
+                </div>
+                <div id="bundleSavedBanner" style="display:none; margin-top:14px; background:#eef9f2; border:1.5px solid #009444; color:#00662f; padding:12px 16px; border-radius:12px; font-weight:800;">
+                    ✔ Votre choix a bien été enregistré
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="../navbar.js"></script>
+    <script src="param-sync.js"></script>
+</body>
+</html>
