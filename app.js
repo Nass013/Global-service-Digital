@@ -147,7 +147,7 @@ function createLbcCard(ad) {
             favs = favs.filter(f => String(f.id || f.title) !== String(adId));
         }
         try { localStorage.setItem('gsd_favorites', JSON.stringify(favs)); } catch (err) {}
-        if (window.updateTopNavBadges) window.updateTopNavBadges();
+        if (typeof refreshHomeBadges === 'function') refreshHomeBadges();
     });
     card.addEventListener('click', () => {
         localStorage.setItem('gsd_selected_ad', JSON.stringify(ad));
