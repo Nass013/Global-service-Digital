@@ -1101,4 +1101,33 @@ body.dark-theme input::placeholder,
 body.dark-theme textarea::placeholder {
     color: #94a3b8 !important;
 }
+/* Forcer tous les grands conteneurs blancs (main, aside, sections) en mode sombre */
+body.dark-theme main,
+body.dark-theme main > div,
+body.dark-theme aside,
+body.dark-theme section,
+body.dark-theme form,
+body.dark-theme [class*="card"],
+body.dark-theme [class*="box"],
+body.dark-theme [class*="sidebar"],
+body.dark-theme [class*="panel"],
+body.dark-theme [class*="wrapper"] > div {
+    background-color: #1b2420 !important;
+    border-color: #2d3b34 !important;
+    color: #ffffff !important;
+}
+
+/* Garder les images, boutons verts et badges intacts */
+body.dark-theme .btn-deposer,
+body.dark-theme button[style*="#009444"],
+body.dark-theme .active {
+    background-color: #009444 !important;
+    color: #ffffff !important;
+}
+
+/* Badge GNF dans le formulaire déposer */
+body.dark-theme span[style*="background"] {
+    background-color: #222d28 !important;
+    color: #ffffff !important;
+}
 
