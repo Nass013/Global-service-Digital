@@ -159,7 +159,7 @@ function createLbcCard(ad) {
             b.textContent = favs.length;
             b.style.display = favs.length > 0 ? 'flex' : 'none';
         });
-
+    });
     card.addEventListener('click', () => {
         localStorage.setItem('gsd_selected_ad', JSON.stringify(ad));
         window.location.href = 'annonce/detail.html';
