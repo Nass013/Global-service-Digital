@@ -219,11 +219,10 @@
             });
         }
     };
-    window.updateTopNavBadges();
   // Appliquer le thème sombre globalement sur toutes les pages
-  const savedTheme = localStorage.getItem('theme'); // ⚠️ Vérifie le nom exact de ta clé dans param-sync.js
-  if (savedTheme === 'dark') {
+  if (user && user.settings && user.settings.theme === 'dark') {
     document.body.classList.add('dark-theme');
   }
+
 
 })();
