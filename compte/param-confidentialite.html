@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confidentialité - Global Service Digital</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="compte.css">
+</head>
+<body style="background:#f6f7f9;">
+    <header class="navbar"></header>
+    <main style="max-width:720px; margin:28px auto; padding:0 16px;">
+        <div class="card-box" style="padding:26px;">
+            <a href="compte.html?tab=parametres" style="display:inline-block; font-size:1.15rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:18px;">← Confidentialité</a>
+
+            <div class="settings-group-card">
+                <label class="settings-toggle-row"><span class="gsd-switch"><input type="checkbox" id="setHidePhone" checked><span class="gsd-slider"></span></span><strong>Masquer mon numéro de téléphone</strong></label>
+                <p style="font-size:0.86rem; color:#555; margin-top:6px;">Les acheteurs vous contactent uniquement via la messagerie sécurisée.</p>
+            </div>
+
+            <div class="settings-group-card">
+                <label class="settings-toggle-row"><span class="gsd-switch"><input type="checkbox" id="setMaturity" checked><span class="gsd-slider"></span></span><strong>Évaluation de la maturité du projet</strong></label>
+                <p style="font-size:0.86rem; color:#555; margin-top:6px;">Facilite votre mise en relation avec les meilleurs vendeurs en Guinée.</p>
+            </div>
+
+            <div class="settings-group-card">
+                <strong style="display:block; margin-bottom:6px;">Récupérer mes données personnelles</strong>
+                <button type="button" id="btnExportMyData" style="width:100%; background:#fff; border:1.5px solid #1a1a1a; border-radius:999px; padding:11px; font-weight:800; cursor:pointer; margin-top:8px;">Télécharger mes données (JSON)</button>
+            </div>
+
+            <div class="settings-group-card">
+                <strong style="display:block; margin-bottom:6px;">Supprimer mon compte</strong>
+                <button type="button" id="btnDeleteAccount" style="width:100%; background:#fff; border:1.5px solid #d93025; color:#d93025; border-radius:999px; padding:11px; font-weight:800; cursor:pointer; margin-top:8px;">Supprimer définitivement mon compte</button>
+            </div>
+        </div>
+    </main>
+    <script src="../navbar.js"></script>
+    <script src="param-sync.js"></script>
+</body>
+</html>
