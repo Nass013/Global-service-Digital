@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion & Sécurité - Global Service Digital</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="compte.css">
+</head>
+<body style="background:#f6f7f9;">
+    <header class="navbar"></header>
+    <main style="max-width:720px; margin:28px auto; padding:0 16px;">
+        <div class="card-box" style="padding:26px;">
+            <a href="compte.html?tab=parametres" style="display:inline-block; font-size:1.15rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:18px;">← Connexion & Sécurité</a>
+
+            <div class="settings-group-card">
+                <label class="settings-toggle-row">
+                    <span class="gsd-switch"><input type="checkbox" id="set2FA" checked><span class="gsd-slider"></span></span>
+                    <div><strong>Double vérification par SMS (2FA)</strong><br><small style="color:#666;">Exige un code SMS pour valider chaque achat ou retrait.</small></div>
+                </label>
+            </div>
+
+            <div class="settings-group-card">
+                <h4 style="font-weight:800; margin-bottom:12px;">Modifier mon mot de passe</h4>
+                <input type="password" id="oldPwdInput" placeholder="Mot de passe actuel" style="width:100%; padding:11px 14px; border:1.5px solid #d0d5dd; border-radius:999px; margin-bottom:10px;">
+                <input type="password" id="newPwdInput" placeholder="Nouveau mot de passe (min. 4 car.)" style="width:100%; padding:11px 14px; border:1.5px solid #d0d5dd; border-radius:999px; margin-bottom:12px;">
+                <button type="button" id="btnUpdatePassword" style="background:#009444; color:#fff; border:none; border-radius:999px; padding:11px 22px; font-weight:800; cursor:pointer;">Enregistrer le mot de passe</button>
+            </div>
+
+            <div class="settings-group-card">
+                <h4 style="font-weight:800; margin-bottom:6px;">Appareils connectés</h4>
+                <p style="font-size:0.88rem; color:#009444; font-weight:700;">🟢 Session active sur cet appareil · Guinée 🇬🇳</p>
+            </div>
+        </div>
+    </main>
+    <script src="../navbar.js"></script>
+    <script src="param-sync.js"></script>
+</body>
+</html>
