@@ -394,5 +394,102 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
     localStorage.removeItem('gsd_user');
     window.location.href = '../index.html';
 });
+// =========================================================
+// GESTION PRO DES PARAMÈTRES, SÉCURITÉ & ASSISTANCE
+// =========================================================
+(function initSecuritySettings() {
+    let u = JSON.parse(localStorage.getItem('gsd_user'));
+    if (!u) return;
 
+    const hidePhoneChk = document.getElementById('setHidePhone');
+    const notifMsgChk = document.getElementById('setNotifMsg');
+    const twoFaChk = document.getElementById('set2FA');
 
+    if (!u.settings) {
+        u.settings = { hidePhone: true, notifMsg: true, twoFA: true };
+    }
+
+    if (hidePhoneChk) {
+        hidePhoneChk.checked = u.settings.hidePhone !== false;
+        hidePhoneChk.addEventListener('change', () => {
+            u.settings.hidePhone = hidePhoneChk.checked;
+            localStorage.setItem('gsd_user', JSON.stringify(u));
+        });
+    }
+    if (notifMsgChk) {
+        notifMsgChk.checked = u.settings.notifMsg !== false;
+        notifMsgChk.addEventListener('change', () => {
+            u.settings.notifMsg = notifMsgChk.checked;
+            localStorage.setItem('gsd_user', JSON.stringify(u));
+        });
+    }
+    if (twoFaChk) {
+        twoFaChk.checked = u.settings.twoFA !== false;
+        twoFaChk.addEventListener('change', () => {
+            u.settings.twoFA = twoFaChk.checked;
+            localStorage.setItem('gsd_user', JSON.stringify(u));
+        });
+    }
+
+    // Changement de mot de passe
+    const btnPwd = document.getElementById('btnUpdatePassword');
+    if (btnPwd) {
+        btnPwd.addEventListener('click', () => {
+            const oldPwd = document.getElementById('oldPwdInput').value;
+            const newPwd = document.getElementById('newPwdInput').value;
+
+            if (u.password && oldPwd !== u.password) {
+                alert('❌ Le mot de passe actuel est incorrect.');
+                return;
+            }
+            if (newPwd.length < 4) {
+                alert('⚠️ Le nouveau mot de passe doit contenir au moins 4 caractères.');
+                return;
+            }
+
+            u.password = newPwd;
+            localStorage.setItem('gsd_user', JSON.stringify(u));
+
+            // Mettre à jour aussi dans la base globale des comptes
+            const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
+            const idx = db.findIndex(item => item.email && u.email && item.email.toLowerCase() === u.email.toLowerCase());
+            if (idx !== -1) {
+                db[idx].password = newPwd;
+                localStorage.setItem('gsd_users_db', JSON.stringify(db));
+            }
+
+            document.getElementById('oldPwdInput').value = '';
+            document.getElementById('newPwdInput').value = '';
+            alert('✅ Votre mot de passe a été mis à jour avec succès !');
+        });
+    }
+
+    // Bouton Contacter l'assistance GSD -> ouvre un chat direct avec le support
+    const btnSupport = document.getElementById('btnContactSupport');
+    if (btnSupport) {
+        btnSupport.addEventListener('click', () => {
+            localStorage.setItem('gsd_chat_context', JSON.stringify({
+                adId: 'support_gsd',
+                adTitle: 'Assistance & Sécurité Global Service Digital',
+                adPrice: 0,
+                sellerName: 'Support_GSD',
+                sellerAvatar: '',
+                sellerCity: 'Conakry'
+            }));
+            window.location.href = '../message/message.html';
+        });
+    }
+
+    // Suppression définitive du compte
+    const btnDeleteAcc = document.getElementById('btnDeleteAccount');
+    if (btnDeleteAcc) {
+        btnDeleteAcc.addEventListener('click', () => {
+            if (!confirm('⚠️ Attention : cette action supprimera définitivement votre compte et vos annonces. Continuer ?')) return;
+            const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
+            const filteredDb = db.filter(item => !(item.email && u.email && item.email.toLowerCase() === u.email.toLowerCase()));
+            localStorage.setItem('gsd_users_db', JSON.stringify(filteredDb));
+            localStorage.removeItem('gsd_user');
+            window.location.replace('../index.html');
+        });
+    }
+})();
