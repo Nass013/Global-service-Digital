@@ -492,4 +492,31 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
             window.location.replace('../index.html');
         });
     }
+        // Navigation façon Vinted dans Mes paramètres
+    const mainSettingsMenu = document.getElementById('settingsMenuMain');
+    document.querySelectorAll('.settings-nav-row').forEach(row => {
+        row.addEventListener('click', () => {
+            if (mainSettingsMenu) mainSettingsMenu.style.display = 'none';
+            document.querySelectorAll('.settings-sub-view').forEach(v => v.style.display = 'none');
+            const target = document.getElementById(row.dataset.sub);
+            if (target) target.style.display = 'block';
+        });
+    });
+
+    document.querySelectorAll('.btn-back-settings').forEach(backBtn => {
+        backBtn.addEventListener('click', () => {
+            document.querySelectorAll('.settings-sub-view').forEach(v => v.style.display = 'none');
+            if (mainSettingsMenu) mainSettingsMenu.style.display = 'block';
+        });
+    });
+
+    const bundleSelect = document.getElementById('setBundleDiscount');
+    if (bundleSelect) {
+        bundleSelect.value = u.settings.bundleDiscount || '0';
+        bundleSelect.addEventListener('change', () => {
+            u.settings.bundleDiscount = bundleSelect.value;
+            localStorage.setItem('gsd_user', JSON.stringify(u));
+        });
+    }
+
 })();
