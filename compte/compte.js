@@ -418,6 +418,3 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
         });
     }
 })();
-
-})();
-
