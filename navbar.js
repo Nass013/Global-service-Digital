@@ -5,6 +5,11 @@
     const userRaw = localStorage.getItem('gsd_user');
     let user = null;
     try { user = userRaw ? JSON.parse(userRaw) : null; } catch (e) { user = null; }
+    const savedUserTheme = JSON.parse(localStorage.getItem('gsd_user'));
+    if (savedUserTheme && savedUserTheme.settings && savedUserTheme.settings.theme === 'dark') {
+    document.body.classList.add('dark-theme');
+    }
+
 
     // Injecter le HTML complet de la barre (adapté aux sous-dossiers ../ )
     headerEl.innerHTML = `
