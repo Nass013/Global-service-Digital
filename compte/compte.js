@@ -395,135 +395,14 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
     window.location.href = '../index.html';
 });
 // =========================================================
-// GESTION COMPLÈTE DE MES PARAMÈTRES (6 SOUS-PAGES + SWITCHS)
+// THÈME SOMBRE & BOUTON ASSISTANCE GSD
 // =========================================================
-(function initSecuritySettings() {
-    let u = JSON.parse(localStorage.getItem('gsd_user'));
-    if (!u) return;
-    if (!u.settings) u.settings = {};
-
-      // 1. Navigation entre la liste principale et les 6 sous-pages
-    const mainMenu = document.getElementById('settingsMenuMain');
-    document.querySelectorAll('.settings-nav-row').forEach(row => {
-        row.style.outline = 'none';
-        row.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const subId = row.getAttribute('data-sub');
-            const target = document.getElementById(subId);
-            if (!target) {
-                alert('Erreur HTML : le bloc ' + subId + ' est introuvable dans compte.html');
-                return;
-            }
-            if (mainMenu) mainMenu.style.display = 'none';
-            document.querySelectorAll('.settings-sub-view').forEach(v => v.style.display = 'none');
-            target.style.display = 'block';
-        });
-    });
-
-
-    document.querySelectorAll('.btn-back-settings').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.settings-sub-view').forEach(v => v.style.display = 'none');
-            if (mainMenu) mainMenu.style.display = 'block';
-        });
-    });
-
-    // 2. Sauvegarde automatique de tous les interrupteurs (Switchs)
-    const switchIds = [
-        'set2FA', 'setMaturity', 'setMatchAnalysis', 'setHidePhone',
-        'notifMsgMobile', 'notifMsgEmail', 'notifFavMobile',
-        'notifFavEmail', 'notifLiveMobile', 'notifFollowEmail', 'setOnlineVisible'
-    ];
-    switchIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (typeof u.settings[id] === 'boolean') {
-            el.checked = u.settings[id];
-        }
-        el.addEventListener('change', () => {
-            u.settings[id] = el.checked;
-            localStorage.setItem('gsd_user', JSON.stringify(u));
-        });
-    });
-
-    // 3. Réductions sur les lots (activation + pourcentages 2, 3, 5 articles)
-    const bundleToggle = document.getElementById('bundleToggle');
-    const bundleTiers = document.getElementById('bundleTiersBox');
-    const bundleBanner = document.getElementById('bundleSavedBanner');
-    if (bundleToggle && bundleTiers) {
-        bundleToggle.checked = !!u.settings.bundleEnabled;
-        bundleTiers.style.display = bundleToggle.checked ? 'block' : 'none';
-        bundleToggle.addEventListener('change', () => {
-            u.settings.bundleEnabled = bundleToggle.checked;
-            bundleTiers.style.display = bundleToggle.checked ? 'block' : 'none';
-            localStorage.setItem('gsd_user', JSON.stringify(u));
-            if (bundleBanner && bundleToggle.checked) bundleBanner.style.display = 'block';
-        });
-
-        ['bundle2Pct', 'bundle3Pct', 'bundle5Pct'].forEach(id => {
-            const sel = document.getElementById(id);
-            if (!sel) return;
-            if (u.settings[id]) sel.value = u.settings[id];
-            sel.addEventListener('change', () => {
-                u.settings[id] = sel.value;
-                localStorage.setItem('gsd_user', JSON.stringify(u));
-                if (bundleBanner) bundleBanner.style.display = 'block';
-            });
-        });
-    }
-
-    // 4. Apparence : Thème Clair / Thème Sombre
-    if (u.settings.theme === 'dark') {
+(function initAccountSettingsHelpers() {
+    const u = JSON.parse(localStorage.getItem('gsd_user'));
+    if (u && u.settings && u.settings.theme === 'dark') {
         document.body.classList.add('dark-theme');
     }
-    document.querySelectorAll('input[name="gsdTheme"]').forEach(radio => {
-        if (u.settings.theme === radio.value) radio.checked = true;
-        radio.addEventListener('change', () => {
-            u.settings.theme = radio.value;
-            localStorage.setItem('gsd_user', JSON.stringify(u));
-            document.body.classList.toggle('dark-theme', radio.value === 'dark');
-        });
-    });
 
-    // 5. Télécharger ses données personnelles en JSON
-    const btnExport = document.getElementById('btnExportMyData');
-    if (btnExport) {
-        btnExport.addEventListener('click', () => {
-            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(u, null, 2));
-            const a = document.createElement('a');
-            a.href = dataStr;
-            a.download = 'mes-donnees-global-service-digital.json';
-            a.click();
-        });
-    }
-
-    // 6. Changement de mot de passe
-    const btnPwd = document.getElementById('btnUpdatePassword');
-    if (btnPwd) {
-        btnPwd.addEventListener('click', () => {
-            const oldPwd = document.getElementById('oldPwdInput').value;
-            const newPwd = document.getElementById('newPwdInput').value;
-            if (u.password && oldPwd !== u.password) return alert('❌ Mot de passe actuel incorrect.');
-            if (newPwd.length < 4) return alert('⚠️ Le nouveau mot de passe doit contenir au moins 4 caractères.');
-
-            u.password = newPwd;
-            localStorage.setItem('gsd_user', JSON.stringify(u));
-
-            const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
-            const idx = db.findIndex(item => item.email && u.email && item.email.toLowerCase() === u.email.toLowerCase());
-            if (idx !== -1) {
-                db[idx].password = newPwd;
-                localStorage.setItem('gsd_users_db', JSON.stringify(db));
-            }
-
-            document.getElementById('oldPwdInput').value = '';
-            document.getElementById('newPwdInput').value = '';
-            alert('✅ Mot de passe mis à jour avec succès !');
-        });
-    }
-
-    // 7. Assistance GSD
     const btnSupport = document.getElementById('btnContactSupport');
     if (btnSupport) {
         btnSupport.addEventListener('click', () => {
@@ -538,18 +417,7 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
             window.location.href = '../message/message.html';
         });
     }
+})();
 
-    // 8. Suppression définitive du compte
-    const btnDeleteAcc = document.getElementById('btnDeleteAccount');
-    if (btnDeleteAcc) {
-        btnDeleteAcc.addEventListener('click', () => {
-            if (!confirm('⚠️ Attention : supprimer définitivement votre compte ?')) return;
-            const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
-            const filteredDb = db.filter(item => !(item.email && u.email && item.email.toLowerCase() === u.email.toLowerCase()));
-            localStorage.setItem('gsd_users_db', JSON.stringify(filteredDb));
-            localStorage.removeItem('gsd_user');
-            window.location.replace('../index.html');
-        });
-    }
 })();
 
