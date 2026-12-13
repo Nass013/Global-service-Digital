@@ -274,69 +274,124 @@
                     </form>
                 </div>
             </div>
-        <section id="tab-parametres" class="tab-panel hidden">
-            <div class="card-box">
-                <h2>Paramètres & Sécurité</h2>
-            <p style="color:#666; font-size:0.9rem; margin-bottom:22px;">Gérez la confidentialité de votre profil, la sécurité de votre compte et accédez à l'assistance.</p>
+               <section id="tab-parametres" class="tab-panel hidden">
+            <div class="card-box" style="padding: 24px;">
+                <!-- Vue principale : Liste façon Vinted -->
+                <div id="settingsMenuMain">
+                    <h2 style="font-size:1.35rem; font-weight:800; margin-bottom:16px;">Mes paramètres</h2>
 
-            <!-- 1. Confidentialité & Préférences avec interrupteurs réels -->
-            <div style="border:1px solid #e6e8ea; border-radius:14px; padding:18px; margin-bottom:18px;">
-                <h3 style="font-size:1.02rem; font-weight:800; margin-bottom:14px;">🛡️ Confidentialité & Notifications</h3>
+                    <div class="settings-list-group" style="border-top:1px solid #eef0f2;">
+                        <button type="button" class="settings-nav-row" data-sub="sub-securite" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:18px 4px; background:none; border:none; border-bottom:1px solid #eef0f2; font-size:1rem; font-weight:700; color:#1a1a1a; cursor:pointer; text-align:left;">
+                            <span>Connexion & Sécurité</span>
+                            <span style="color:#888; font-size:1.2rem;">›</span>
+                        </button>
 
-                <label style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f0f2f4; cursor:pointer;">
-                    <div>
-                        <strong style="display:block; font-size:0.94rem;">Masquer mon numéro de téléphone</strong>
-                        <small style="color:#666;">Les acheteurs vous contactent uniquement via la messagerie sécurisée.</small>
+                        <button type="button" class="settings-nav-row" data-sub="sub-confidentialite" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:18px 4px; background:none; border:none; border-bottom:1px solid #eef0f2; font-size:1rem; font-weight:700; color:#1a1a1a; cursor:pointer; text-align:left;">
+                            <span>Confidentialité</span>
+                            <span style="color:#888; font-size:1.2rem;">›</span>
+                        </button>
+
+                        <button type="button" class="settings-nav-row" data-sub="sub-notifications" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:18px 4px; background:none; border:none; border-bottom:1px solid #eef0f2; font-size:1rem; font-weight:700; color:#1a1a1a; cursor:pointer; text-align:left;">
+                            <span>Notifications</span>
+                            <span style="color:#888; font-size:1.2rem;">›</span>
+                        </button>
+
+                        <button type="button" class="settings-nav-row" data-sub="sub-lots" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:18px 4px; background:none; border:none; border-bottom:1px solid #eef0f2; font-size:1rem; font-weight:700; color:#1a1a1a; cursor:pointer; text-align:left;">
+                            <span>Réductions sur les lots</span>
+                            <span style="color:#888; font-size:1.2rem;">›</span>
+                        </button>
+
+                        <button type="button" class="settings-nav-row" data-sub="sub-affichage" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:18px 4px; background:none; border:none; border-bottom:1px solid #eef0f2; font-size:1rem; font-weight:700; color:#1a1a1a; cursor:pointer; text-align:left;">
+                            <span>Affichage</span>
+                            <span style="color:#888; font-size:1.2rem;">›</span>
+                        </button>
+
+                        <button type="button" class="settings-nav-row" data-sub="sub-legal" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:18px 4px; background:none; border:none; border-bottom:1px solid #eef0f2; font-size:1rem; font-weight:700; color:#1a1a1a; cursor:pointer; text-align:left;">
+                            <span>Informations légales</span>
+                            <span style="color:#888; font-size:1.2rem;">›</span>
+                        </button>
                     </div>
-                    <input type="checkbox" id="setHidePhone" checked style="width:20px; height:20px; accent-color:#009444; cursor:pointer;">
-                </label>
 
-                <label style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f0f2f4; cursor:pointer;">
-                    <div>
-                        <strong style="display:block; font-size:0.94rem;">Notifications de messagerie & offres</strong>
-                        <small style="color:#666;">Recevoir une alerte dès qu'un acheteur vous fait une proposition.</small>
+                    <div style="margin-top:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <button type="button" id="logoutBtn" style="background:#fff; border:1.5px solid #d93025; color:#d93025; border-radius:999px; padding:10px 24px; font-weight:800; cursor:pointer;">Me déconnecter</button>
+                        <button type="button" id="btnDeleteAccount" style="background:none; border:none; color:#777; font-size:0.84rem; font-weight:700; text-decoration:underline; cursor:pointer;">Supprimer définitivement mon compte</button>
                     </div>
-                    <input type="checkbox" id="setNotifMsg" checked style="width:20px; height:20px; accent-color:#009444; cursor:pointer;">
-                </label>
-
-                <label style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; cursor:pointer;">
-                    <div>
-                        <strong style="display:block; font-size:0.94rem;">Double vérification par SMS (2FA)</strong>
-                        <small style="color:#666;">Exiger un code SMS lors de chaque retrait ou achat important.</small>
-                    </div>
-                    <input type="checkbox" id="set2FA" checked style="width:20px; height:20px; accent-color:#009444; cursor:pointer;">
-                </label>
-            </div>
-
-            <!-- 2. Modifier le mot de passe -->
-            <div style="border:1px solid #e6e8ea; border-radius:14px; padding:18px; margin-bottom:18px;">
-                <h3 style="font-size:1.02rem; font-weight:800; margin-bottom:12px;">🔑 Changer mon mot de passe</h3>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
-                    <input type="password" id="oldPwdInput" placeholder="Mot de passe actuel" style="padding:10px 14px; border:1.5px solid #d0d5dd; border-radius:999px; font-size:0.9rem;">
-                    <input type="password" id="newPwdInput" placeholder="Nouveau mot de passe (min. 4 car.)" style="padding:10px 14px; border:1.5px solid #d0d5dd; border-radius:999px; font-size:0.9rem;">
                 </div>
-                <button type="button" id="btnUpdatePassword" style="background:#009444; color:#fff; border:none; border-radius:999px; padding:10px 20px; font-weight:800; cursor:pointer;">Mettre à jour le mot de passe</button>
-            </div>
 
-            <!-- 3. Centre d'Aide & Conseils Anti-Arnaque -->
-            <div style="border:1px solid #e6e8ea; border-radius:14px; padding:18px; margin-bottom:22px; background:#f8fbf9;">
-                <h3 style="font-size:1.02rem; font-weight:800; margin-bottom:10px;">🤝 Centre d'Aide & Sécurité en Guinée</h3>
-                <ul style="margin:0 0 14px 18px; color:#444; font-size:0.88rem; line-height:1.6;">
-                    <li><strong>Privilégiez la remise en main propre</strong> dans un lieu public fréquenté (Conakry, Kindia, Labé, Kankan...).</li>
-                    <li><strong>Ne communiquez jamais</strong> votre code secret Orange Money ou MTN Mobile Money.</li>
-                    <li><strong>Gardez tous vos échanges</strong> dans la messagerie intégrée Global Service Digital.</li>
-                </ul>
-                <button type="button" id="btnContactSupport" style="background:#fff; border:1.5px solid #009444; color:#009444; border-radius:999px; padding:8px 18px; font-weight:800; cursor:pointer;">💬 Contacter l'assistance GSD</button>
-            </div>
+                <!-- Sous-page 1 : Connexion & Sécurité -->
+                <div id="sub-securite" class="settings-sub-view" style="display:none;">
+                    <button type="button" class="btn-back-settings" style="background:none; border:none; font-size:1.1rem; font-weight:800; cursor:pointer; margin-bottom:18px; display:flex; align-items:center; gap:8px;">← Connexion & Sécurité</button>
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #eef0f2; margin-bottom:16px;">
+                        <div>
+                            <strong style="display:block;">Double vérification par SMS (2FA)</strong>
+                            <small style="color:#666;">Exiger un code SMS lors de chaque achat ou retrait.</small>
+                        </div>
+                        <input type="checkbox" id="set2FA" checked style="width:20px; height:20px; accent-color:#009444;">
+                    </label>
+                    <h4 style="font-weight:800; margin-bottom:10px;">Modifier le mot de passe</h4>
+                    <input type="password" id="oldPwdInput" placeholder="Mot de passe actuel" style="width:100%; padding:11px 14px; border:1.5px solid #d0d5dd; border-radius:999px; margin-bottom:10px;">
+                    <input type="password" id="newPwdInput" placeholder="Nouveau mot de passe (min. 4 car.)" style="width:100%; padding:11px 14px; border:1.5px solid #d0d5dd; border-radius:999px; margin-bottom:12px;">
+                    <button type="button" id="btnUpdatePassword" style="background:#009444; color:#fff; border:none; border-radius:999px; padding:11px 22px; font-weight:800; cursor:pointer;">Enregistrer le mot de passe</button>
+                </div>
 
-            <!-- 4. Déconnexion & Suppression du compte -->
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:10px; border-top:1px solid #eef0f2;">
-                <button type="button" id="logoutBtn" style="background:#fff; border:1.5px solid #d93025; color:#d93025; border-radius:999px; padding:10px 24px; font-weight:800; cursor:pointer;">Me déconnecter</button>
-                <button type="button" id="btnDeleteAccount" style="background:none; border:none; color:#777; font-size:0.84rem; font-weight:700; text-decoration:underline; cursor:pointer;">Supprimer définitivement mon compte</button>
+                <!-- Sous-page 2 : Confidentialité -->
+                <div id="sub-confidentialite" class="settings-sub-view" style="display:none;">
+                    <button type="button" class="btn-back-settings" style="background:none; border:none; font-size:1.1rem; font-weight:800; cursor:pointer; margin-bottom:18px; display:flex; align-items:center; gap:8px;">← Confidentialité</button>
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #eef0f2;">
+                        <div>
+                            <strong style="display:block;">Masquer mon numéro de téléphone</strong>
+                            <small style="color:#666;">Les acheteurs passent uniquement par la messagerie sécurisée.</small>
+                        </div>
+                        <input type="checkbox" id="setHidePhone" checked style="width:20px; height:20px; accent-color:#009444;">
+                    </label>
+                </div>
+
+                <!-- Sous-page 3 : Notifications -->
+                <div id="sub-notifications" class="settings-sub-view" style="display:none;">
+                    <button type="button" class="btn-back-settings" style="background:none; border:none; font-size:1.1rem; font-weight:800; cursor:pointer; margin-bottom:18px; display:flex; align-items:center; gap:8px;">← Notifications</button>
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #eef0f2;">
+                        <div>
+                            <strong style="display:block;">Alertes messages et offres</strong>
+                            <small style="color:#666;">Être averti dès qu'un membre vous envoie un message ou une offre.</small>
+                        </div>
+                        <input type="checkbox" id="setNotifMsg" checked style="width:20px; height:20px; accent-color:#009444;">
+                    </label>
+                </div>
+
+                <!-- Sous-page 4 : Réductions sur les lots -->
+                <div id="sub-lots" class="settings-sub-view" style="display:none;">
+                    <button type="button" class="btn-back-settings" style="background:none; border:none; font-size:1.1rem; font-weight:800; cursor:pointer; margin-bottom:18px; display:flex; align-items:center; gap:8px;">← Réductions sur les lots</button>
+                    <p style="color:#666; font-size:0.9rem; margin-bottom:14px;">Accordez une remise automatique lorsqu'un acheteur achète plusieurs de vos articles en même temps :</p>
+                    <select id="setBundleDiscount" style="width:100%; padding:12px 16px; border:1.5px solid #d0d5dd; border-radius:999px; font-weight:700;">
+                        <option value="0">Aucune réduction automatique (0%)</option>
+                        <option value="5">-5 % dès 2 articles achetés</option>
+                        <option value="10">-10 % dès 2 articles achetés</option>
+                        <option value="15">-15 % dès 3 articles achetés</option>
+                    </select>
+                </div>
+
+                <!-- Sous-page 5 : Affichage -->
+                <div id="sub-affichage" class="settings-sub-view" style="display:none;">
+                    <button type="button" class="btn-back-settings" style="background:none; border:none; font-size:1.1rem; font-weight:800; cursor:pointer; margin-bottom:18px; display:flex; align-items:center; gap:8px;">← Affichage</button>
+                    <p style="padding:12px 0; border-bottom:1px solid #eef0f2;"><strong>Devise principale :</strong> Franc Guinéen (GNF 🇬🇳)</p>
+                    <p style="padding:12px 0;"><strong>Langue de l'interface :</strong> Français</p>
+                </div>
+
+                <!-- Sous-page 6 : Informations légales -->
+                <div id="sub-legal" class="settings-sub-view" style="display:none;">
+                <!-- Sous-page 6 : Informations légales -->
+                <div id="sub-legal" class="settings-sub-view" style="display:none;">
+                    <button type="button" class="btn-back-settings" style="background:none; border:none; font-size:1.1rem; font-weight:800; cursor:pointer; margin-bottom:18px; display:flex; align-items:center; gap:8px;">← Informations légales</button>
+                    <ul style="margin:0 0 18px 18px; color:#444; font-size:0.9rem; line-height:1.7;">
+                        <li><strong>Global Service Digital</strong> — Plateforme sécurisée d'achat et de vente en Guinée 🇬🇳.</li>
+                        <li><strong>Protection des achats :</strong> Les fonds sont bloqués jusqu'à validation par code SMS.</li>
+                        <li><strong>Règles de sécurité :</strong> Privilégiez les rencontres dans des lieux publics fréquentés.</li>
+                    </ul>
+                    <button type="button" id="btnContactSupport" style="background:#fff; border:1.5px solid #009444; color:#009444; border-radius:999px; padding:10px 20px; font-weight:800; cursor:pointer;">💬 Contacter le support GSD</button>
+                </div>
             </div>
-         </div>
         </section>
-    </main>
+
 
     <script src="../navbar.js"></script>
     <script src="compte.js"></script>
