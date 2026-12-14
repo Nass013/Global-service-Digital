@@ -337,6 +337,20 @@
       border: none !important;
       box-shadow: none !important;
     }
+    body.dark-theme [class*="banner"] button *,
+    body.dark-theme [class*="hero"] button *,
+    body.dark-theme [class*="sell"] button *,
+    body.dark-theme [class*="vendre"] button *,
+    body.dark-theme a[href*="annonce"]::before,
+    body.dark-theme .plus,
+    body.dark-theme .icon-plus,
+    body.dark-theme .btn-icon {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: #ffffff !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
 
     /* 8. Champs de saisie (inputs, textarea, select) */
     body.dark-theme input, 
