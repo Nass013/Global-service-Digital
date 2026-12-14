@@ -68,7 +68,8 @@
             const countText = document.getElementById('favCountText');
 
             countText.textContent = favList.length + (favList.length > 1 ? ' annonces sauvegardées' : ' annonce sauvegardée');
-            grid.innerHTML = '';
+                if (window.refreshFavBadge) window.refreshFavBadge();
+                grid.innerHTML = '';
 
             if (favList.length === 0) {
                 grid.innerHTML = `
