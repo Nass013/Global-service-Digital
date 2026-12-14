@@ -399,7 +399,24 @@ body.dark-theme .plus-box {
     fixerAccueil();
     setTimeout(fixerAccueil, 400); // Au cas où app.js charge les cartes un peu après
   }
+    /* Barre de recherche sans rectangle intérieur en mode sombre */
+    body.dark-theme .search-box input,
+    body.dark-theme .search-bar input,
+    body.dark-theme header input {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
 
+    /* Badge compteur (1) sur Favoris et Messages bien visible */
+    body.dark-theme .fav-badge,
+    body.dark-theme .msg-unread-badge,
+    body.dark-theme .action-item span[id*="Badge"],
+    body.dark-theme .action-item span[class*="badge"] {
+      background-color: #16a34a !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
   `;
   document.head.appendChild(darkFixStyle);
 
