@@ -313,14 +313,15 @@
       color: #ffffff !important;
       border: none !important;
     }
-    body.dark-theme .plus-box,
+       body.dark-theme #btnBannerDeposer .plus-box,
     body.dark-theme .btn-deposer-banner .plus-box,
-    body.dark-theme a[href*="annonce"] * {
+    body.dark-theme .plus-box {
       background: transparent !important;
       background-color: transparent !important;
       color: #ffffff !important;
       border: none !important;
     }
+
 
     /* 9. Champs de saisie (inputs, textarea, select) */
     body.dark-theme input, 
@@ -363,6 +364,22 @@
     html body.dark-theme .home-block [class*="card"] * {
       color: #e2e8f0 !important;
     }
+/* 1. Badge camion "Livraison disponible" sur l'accueil */
+body.dark-theme .lbc-delivery-tag {
+  background-color: #26332d !important;
+  color: #e2e8f0 !important;
+  border: 1px solid #3a4d44 !important;
+}
+
+/* 2. Enlever le carré noir autour du "+" dans la bannière "C'est le moment de vendre" */
+body.dark-theme #btnBannerDeposer span,
+body.dark-theme .btn-deposer-banner span,
+body.dark-theme .plus-box {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+  border: none !important;
+}
 
   `;
   document.head.appendChild(darkFixStyle);
