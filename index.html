@@ -184,15 +184,24 @@
       box-shadow: none !important;
     }
 
-    /* 5. Rendre le badge compteur (1) sur Favoris et Messages bien visible en vert/rouge */
+    /* 5. Remettre le badge compteur (1) en rouge/orange vif (et non vert) */
     body.dark-theme .fav-badge,
+    body.dark-theme .fav-count-badge,
     body.dark-theme .msg-unread-badge,
     body.dark-theme .action-item span[id*="Badge"],
     body.dark-theme .action-item span[class*="badge"] {
-      background-color: #16a34a !important;
+      background-color: #ef4444 !important;
       color: #ffffff !important;
       border: none !important;
     }
+
+    /* 6. Rendre l'icône cloche "Mes recherches" blanche sur l'accueil */
+    body.dark-theme header svg,
+    body.dark-theme .action-item svg {
+      stroke: #ffffff !important;
+      color: #ffffff !important;
+    }
+
   </style>
   <script src="app.js"></script>
 </body>
