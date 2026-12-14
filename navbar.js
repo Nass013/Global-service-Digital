@@ -417,6 +417,16 @@ body.dark-theme .plus-box {
       color: #ffffff !important;
       border: none !important;
     }
+        /* Forcer la suppression du rectangle intérieur sur l'input de recherche dans navbar.js */
+    html body.dark-theme header input[type="text"],
+    html body.dark-theme header input[type="search"],
+    html body.dark-theme nav input {
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
   `;
   document.head.appendChild(darkFixStyle);
 
