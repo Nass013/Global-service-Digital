@@ -223,7 +223,7 @@
   if (user && user.settings && user.settings.theme === 'dark') {
     document.body.classList.add('dark-theme');
   }
-  // 2. Injecter les correctifs CSS prioritaires
+    // 2. Injecter les correctifs CSS prioritaires pour le mode sombre sur tout le site
   const darkFixStyle = document.createElement('style');
   darkFixStyle.textContent = `
     /* 1. Textes généraux lisibles */
@@ -232,7 +232,7 @@
       color: #e2e8f0;
     }
 
-    /* 2. Menu latéral de la page Compte */
+    /* 2. Menu latéral de la page Compte (.dashboard-sidebar / .side-tab) */
     body.dark-theme .dashboard-sidebar .side-tab {
       color: #e2e8f0 !important;
       background-color: transparent !important;
@@ -255,51 +255,74 @@
       border: 1px solid #3a4d44 !important;
     }
 
-    /* 4. Lien "Voir plus d'annonces" */
-    body.dark-theme section a,
-    body.dark-theme section button:not(.fav-btn):not([class*="heart"]) {
+    /* 4. Liens "Voir plus d'annonces" sur l'accueil */
+    body.dark-theme section a:not(.trend-card):not([href*="annonce"]),
+    body.dark-theme .block-header a,
+    body.dark-theme .section-header a {
       color: #4ade80 !important;
     }
 
-    /* 5. TOUTES les lignes blanches dans "Mes annonces publiées" et "Historique des transactions" */
-    body.dark-theme .dashboard-content div[style*="background"],
-    body.dark-theme main div[style*="background"],
+    /* 5. Cartes blanches : Profil, Mes annonces (#myAdsList), Historique (#txHistoryList), Boîtes */
     body.dark-theme .profile-banner,
+    body.dark-theme .card-box,
+    body.dark-theme #myAdsList > *,
+    body.dark-theme .ads-grid-list > *,
+    body.dark-theme #txHistoryList > *,
+    body.dark-theme .recent-search-card,
     body.dark-theme [style*="background:#fff"],
     body.dark-theme [style*="background: #fff"],
-    body.dark-theme [style*="background:white"],
+    body.dark-theme [style*="background:#ffffff"],
+    body.dark-theme [style*="background: #ffffff"],
     body.dark-theme [style*="background: white"],
-    body.dark-theme [style*="background-color:#fff"],
     body.dark-theme [style*="background-color: #fff"],
-    body.dark-theme [style*="background-color:white"],
-    body.dark-theme [style*="background-color: white"],
-    body.dark-theme [style*="255, 255, 255"],
-    body.dark-theme [style*="255,255,255"] {
+    body.dark-theme [style*="background-color: white"] {
       background-color: #1b2420 !important;
       background: #1b2420 !important;
       color: #e2e8f0 !important;
       border-color: #2d3b34 !important;
     }
 
-    /* Garder le bouton "Simuler vente" bien visible dans les annonces */
-    body.dark-theme button[onclick*="simuler"],
-    body.dark-theme button[onclick*="Simuler"],
-    body.dark-theme .btn-simuler {
+    /* 6. Zone d'upload photo (bordure pointillée verte conservée) */
+    body.dark-theme [class*="upload"],
+    body.dark-theme [class*="drop"],
+    body.dark-theme [class*="photo-box"] {
+      background-color: #1b2420 !important;
+      color: #e2e8f0 !important;
+      border: 2px dashed #16a34a !important;
+    }
+
+    /* 7. Petits badges : Livraison disponible (camion) et devise GNF */
+    body.dark-theme [class*="badge"],
+    body.dark-theme [class*="pill"],
+    body.dark-theme [class*="delivery"],
+    body.dark-theme [class*="livraison"],
+    body.dark-theme [class*="currency"],
+    body.dark-theme [class*="devise"],
+    body.dark-theme [class*="suffix"] {
       background-color: #26332d !important;
       color: #ffffff !important;
       border: 1px solid #3a4d44 !important;
     }
 
-    /* 6. Enlever le rectangle noir derrière le "+" dans TOUS les boutons/liens verts */
-    body.dark-theme a *,
-    body.dark-theme button span,
-    body.dark-theme button b,
-    body.dark-theme button i {
+    /* 8. Boutons verts ("+ Déposer une annonce", "+ Nouvelle annonce") et suppression du carré noir sur .plus-box */
+    body.dark-theme .btn-deposer-banner,
+    body.dark-theme .btn-continue,
+    body.dark-theme a[href*="annonce"] {
+      background-color: #16a34a !important;
+      background: #16a34a !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+    body.dark-theme .plus-box,
+    body.dark-theme .btn-deposer-banner .plus-box,
+    body.dark-theme a[href*="annonce"] * {
       background: transparent !important;
       background-color: transparent !important;
+      color: #ffffff !important;
+      border: none !important;
     }
 
-    /* 7. Champs de saisie */
+    /* 9. Champs de saisie (inputs, textarea, select) */
     body.dark-theme input, 
     body.dark-theme textarea, 
     body.dark-theme select {
@@ -309,6 +332,7 @@
     }
   `;
   document.head.appendChild(darkFixStyle);
+
 
 })();
 
