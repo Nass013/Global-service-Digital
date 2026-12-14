@@ -349,18 +349,19 @@ function refreshHomeBadges() {
     }
 }
 refreshHomeBadges();
-  // Synchroniser tous les cœurs ET le badge en lisant directement localStorage (source de vérité unique)
+   // Synchronisation instantanée en temps réel dès que gsd_favorites est modifié
   function syncFromStorage() {
     const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
-    const favTitles = favs.map(item => `${item.title}__${Number(item.price)}`);
+    const favTitles = favs.map(item => String(item.title).trim().toLowerCase());
 
     document.querySelectorAll('.lbc-card').forEach(card => {
-      const title = card.querySelector('.lbc-title')?.textContent.trim();
-      const rawPrice = card.querySelector('.lbc-price')?.textContent.replace(/[^\d]/g, '');
-      const key = `${title}__${Number(rawPrice)}`;
-      const isFav = favTitles.includes(key);
+      const title = card.querySelector('.lbc-title')?.textContent.trim().toLowerCase();
+      if (!title) return;
+      const isFav = favTitles.includes(title);
 
-      const svg = card.querySelector('.lbc-fav-btn svg');
+      const btn = card.querySelector('.lbc-fav-btn');
+      const svg = btn?.querySelector('svg');
+      if (btn) btn.classList.toggle('active', isFav);
       if (svg) {
         svg.setAttribute('fill', isFav ? '#009444' : 'none');
         svg.setAttribute('stroke', isFav ? '#009444' : 'currentColor');
@@ -370,12 +371,12 @@ refreshHomeBadges();
     if (typeof refreshHomeBadges === 'function') refreshHomeBadges();
   }
 
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('.lbc-fav-btn')) {
-      setTimeout(syncFromStorage, 100);
-    }
-  });
+  // Déclencher à la milliseconde exacte où localStorage est modifié (zéro attente)
+  const origSetItem = localStorage.setItem;
+  localStorage.setItem = function (key) {
+    origSetItem.apply(this, arguments);
+    if (key === 'gsd_favorites') syncFromStorage();
+  };
   window.addEventListener('pageshow', syncFromStorage);
-
     
 })();
