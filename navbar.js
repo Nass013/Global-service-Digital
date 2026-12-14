@@ -463,30 +463,40 @@ body.dark-theme .plus-box {
   document.head.appendChild(darkFixStyle);
   window.updateTopNavBadges();
 
-      // Forcer l'affichage du compteur Favoris (1) sur toutes les sous-pages
-  const favsList = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
-  if (favsList.length > 0) {
+  // Mettre à jour et synchroniser le compteur Favoris automatiquement (0 = caché, >0 = affiché)
+  window.refreshFavBadge = function () {
+    const favsList = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
     document.querySelectorAll('.fav-count-badge').forEach(badge => {
-      badge.textContent = favsList.length;
-      badge.style.setProperty('display', 'flex', 'important');
-      badge.style.setProperty('position', 'absolute', 'important');
-      badge.style.setProperty('top', '-4px', 'important');
-      badge.style.setProperty('right', '6px', 'important');
-      badge.style.setProperty('min-width', '18px', 'important');
-      badge.style.setProperty('height', '18px', 'important');
-      badge.style.setProperty('border-radius', '999px', 'important');
-      badge.style.setProperty('background-color', '#ef4444', 'important');
-      badge.style.setProperty('color', '#ffffff', 'important');
-      badge.style.setProperty('font-size', '11px', 'important');
-      badge.style.setProperty('font-weight', '700', 'important');
-      badge.style.setProperty('align-items', 'center', 'important');
-      badge.style.setProperty('justify-content', 'center', 'important');
-      badge.style.setProperty('z-index', '99', 'important');
-      if (badge.parentElement) {
-        badge.parentElement.style.setProperty('position', 'relative', 'important');
+      if (favsList.length > 0) {
+        badge.textContent = favsList.length;
+        badge.style.setProperty('display', 'flex', 'important');
+        badge.style.setProperty('position', 'absolute', 'important');
+        badge.style.setProperty('top', '-4px', 'important');
+        badge.style.setProperty('right', '6px', 'important');
+        badge.style.setProperty('min-width', '18px', 'important');
+        badge.style.setProperty('height', '18px', 'important');
+        badge.style.setProperty('border-radius', '999px', 'important');
+        badge.style.setProperty('background-color', '#ef4444', 'important');
+        badge.style.setProperty('color', '#ffffff', 'important');
+        badge.style.setProperty('font-size', '11px', 'important');
+        badge.style.setProperty('font-weight', '700', 'important');
+        badge.style.setProperty('align-items', 'center', 'important');
+        badge.style.setProperty('justify-content', 'center', 'important');
+        badge.style.setProperty('z-index', '99', 'important');
+        if (badge.parentElement) {
+          badge.parentElement.style.setProperty('position', 'relative', 'important');
+        }
+      } else {
+        badge.textContent = '0';
+        badge.style.setProperty('display', 'none', 'important');
       }
     });
-  }
+  };
+
+  // Exécuter au chargement + à chaque clic sur la page (ex: "Tout vider" ou retrait d'un favori)
+  window.refreshFavBadge();
+  document.addEventListener('click', () => setTimeout(window.refreshFavBadge, 50));
+  window.addEventListener('storage', window.refreshFavBadge);
 
 })();
 
