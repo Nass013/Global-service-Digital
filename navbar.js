@@ -201,34 +201,18 @@
             });
         }
     }
-    // Mise à jour globale des compteurs Favoris et Messages dans la barre du haut
-    window.updateTopNavBadges = function () {
-    // 1. Chercher dans gsd_user (user.favorites ou user.favs)
-    const u = JSON.parse(localStorage.getItem('gsd_user')) || {};
-    let favList = u.favorites || u.favs || u.likedAds;
-
-    // 2. Sinon chercher une clé séparée dans localStorage
-    if (!favList) {
-      const favKey = Object.keys(localStorage).find(k => k.toLowerCase().includes('fav'));
-      if (favKey) favList = JSON.parse(localStorage.getItem(favKey));
-    }
-
-    // 3. Sinon compter les annonces likées dans gsd_ads
-    if (!favList) {
-      const ads = JSON.parse(localStorage.getItem('gsd_ads')) || [];
-      favList = ads.filter(a => a && (a.isFavorite || a.liked || a.favorite));
-    }
-
-    const favCount = Array.isArray(favList) ? favList.length : (favList ? Object.keys(favList).length : 0);
-
+     window.updateTopNavBadges = function () {
+    const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
     document.querySelectorAll('.fav-count-badge').forEach(b => {
-      b.textContent = favCount;
-      if (favCount > 0) {
-        b.style.setProperty('display', 'flex', 'important');
+      b.textContent = favs.length;
+      if (favs.length > 0) {
+        b.style.cssText = 'display:flex !important; position:absolute; top:-4px; right:6px; min-width:18px; height:18px; border-radius:999px; background:#ef4444; color:#fff; font-size:11px; font-weight:700; align-items:center; justify-content:center; padding:0 4px; z-index:20;';
+        if (b.parentElement) b.parentElement.style.position = 'relative';
       } else {
-        b.style.setProperty('display', 'none', 'important');
+        b.style.display = 'none';
       }
     });
+
 
     if (user) {
       const chatKey = 'gsd_chats_' + (user.email || user.firstName);
@@ -476,7 +460,7 @@ body.dark-theme .plus-box {
 
   `;
   document.head.appendChild(darkFixStyle);
-
+  window.updateTopNavBadges();
 
 })();
 
