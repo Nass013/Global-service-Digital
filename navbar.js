@@ -330,6 +330,40 @@
       color: #ffffff !important;
       border: 1px solid #3a4d44 !important;
     }
+        /* 1. Battre la priorité #id sur le "+" de "C'est le moment de vendre" */
+    html body.dark-theme #btnBannerDeposer .plus-box,
+    html body.dark-theme button#btnBannerDeposer span.plus-box {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: #ffffff !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    /* 2. Corriger le petit badge blanc du camion (🚚) sous le prix */
+    html body.dark-theme section div div span,
+    html body.dark-theme [class*="ad-"] span,
+    html body.dark-theme [class*="annonce"] span,
+    html body.dark-theme [class*="item"] span {
+      background-color: transparent !important;
+    }
+    /* Si le camion est dans un div ou p avec fond blanc */
+    html body.dark-theme section [style*="background"],
+    html body.dark-theme main section div div > div:not([style*="background-image"]):not([style*="gradient"]) {
+      background-color: transparent !important;
+    }
+
+    /* 3. Rendre "Voir plus d'annonces" (à droite des titres) visible */
+    html body.dark-theme .home-block a,
+    html body.dark-theme .home-block button:not(.fav-btn),
+    html body.dark-theme .home-block span {
+      color: #4ade80 !important;
+    }
+    html body.dark-theme .home-block article *,
+    html body.dark-theme .home-block [class*="card"] * {
+      color: #e2e8f0 !important;
+    }
+
   `;
   document.head.appendChild(darkFixStyle);
 
