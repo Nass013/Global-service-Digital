@@ -361,6 +361,19 @@
       border: 1px solid #3a4d44 !important;
     }
   `;
+    /* Enlever le carré noir autour du "+" même si c'est un <button> ou un ::before */
+    body.dark-theme button *,
+    body.dark-theme a[href*="annonce"]::before,
+    body.dark-theme button::before,
+    body.dark-theme .plus,
+    body.dark-theme .icon-plus,
+    body.dark-theme .btn-icon {
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+
   document.head.appendChild(darkFixStyle);
 
 })();
