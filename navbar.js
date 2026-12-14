@@ -219,6 +219,7 @@
             });
         }
     };
+    window.updateTopNavBadges();
   // Appliquer le thème sombre globalement sur toutes les pages
   if (user && user.settings && user.settings.theme === 'dark') {
     document.body.classList.add('dark-theme');
@@ -408,25 +409,25 @@ body.dark-theme .plus-box {
       box-shadow: none !important;
     }
 
-    /* Badge compteur (1) sur Favoris et Messages bien visible */
-    body.dark-theme .fav-badge,
-    body.dark-theme .msg-unread-badge,
-    body.dark-theme .action-item span[id*="Badge"],
-    body.dark-theme .action-item span[class*="badge"] {
+     /* Afficher le badge Favoris (.fav-count-badge) et Messages en vert */
+    body.dark-theme .fav-count-badge,
+    body.dark-theme .msg-unread-badge {
       background-color: #16a34a !important;
       color: #ffffff !important;
       border: none !important;
     }
-        /* Forcer la suppression du rectangle intérieur sur l'input de recherche dans navbar.js */
-    html body.dark-theme header input[type="text"],
-    html body.dark-theme header input[type="search"],
-    html body.dark-theme nav input {
+
+    /* Enlever le rectangle intérieur dans la barre de recherche sur toutes les pages */
+    html body.dark-theme header input,
+    html body.dark-theme nav input,
+    html body.dark-theme [class*="search"] input {
       border: none !important;
       outline: none !important;
       background: transparent !important;
       background-color: transparent !important;
       box-shadow: none !important;
     }
+
   `;
   document.head.appendChild(darkFixStyle);
 
