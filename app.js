@@ -349,31 +349,34 @@ function refreshHomeBadges() {
     }
 }
 refreshHomeBadges();
-// Synchroniser tous les cœurs d'une même annonce sur l'accueil (ex: "À la une" + "Véhicules")
-function syncAllHeartsOnPage() {
-  const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
-  const favIds = favs.map(item => String(item.id));
+  // Synchroniser tous les cœurs d'une même annonce (même titre + même prix) sur l'accueil
+  document.addEventListener('click', (e) => {
+    const clickedBtn = e.target.closest('.lbc-fav-btn');
+    if (!clickedBtn) return;
 
-  document.querySelectorAll('.lbc-fav-btn').forEach(btn => {
-    // Récupérer l'ID de l'annonce depuis le bouton ou sa carte parente
-    const card = btn.closest('.lbc-card');
-    const adId = btn.dataset.id || (card && card.dataset.id);
-    const svg = btn.querySelector('svg');
+    setTimeout(() => {
+      const clickedCard = clickedBtn.closest('.lbc-card');
+      if (!clickedCard) return;
 
-    if (adId && svg) {
-      const isFav = favIds.includes(String(adId));
-      svg.setAttribute('fill', isFav ? '#009444' : 'none');
-      svg.setAttribute('stroke', isFav ? '#009444' : 'currentColor');
-    }
+      const title = clickedCard.querySelector('.lbc-title')?.textContent.trim();
+      const price = clickedCard.querySelector('.lbc-price')?.textContent.trim();
+      const clickedSvg = clickedBtn.querySelector('svg');
+      const isNowFav = clickedSvg?.getAttribute('fill') === '#009444';
+
+      document.querySelectorAll('.lbc-card').forEach(card => {
+        const cardTitle = card.querySelector('.lbc-title')?.textContent.trim();
+        const cardPrice = card.querySelector('.lbc-price')?.textContent.trim();
+        if (cardTitle === title && cardPrice === price) {
+          const svg = card.querySelector('.lbc-fav-btn svg');
+          if (svg) {
+            svg.setAttribute('fill', isNowFav ? '#009444' : 'none');
+            svg.setAttribute('stroke', isNowFav ? '#009444' : 'currentColor');
+          }
+        }
+      });
+
+      if (typeof refreshHomeBadges === 'function') refreshHomeBadges();
+    }, 20);
   });
-}
-
-// Exécuter après chaque clic sur un cœur ET quand on revient sur la page d'accueil
-document.addEventListener('click', (e) => {
-  if (e.target.closest('.lbc-fav-btn')) {
-    setTimeout(syncAllHeartsOnPage, 30);
-  }
-});
-window.addEventListener('pageshow', syncAllHeartsOnPage);
-
+    
 })();
