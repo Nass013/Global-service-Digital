@@ -202,12 +202,24 @@
         }
     }
     // Mise à jour globale des compteurs Favoris et Messages dans la barre du haut
-   window.updateTopNavBadges = function () {
-    // Trouver automatiquement la clé des favoris utilisée par app.js
-    const favKey = Object.keys(localStorage).find(k => k.toLowerCase().includes('fav')) || 'gsd_favorites';
-    const parsedFavs = JSON.parse(localStorage.getItem(favKey)) || [];
-    const favCount = Array.isArray(parsedFavs) ? parsedFavs.length : Object.keys(parsedFavs).length;
+    window.updateTopNavBadges = function () {
+    // 1. Chercher dans gsd_user (user.favorites ou user.favs)
+    const u = JSON.parse(localStorage.getItem('gsd_user')) || {};
+    let favList = u.favorites || u.favs || u.likedAds;
 
+    // 2. Sinon chercher une clé séparée dans localStorage
+    if (!favList) {
+      const favKey = Object.keys(localStorage).find(k => k.toLowerCase().includes('fav'));
+      if (favKey) favList = JSON.parse(localStorage.getItem(favKey));
+    }
+
+    // 3. Sinon compter les annonces likées dans gsd_ads
+    if (!favList) {
+      const ads = JSON.parse(localStorage.getItem('gsd_ads')) || [];
+      favList = ads.filter(a => a && (a.isFavorite || a.liked || a.favorite));
+    }
+
+    const favCount = Array.isArray(favList) ? favList.length : (favList ? Object.keys(favList).length : 0);
 
     document.querySelectorAll('.fav-count-badge').forEach(b => {
       b.textContent = favCount;
