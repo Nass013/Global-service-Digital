@@ -493,10 +493,17 @@ body.dark-theme .plus-box {
     });
   };
 
-  // Exécuter au chargement + à chaque clic sur la page (ex: "Tout vider" ou retrait d'un favori)
+   // Exécuter au chargement + intercepter chaque sauvegarde dans localStorage en temps réel
   window.refreshFavBadge();
-  document.addEventListener('click', () => setTimeout(window.refreshFavBadge, 50));
+  const originalSetItem = localStorage.setItem;
+  localStorage.setItem = function (key, value) {
+    originalSetItem.apply(this, arguments);
+    if (key === 'gsd_favorites') {
+      window.refreshFavBadge();
+    }
+  };
   window.addEventListener('storage', window.refreshFavBadge);
+
 
 })();
 
