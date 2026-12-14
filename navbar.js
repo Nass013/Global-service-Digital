@@ -416,6 +416,27 @@ body.dark-theme .plus-box {
       color: #ffffff !important;
       border: none !important;
     }
+    /* Afficher et positionner le badge Favoris (.fav-count-badge) et Messages en rouge vif */
+    body.dark-theme .action-item {
+      position: relative !important;
+    }
+    body.dark-theme .fav-count-badge,
+    body.dark-theme .msg-unread-badge {
+      position: absolute !important;
+      top: -4px !important;
+      right: 6px !important;
+      min-width: 18px !important;
+      height: 18px !important;
+      border-radius: 999px !important;
+      background-color: #ef4444 !important;
+      color: #ffffff !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border: none !important;
+      z-index: 10 !important;
+    }
 
     /* Enlever le rectangle intérieur dans la barre de recherche sur toutes les pages */
     html body.dark-theme header input,
