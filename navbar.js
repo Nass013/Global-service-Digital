@@ -412,7 +412,7 @@ body.dark-theme .plus-box {
      /* Afficher le badge Favoris (.fav-count-badge) et Messages en vert */
     body.dark-theme .fav-count-badge,
     body.dark-theme .msg-unread-badge {
-      background-color: #16a34a !important;
+      background-color: #ef4444 !important;
       color: #ffffff !important;
       border: none !important;
     }
