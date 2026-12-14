@@ -380,6 +380,25 @@ body.dark-theme .plus-box {
   color: #ffffff !important;
   border: none !important;
 }
+  // Forcer en JS pur les 2 éléments qui résistent sur l'accueil
+  if (document.body.classList.contains('dark-theme')) {
+    const fixerAccueil = () => {
+      document.querySelectorAll('#btnBannerDeposer .plus-box, .plus-box').forEach(el => {
+        el.style.setProperty('background', 'transparent', 'important');
+        el.style.setProperty('background-color', 'transparent', 'important');
+        el.style.setProperty('border', 'none', 'important');
+        el.style.setProperty('color', '#ffffff', 'important');
+      });
+      document.querySelectorAll('.lbc-delivery-tag').forEach(el => {
+        el.style.setProperty('background', '#26332d', 'important');
+        el.style.setProperty('background-color', '#26332d', 'important');
+        el.style.setProperty('color', '#e2e8f0', 'important');
+        el.style.setProperty('border', '1px solid #3a4d44', 'important');
+      });
+    };
+    fixerAccueil();
+    setTimeout(fixerAccueil, 400); // Au cas où app.js charge les cartes un peu après
+  }
 
   `;
   document.head.appendChild(darkFixStyle);
