@@ -224,7 +224,7 @@
     document.body.classList.add('dark-theme');
   }
 
-    // 2. Injecter les correctifs CSS prioritaires pour écraser les CSS des sous-pages
+     // 2. Injecter les correctifs CSS prioritaires pour écraser les CSS et styles JS des sous-pages
   const darkFixStyle = document.createElement('style');
   darkFixStyle.textContent = `
     /* 1. Textes généraux lisibles */
@@ -233,7 +233,7 @@
       color: #e2e8f0;
     }
 
-    /* 2. Menu latéral de la page Compte (.dashboard-sidebar / .side-tab) */
+    /* 2. Menu latéral de la page Compte */
     body.dark-theme .dashboard-sidebar .side-tab {
       color: #e2e8f0 !important;
       background-color: transparent !important;
@@ -256,14 +256,19 @@
       border: 1px solid #3a4d44 !important;
     }
 
-    /* 4. Lien "Voir plus d'annonces" sur la page d'accueil */
+    /* 4. Lien "Voir plus d'annonces" (c'est probablement un <button> ou un <a> en noir) */
     body.dark-theme section a,
-    body.dark-theme .section-header a {
+    body.dark-theme section button:not(.fav-btn):not([class*="heart"]),
+    body.dark-theme [class*="section"] a,
+    body.dark-theme [class*="section"] button:not(.fav-btn) {
       color: #4ade80 !important;
     }
 
-    /* 5. Cartes blanches (Profil, Annonces publiées, Historique des transactions) */
+    /* 5. Cartes blanches générées en JS (#ffffff avec 6 lettres, rgb(255, 255, 255), Mes annonces, Transactions) */
     body.dark-theme .profile-banner,
+    body.dark-theme [style*="#ffffff"],
+    body.dark-theme [style*="#FFFFFF"],
+    body.dark-theme [style*="rgb(255, 255, 255)"],
     body.dark-theme [style*="background:#fff"],
     body.dark-theme [style*="background: #fff"],
     body.dark-theme [style*="background: white"],
@@ -271,8 +276,11 @@
     body.dark-theme [style*="background-color: white"],
     body.dark-theme [class*="card"],
     body.dark-theme [class*="transaction"],
+    body.dark-theme [class*="list"] > div,
+    body.dark-theme [id*="list"] > div,
     body.dark-theme [class*="box"] {
       background-color: #1b2420 !important;
+      background: #1b2420 !important;
       color: #e2e8f0 !important;
       border-color: #2d3b34 !important;
     }
@@ -282,29 +290,34 @@
     body.dark-theme [class*="pill"],
     body.dark-theme [class*="delivery"],
     body.dark-theme [class*="livraison"],
-    body.dark-theme span[style*="background:#fff"],
-    body.dark-theme span[style*="background: white"] {
+    body.dark-theme [style*="#f"],
+    body.dark-theme [style*="#e"] {
       background-color: #26332d !important;
+      background: #26332d !important;
       color: #ffffff !important;
       border: 1px solid #3a4d44 !important;
     }
 
-    /* 7. Garder le bouton "+ Déposer une annonce" vert uni partout (sans encadré sur le +) */
+    /* 7. Boutons verts ("+ Déposer une annonce", "+ Nouvelle annonce", "Envoyer le paiement") */
     body.dark-theme a[href*="annonce"],
     body.dark-theme .btn-deposer,
-    body.dark-theme .btn-post {
+    body.dark-theme .btn-post,
+    body.dark-theme button[style*="#16a34a"],
+    body.dark-theme button[style*="#10b981"],
+    body.dark-theme button[style*="#22c55e"] {
       background-color: #16a34a !important;
+      background: #16a34a !important;
       color: #ffffff !important;
       border: none !important;
     }
-    body.dark-theme a[href*="annonce"] span,
-    body.dark-theme .btn-deposer span,
-    body.dark-theme .btn-post span {
+    /* Enlever le carré blanc autour du + dans "+ Déposer une annonce" */
+    body.dark-theme a[href*="annonce"] *,
+    body.dark-theme .btn-deposer *,
+    body.dark-theme .btn-post * {
       background: transparent !important;
       background-color: transparent !important;
       color: #ffffff !important;
       border: none !important;
-      padding: 0 !important;
     }
 
     /* 8. Champs de saisie (inputs, textarea, select) */
@@ -317,7 +330,6 @@
     }
   `;
   document.head.appendChild(darkFixStyle);
-
 
 })();
 
