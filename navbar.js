@@ -223,8 +223,7 @@
   if (user && user.settings && user.settings.theme === 'dark') {
     document.body.classList.add('dark-theme');
   }
-
-  // 2. Injecter les correctifs CSS prioritaires pour écraser les CSS et styles JS des sous-pages
+  // 2. Injecter les correctifs CSS prioritaires
   const darkFixStyle = document.createElement('style');
   darkFixStyle.textContent = `
     /* 1. Textes généraux lisibles */
@@ -258,101 +257,49 @@
 
     /* 4. Lien "Voir plus d'annonces" */
     body.dark-theme section a,
-    body.dark-theme section button:not(.fav-btn):not([class*="heart"]),
-    body.dark-theme [class*="section"] a,
-    body.dark-theme [class*="section"] button:not(.fav-btn) {
+    body.dark-theme section button:not(.fav-btn):not([class*="heart"]) {
       color: #4ade80 !important;
     }
 
-    /* 5. Cartes blanches, Historique des transactions, Mes annonces, Zone d'ajout photo */
+    /* 5. TOUTES les lignes blanches dans "Mes annonces publiées" et "Historique des transactions" */
+    body.dark-theme .dashboard-content div[style*="background"],
+    body.dark-theme main div[style*="background"],
     body.dark-theme .profile-banner,
-    body.dark-theme [style*="#ffffff"],
-    body.dark-theme [style*="#FFFFFF"],
-    body.dark-theme [style*="rgb(255, 255, 255)"],
     body.dark-theme [style*="background:#fff"],
     body.dark-theme [style*="background: #fff"],
+    body.dark-theme [style*="background:white"],
     body.dark-theme [style*="background: white"],
+    body.dark-theme [style*="background-color:#fff"],
     body.dark-theme [style*="background-color: #fff"],
+    body.dark-theme [style*="background-color:white"],
     body.dark-theme [style*="background-color: white"],
-    body.dark-theme [class*="card"],
-    body.dark-theme [class*="transaction"] > div,
-    body.dark-theme [id*="transaction"] > div,
-    body.dark-theme [id*="history"] > div,
-    body.dark-theme [class*="history"] > div,
-    body.dark-theme [class*="upload"],
-    body.dark-theme [class*="drop"],
-    body.dark-theme [class*="photo-box"],
-    body.dark-theme [class*="box"] {
+    body.dark-theme [style*="255, 255, 255"],
+    body.dark-theme [style*="255,255,255"] {
       background-color: #1b2420 !important;
       background: #1b2420 !important;
       color: #e2e8f0 !important;
       border-color: #2d3b34 !important;
     }
 
-    /* Garder la bordure pointillée verte sur la zone d'upload photo */
-    body.dark-theme [class*="upload"],
-    body.dark-theme [class*="drop"],
-    body.dark-theme [class*="photo-box"] {
-      border: 2px dashed #16a34a !important;
-    }
-
-    /* 6. Badges : "Livraison disponible" (camion) et "GNF" dans le champ prix */
-    body.dark-theme [class*="badge"],
-    body.dark-theme [class*="pill"],
-    body.dark-theme [class*="delivery"],
-    body.dark-theme [class*="livraison"],
-    body.dark-theme [class*="currency"],
-    body.dark-theme [class*="devise"],
-    body.dark-theme [class*="suffix"],
-    body.dark-theme [class*="unit"],
-    body.dark-theme [style*="#f"],
-    body.dark-theme [style*="#e"] {
+    /* Garder le bouton "Simuler vente" bien visible dans les annonces */
+    body.dark-theme button[onclick*="simuler"],
+    body.dark-theme button[onclick*="Simuler"],
+    body.dark-theme .btn-simuler {
       background-color: #26332d !important;
-      background: #26332d !important;
       color: #ffffff !important;
       border: 1px solid #3a4d44 !important;
     }
 
-    /* 7. Boutons verts ("+ Déposer une annonce" partout, y compris dans la bannière) */
-    body.dark-theme a[href*="annonce"],
-    body.dark-theme .btn-deposer,
-    body.dark-theme .btn-post,
-    body.dark-theme button[style*="#16a34a"],
-    body.dark-theme button[style*="#10b981"],
-    body.dark-theme button[style*="#22c55e"] {
-      background-color: #16a34a !important;
-      background: #16a34a !important;
-      color: #ffffff !important;
-      border: none !important;
-    }
-    /* Supprimer le fond noir ou blanc autour du "+" dans tous les boutons "+ Déposer une annonce" */
-    body.dark-theme a[href*="annonce"] *,
-    body.dark-theme .btn-deposer *,
-    body.dark-theme .btn-post *,
-    body.dark-theme [class*="banner"] a *,
-    body.dark-theme [class*="hero"] a * {
+    /* 6. Enlever le rectangle noir derrière le "+" dans TOUS les boutons/liens verts */
+    body.dark-theme a *,
+    body.dark-theme button span,
+    body.dark-theme button b,
+    body.dark-theme button i {
       background: transparent !important;
       background-color: transparent !important;
-      color: #ffffff !important;
-      border: none !important;
-      box-shadow: none !important;
-    }
-    body.dark-theme [class*="banner"] button *,
-    body.dark-theme [class*="hero"] button *,
-    body.dark-theme [class*="sell"] button *,
-    body.dark-theme [class*="vendre"] button *,
-    body.dark-theme a[href*="annonce"]::before,
-    body.dark-theme .plus,
-    body.dark-theme .icon-plus,
-    body.dark-theme .btn-icon {
-      background: transparent !important;
-      background-color: transparent !important;
-      color: #ffffff !important;
-      border: none !important;
-      box-shadow: none !important;
     }
 
-    /* 8. Champs de saisie (inputs, textarea, select) */
+    /* 7. Champs de saisie */
     body.dark-theme input, 
     body.dark-theme textarea, 
     body.dark-theme select {
@@ -361,19 +308,6 @@
       border: 1px solid #3a4d44 !important;
     }
   `;
-    /* Enlever le carré noir autour du "+" même si c'est un <button> ou un ::before */
-    body.dark-theme button *,
-    body.dark-theme a[href*="annonce"]::before,
-    body.dark-theme button::before,
-    body.dark-theme .plus,
-    body.dark-theme .icon-plus,
-    body.dark-theme .btn-icon {
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
-      border: none !important;
-    }
-
   document.head.appendChild(darkFixStyle);
 
 })();
