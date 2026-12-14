@@ -349,34 +349,33 @@ function refreshHomeBadges() {
     }
 }
 refreshHomeBadges();
-  // Synchroniser tous les cœurs d'une même annonce (même titre + même prix) sur l'accueil
+  // Synchroniser tous les cœurs ET le badge en lisant directement localStorage (source de vérité unique)
+  function syncFromStorage() {
+    const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+    const favTitles = favs.map(item => `${item.title}__${Number(item.price)}`);
+
+    document.querySelectorAll('.lbc-card').forEach(card => {
+      const title = card.querySelector('.lbc-title')?.textContent.trim();
+      const rawPrice = card.querySelector('.lbc-price')?.textContent.replace(/[^\d]/g, '');
+      const key = `${title}__${Number(rawPrice)}`;
+      const isFav = favTitles.includes(key);
+
+      const svg = card.querySelector('.lbc-fav-btn svg');
+      if (svg) {
+        svg.setAttribute('fill', isFav ? '#009444' : 'none');
+        svg.setAttribute('stroke', isFav ? '#009444' : 'currentColor');
+      }
+    });
+
+    if (typeof refreshHomeBadges === 'function') refreshHomeBadges();
+  }
+
   document.addEventListener('click', (e) => {
-    const clickedBtn = e.target.closest('.lbc-fav-btn');
-    if (!clickedBtn) return;
-
-    setTimeout(() => {
-      const clickedCard = clickedBtn.closest('.lbc-card');
-      if (!clickedCard) return;
-
-      const title = clickedCard.querySelector('.lbc-title')?.textContent.trim();
-      const price = clickedCard.querySelector('.lbc-price')?.textContent.trim();
-      const clickedSvg = clickedBtn.querySelector('svg');
-      const isNowFav = clickedSvg?.getAttribute('fill') === '#009444';
-
-      document.querySelectorAll('.lbc-card').forEach(card => {
-        const cardTitle = card.querySelector('.lbc-title')?.textContent.trim();
-        const cardPrice = card.querySelector('.lbc-price')?.textContent.trim();
-        if (cardTitle === title && cardPrice === price) {
-          const svg = card.querySelector('.lbc-fav-btn svg');
-          if (svg) {
-            svg.setAttribute('fill', isNowFav ? '#009444' : 'none');
-            svg.setAttribute('stroke', isNowFav ? '#009444' : 'currentColor');
-          }
-        }
-      });
-
-      if (typeof refreshHomeBadges === 'function') refreshHomeBadges();
-    }, 20);
+    if (e.target.closest('.lbc-fav-btn')) {
+      setTimeout(syncFromStorage, 100);
+    }
   });
+  window.addEventListener('pageshow', syncFromStorage);
+
     
 })();
