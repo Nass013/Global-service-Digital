@@ -202,14 +202,12 @@
         }
     }
     // Mise à jour globale des compteurs Favoris et Messages dans la barre du haut
-  window.updateTopNavBadges = function () {
-    // Cherche d'abord 'gsd_favorites', ou une clé par utilisateur si elle existe
-    let rawFavs = localStorage.getItem('gsd_favorites');
-    if (!rawFavs && user) {
-      rawFavs = localStorage.getItem('gsd_favorites_' + (user.email || user.firstName));
-    }
-    const parsedFavs = JSON.parse(rawFavs) || [];
+   window.updateTopNavBadges = function () {
+    // Trouver automatiquement la clé des favoris utilisée par app.js
+    const favKey = Object.keys(localStorage).find(k => k.toLowerCase().includes('fav')) || 'gsd_favorites';
+    const parsedFavs = JSON.parse(localStorage.getItem(favKey)) || [];
     const favCount = Array.isArray(parsedFavs) ? parsedFavs.length : Object.keys(parsedFavs).length;
+
 
     document.querySelectorAll('.fav-count-badge').forEach(b => {
       b.textContent = favCount;
