@@ -349,5 +349,31 @@ function refreshHomeBadges() {
     }
 }
 refreshHomeBadges();
+// Synchroniser tous les cœurs d'une même annonce sur l'accueil (ex: "À la une" + "Véhicules")
+function syncAllHeartsOnPage() {
+  const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+  const favIds = favs.map(item => String(item.id));
+
+  document.querySelectorAll('.lbc-fav-btn').forEach(btn => {
+    // Récupérer l'ID de l'annonce depuis le bouton ou sa carte parente
+    const card = btn.closest('.lbc-card');
+    const adId = btn.dataset.id || (card && card.dataset.id);
+    const svg = btn.querySelector('svg');
+
+    if (adId && svg) {
+      const isFav = favIds.includes(String(adId));
+      svg.setAttribute('fill', isFav ? '#009444' : 'none');
+      svg.setAttribute('stroke', isFav ? '#009444' : 'currentColor');
+    }
+  });
+}
+
+// Exécuter après chaque clic sur un cœur ET quand on revient sur la page d'accueil
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.lbc-fav-btn')) {
+    setTimeout(syncAllHeartsOnPage, 30);
+  }
+});
+window.addEventListener('pageshow', syncAllHeartsOnPage);
 
 })();
