@@ -202,24 +202,39 @@
         }
     }
     // Mise à jour globale des compteurs Favoris et Messages dans la barre du haut
-    window.updateTopNavBadges = function () {
-        const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
-        document.querySelectorAll('.fav-count-badge').forEach(b => {
-            b.textContent = favs.length;
-            b.style.display = favs.length > 0 ? 'flex' : 'none';
-        });
+  window.updateTopNavBadges = function () {
+    // Cherche d'abord 'gsd_favorites', ou une clé par utilisateur si elle existe
+    let rawFavs = localStorage.getItem('gsd_favorites');
+    if (!rawFavs && user) {
+      rawFavs = localStorage.getItem('gsd_favorites_' + (user.email || user.firstName));
+    }
+    const parsedFavs = JSON.parse(rawFavs) || [];
+    const favCount = Array.isArray(parsedFavs) ? parsedFavs.length : Object.keys(parsedFavs).length;
 
-        if (user) {
-            const chatKey = 'gsd_chats_' + (user.email || user.firstName);
-            const chats = JSON.parse(localStorage.getItem(chatKey)) || [];
-            const unreadTotal = chats.reduce((sum, c) => sum + (c.unread || 0), 0);
-            document.querySelectorAll('.msg-unread-badge').forEach(b => {
-                b.textContent = unreadTotal;
-                b.style.display = unreadTotal > 0 ? 'flex' : 'none';
-            });
+    document.querySelectorAll('.fav-count-badge').forEach(b => {
+      b.textContent = favCount;
+      if (favCount > 0) {
+        b.style.setProperty('display', 'flex', 'important');
+      } else {
+        b.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    if (user) {
+      const chatKey = 'gsd_chats_' + (user.email || user.firstName);
+      const chats = JSON.parse(localStorage.getItem(chatKey)) || [];
+      const unreadTotal = chats.reduce((sum, c) => sum + (c.unread || 0), 0);
+      document.querySelectorAll('.msg-unread-badge').forEach(b => {
+        b.textContent = unreadTotal;
+        if (unreadTotal > 0) {
+          b.style.setProperty('display', 'flex', 'important');
+        } else {
+          b.style.setProperty('display', 'none', 'important');
         }
-    };
-    window.updateTopNavBadges();
+      });
+    }
+  };
+  window.updateTopNavBadges();
   // Appliquer le thème sombre globalement sur toutes les pages
   if (user && user.settings && user.settings.theme === 'dark') {
     document.body.classList.add('dark-theme');
