@@ -492,6 +492,25 @@ body.dark-theme .plus-box {
       }
     });
   };
+        /* Encadré "Confidentialité garantie" sur la page Déposer une annonce */
+    body.dark-theme [class*="privacy"],
+    body.dark-theme [class*="confidential"],
+    body.dark-theme [class*="info-box"],
+    body.dark-theme [class*="alert"],
+    body.dark-theme [class*="notice"],
+    body.dark-theme [class*="security"],
+    body.dark-theme form div[style*="background"] {
+      background-color: #1b2420 !important;
+      background: #1b2420 !important;
+      color: #e2e8f0 !important;
+      border: 1px solid #2d3b34 !important;
+    }
+    body.dark-theme form div[style*="background"] strong,
+    body.dark-theme form div[style*="background"] b,
+    body.dark-theme [class*="privacy"] strong,
+    body.dark-theme [class*="info-box"] strong {
+      color: #4ade80 !important;
+    }
 
    // Exécuter au chargement + intercepter chaque sauvegarde dans localStorage en temps réel
   window.refreshFavBadge();
