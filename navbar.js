@@ -489,28 +489,39 @@ body.dark-theme .lbc-delivery-tag {
       background: transparent !important;
     }
 
-    /* Redonner son vrai fond sombre au menu déroulant qui s'ouvre quand on clique sur Compte */
-    body.dark-theme .navbar [class*="drop"],
-    body.dark-theme header [class*="drop"],
-    body.dark-theme .user-dropdown,
-    body.dark-theme .profile-dropdown {
-      background-color: #1b2420 !important;
-      background: #1b2420 !important;
-      border: 1px solid #2d3b34 !important;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+        /* Redonner son vrai fond sombre au menu déroulant qui s'ouvre quand on clique sur Compte */
+        body.dark-theme .navbar [class*="drop"],
+        body.dark-theme header [class*="drop"],
+        body.dark-theme .user-dropdown,
+        body.dark-theme .profile-dropdown {
+          background-color: #1b2420 !important;
+          background: #1b2420 !important;
+          border: 1px solid #2d3b34 !important;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
     }
-    header .plus-box,
-    .navbar .plus-box,
-    .btn-deposer .plus-box {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 18px !important;
-  height: 18px !important;
-  border: 1.5px solid #ffffff !important;
-  border-radius: 4px !important;
-  margin-right: 4px !important;
-}
+        header .plus-box,
+        .navbar .plus-box,
+        .btn-deposer .plus-box {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 18px !important;
+      height: 18px !important;
+      border: 1.5px solid #ffffff !important;
+      border-radius: 4px !important;
+      margin-right: 4px !important;
+    }
+    /* Retirer le cadre carré autour de l'avatar en haut à droite */
+    body.dark-theme #globalAccountSlot,
+    body.dark-theme #globalAccountSlot > button,
+    body.dark-theme #globalAccountSlot > a,
+    body.dark-theme .nav-account-btn,
+    body.dark-theme .user-menu-btn {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
 
   `;
   document.head.appendChild(darkFixStyle);
