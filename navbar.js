@@ -293,10 +293,9 @@
     }
 
     /* 6. Zone d'upload photo (bordure pointillée verte conservée) */
-    body.dark-theme [class*="upload"],
-    body.dark-theme [class*="drop"],
-    body.dark-theme [class*="photo-box"] {
-      background-color: #1b2420 !important;
+        body.dark-theme .photo-upload-box,
+        body.dark-theme .drop-zone {
+        background-color: #1b2420 !important;
       color: #e2e8f0 !important;
       border: 2px dashed #16a34a !important;
     }
@@ -390,25 +389,6 @@ body.dark-theme .plus-box {
   color: #ffffff !important;
   border: none !important;
 }
-  // Forcer en JS pur les 2 éléments qui résistent sur l'accueil
-  if (document.body.classList.contains('dark-theme')) {
-    const fixerAccueil = () => {
-      document.querySelectorAll('#btnBannerDeposer .plus-box, .plus-box').forEach(el => {
-        el.style.setProperty('background', 'transparent', 'important');
-        el.style.setProperty('background-color', 'transparent', 'important');
-        el.style.setProperty('border', 'none', 'important');
-        el.style.setProperty('color', '#ffffff', 'important');
-      });
-      document.querySelectorAll('.lbc-delivery-tag').forEach(el => {
-        el.style.setProperty('background', '#26332d', 'important');
-        el.style.setProperty('background-color', '#26332d', 'important');
-        el.style.setProperty('color', '#e2e8f0', 'important');
-        el.style.setProperty('border', '1px solid #3a4d44', 'important');
-      });
-    };
-    fixerAccueil();
-    setTimeout(fixerAccueil, 400); // Au cas où app.js charge les cartes un peu après
-  }
     /* Barre de recherche sans rectangle intérieur en mode sombre */
     body.dark-theme .search-box input,
     body.dark-theme .search-bar input,
@@ -478,38 +458,37 @@ body.dark-theme .plus-box {
     body.dark-theme [class*="info-box"] strong {
       color: #4ade80 !important;
     }
-    /* Mode clair : logo normal */
-header img[src*="logo"],
-.navbar img[src*="logo"],
-.logo img {
-  transition: all 0.2s ease;
-}
+     /* Mode clair : logo normal */
+    header img[src*="logo"],
+    .navbar img[src*="logo"],
+    .logo img {
+      transition: all 0.2s ease;
+    }
 
-/* Mode sombre : supprimer le fond blanc et passer le texte noir en blanc */
-body.dark-theme header img[src*="logo"],
-body.dark-theme .navbar img[src*="logo"],
-body.dark-theme .logo img {
-  background: transparent !important;
-  padding: 0 !important;
-  filter: invert(1) hue-rotate(180deg) brightness(1.15) !important;
-  mix-blend-mode: lighten !important;
-}
-    /* Retirer la bordure pointillée verte autour de la photo de profil sur la page Compte ET dans la navbar */
+    /* Mode sombre : supprimer le fond blanc et passer le texte noir en blanc */
+    body.dark-theme header img[src*="logo"],
+    body.dark-theme .navbar img[src*="logo"],
+    body.dark-theme .logo img {
+      background: transparent !important;
+      padding: 0 !important;
+      filter: invert(1) hue-rotate(180deg) brightness(1.15) !important;
+      mix-blend-mode: lighten !important;
+    }
+
+    /* Retirer la bordure pointillée verte autour de la photo de profil et de la navbar */
     body.dark-theme header [class*="avatar"],
     body.dark-theme .navbar [class*="avatar"],
     body.dark-theme .navbar [class*="photo"],
+    body.dark-theme .navbar [class*="drop"],
     body.dark-theme .profile-banner [class*="upload"],
     body.dark-theme .profile-banner [class*="photo-box"],
     body.dark-theme .dashboard-content [class*="avatar"] {
       border: none !important;
       background: transparent !important;
     }
-
-
   `;
   document.head.appendChild(darkFixStyle);
-    
-  document.head.appendChild(darkFixStyle);
+
   window.updateTopNavBadges();
 
   // Mettre à jour et synchroniser le compteur Favoris automatiquement (0 = caché, >0 = affiché)
@@ -541,7 +520,25 @@ body.dark-theme .logo img {
       }
     });
   };
-
+  // Forcer en JS pur les 2 éléments qui résistent sur l'accueil
+  if (document.body.classList.contains('dark-theme')) {
+    const fixerAccueil = () => {
+      document.querySelectorAll('#btnBannerDeposer .plus-box, .plus-box').forEach(el => {
+        el.style.setProperty('background', 'transparent', 'important');
+        el.style.setProperty('background-color', 'transparent', 'important');
+        el.style.setProperty('border', 'none', 'important');
+        el.style.setProperty('color', '#ffffff', 'important');
+      });
+      document.querySelectorAll('.lbc-delivery-tag').forEach(el => {
+        el.style.setProperty('background', '#26332d', 'important');
+        el.style.setProperty('background-color', '#26332d', 'important');
+        el.style.setProperty('color', '#e2e8f0', 'important');
+        el.style.setProperty('border', '1px solid #3a4d44', 'important');
+      });
+    };
+    fixerAccueil();
+    setTimeout(fixerAccueil, 400); // Au cas où app.js charge les cartes un peu après
+  }
 
    // Exécuter au chargement + intercepter chaque sauvegarde dans localStorage en temps réel
   window.refreshFavBadge();
