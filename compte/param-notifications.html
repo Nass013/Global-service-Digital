@@ -1,34 +1,166 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifications - Global Service Digital</title>
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="compte.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications - Global Service Digital</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="compte.css">
 </head>
 <body style="background:#f6f7f9;">
-    <header class="navbar"></header>
-    <main style="max-width:720px; margin:28px auto; padding:0 16px;">
-        <div class="card-box" style="padding:26px;">
-            <a href="compte.html?tab=parametres" style="display:inline-block; font-size:1.15rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:18px;">← Notifications</a>
+  <header class="navbar"></header>
 
-            <div class="settings-group-card">
-                <h4 style="font-weight:800; margin-bottom:10px;">Messagerie</h4>
-                <label class="settings-toggle-row"><span class="gsd-switch"><input type="checkbox" id="notifMsgMobile" checked><span class="gsd-slider"></span></span><span>Notifications mobile</span></label>
-                <label class="settings-toggle-row"><span class="gsd-switch"><input type="checkbox" id="notifMsgEmail" checked><span class="gsd-slider"></span></span><span>Emails</span></label>
-            </div>
+  <main style="max-width:620px; margin:24px auto; padding:0 16px;">
+    <div class="card-box" style="padding:24px;">
+      <a href="compte.html?tab=parametres" style="display:inline-flex; align-items:center; gap:8px; font-size:1.2rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:18px;">← Notifications</a>
 
-            <div class="settings-group-card">
-                <h4 style="font-weight:800; margin-bottom:10px;">Vie de l'annonce & Favoris</h4>
-                <label class="settings-toggle-row"><span class="gsd-switch"><input type="checkbox" id="notifFavMobile" checked><span class="gsd-slider"></span></span><span>Mise en favoris (Mobile)</span></label>
-                <label class="settings-toggle-row"><span class="gsd-switch"><input type="checkbox" id="notifLiveMobile" checked><span class="gsd-slider"></span></span><span>Mise en ligne d'annonce</span></label>
-                <label class="settings-toggle-row"><span class="gsd-switch"><input type="checkbox" id="notifFollowEmail" checked><span class="gsd-slider"></span></span><span>Nouvelles annonces des comptes suivis</span></label>
-            </div>
+      <!-- 1. MESSAGERIE -->
+      <div class="settings-group-card notif-accordion-card">
+        <button type="button" class="notif-accordion-header" aria-expanded="true">
+          <span>Messagerie</span>
+          <svg class="notif-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+
+        <div class="notif-accordion-body">
+          <div class="notif-sub-block">
+            <h5 class="notif-sub-title">Nouveaux messages utilisateurs</h5>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifMsgMobile" checked><span class="gsd-slider"></span></span>
+              <span>Notifications mobile</span>
+            </label>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifMsgEmail" checked><span class="gsd-slider"></span></span>
+              <span>Emails</span>
+            </label>
+          </div>
+
+          <hr class="notif-divider">
+
+          <div class="notif-sub-block">
+            <h5 class="notif-sub-title">Nouveaux messages de Global Service Digital</h5>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifSystemMobile" checked><span class="gsd-slider"></span></span>
+              <span>Notifications mobile</span>
+            </label>
+          </div>
         </div>
-    </main>
-    <script src="../navbar.js"></script>
-    <script src="param-sync.js"></script>
+      </div>
+
+      <!-- 2. VIE DE L'ANNONCE -->
+      <div class="settings-group-card notif-accordion-card">
+        <button type="button" class="notif-accordion-header" aria-expanded="true">
+          <span>Vie de l'annonce</span>
+          <svg class="notif-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+
+        <div class="notif-accordion-body">
+          <div class="notif-sub-block">
+            <h5 class="notif-sub-title">Mise en favoris de mes annonces</h5>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifFavMobile" checked><span class="gsd-slider"></span></span>
+              <span>Notifications mobile</span>
+            </label>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifFavEmail" checked><span class="gsd-slider"></span></span>
+              <span>Emails</span>
+            </label>
+          </div>
+
+          <hr class="notif-divider">
+
+          <div class="notif-sub-block">
+            <h5 class="notif-sub-title">Mise en ligne de mes annonces</h5>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifLiveMobile" checked><span class="gsd-slider"></span></span>
+              <span>Notifications mobile</span>
+            </label>
+          </div>
+
+          <hr class="notif-divider">
+
+          <div class="notif-sub-block">
+            <h5 class="notif-sub-title">Expiration de mes annonces</h5>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifExpireMobile" checked><span class="gsd-slider"></span></span>
+              <span>Notifications mobile</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ACTUS, OFFRES ET CONSEILS -->
+      <div class="settings-group-card notif-accordion-card">
+        <button type="button" class="notif-accordion-header" aria-expanded="true">
+          <span>Actus, offres et conseils</span>
+          <svg class="notif-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+
+        <div class="notif-accordion-body">
+          <div class="notif-sub-block">
+            <h5 class="notif-sub-title">Newsletters à propos des nouvelles fonctionnalités, des offres promo du moment et des tendances de recherche</h5>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifNewsMobile" checked><span class="gsd-slider"></span></span>
+              <span>Notifications mobile</span>
+            </label>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifNewsEmail" checked><span class="gsd-slider"></span></span>
+              <span>Emails</span>
+            </label>
+          </div>
+
+          <hr class="notif-divider">
+
+          <div class="notif-sub-block">
+            <h5 class="notif-sub-title">Communications personnalisées par rapport à votre utilisation et des conseils rien que pour vous</h5>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifCustomMobile" checked><span class="gsd-slider"></span></span>
+              <span>Notifications mobile</span>
+            </label>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifCustomEmail" checked><span class="gsd-slider"></span></span>
+              <span>Emails</span>
+            </label>
+          </div>
+
+          <hr class="notif-divider">
+
+          <div class="notif-sub-block">
+            <h5 class="notif-sub-title">Communications en collaboration avec nos partenaires</h5>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifPartnersEmail" checked><span class="gsd-slider"></span></span>
+              <span>Emails</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. NOUVELLES ANNONCES DES COMPTES SUIVIS -->
+      <div class="settings-group-card notif-accordion-card">
+        <button type="button" class="notif-accordion-header" aria-expanded="true">
+          <span>Nouvelles annonces des comptes suivis</span>
+          <svg class="notif-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+
+        <div class="notif-accordion-body">
+          <div class="notif-sub-block">
+            <p class="notif-sub-desc">Recevez une alerte quand un compte que vous suivez publie une nouvelle annonce</p>
+            <label class="settings-toggle-row">
+              <span class="gsd-switch"><input type="checkbox" id="notifFollowEmail" checked><span class="gsd-slider"></span></span>
+              <span>Emails</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. MES RECHERCHES SAUVEGARDÉES -->
+      <a href="compte.html?tab=recherches" class="settings-group-card notif-saved-search-link">
+        <span>Mes recherches sauvegardées</span>
+        <span class="notif-param-action">Paramétrer →</span>
+      </a>
+    </div>
+  </main>
+
+  <script src="../navbar.js"></script>
+  <script src="param-sync.js"></script>
 </body>
 </html>
-
