@@ -334,17 +334,6 @@
       line-height: 1 !important;
     }
 
-
-       body.dark-theme #btnBannerDeposer .plus-box,
-    body.dark-theme .btn-deposer-banner .plus-box,
-    body.dark-theme .plus-box {
-      background: transparent !important;
-      background-color: transparent !important;
-      color: #ffffff !important;
-      border: none !important;
-    }
-
-
     /* 9. Champs de saisie (inputs, textarea, select) */
     body.dark-theme input, 
     body.dark-theme textarea, 
