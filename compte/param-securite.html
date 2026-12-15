@@ -11,14 +11,16 @@
   <header class="navbar"></header>
 
   <main style="max-width:720px; margin:28px auto; padding:0 18px;">
-    <div class="card-box" style="padding:26px;">
-      <a href="compte.html?tab=parametres" style="display:inline-block; font-size:1.15rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:10px;">← Connexion & Sécurité</a>
+    <div class="card-box" style="padding:28px;">
+      <a href="compte.html?tab=parametres" style="display:inline-flex; align-items:center; gap:8px; font-size:1.15rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:14px;">← Connexion & Sécurité</a>
 
       <!-- Indicateur visuel de niveau de sécurité -->
       <div class="security-status-box">
-        <div id="securityShieldCircle" class="security-shield-circle">🛡️</div>
-        <h3 id="securityLevelTitle" style="margin:0 0 6px; font-size:1.15rem; font-weight:800;">Sécurité de compte élevée</h3>
-        <p id="securityLevelDesc" style="margin:0; font-size:0.88rem; color:#666;">Votre compte est protégé par la double vérification par SMS.</p>
+        <div id="securityShieldCircle" class="security-shield-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h3 id="securityLevelTitle" style="margin:0 0 6px; font-size:1.18rem; font-weight:800;">Sécurité de compte élevée</h3>
+        <p id="securityLevelDesc" style="margin:0; font-size:0.9rem; color:#666;">Votre compte est protégé par la double vérification par SMS.</p>
       </div>
 
       <!-- 1. Double vérification SMS (2FA) -->
@@ -32,34 +34,60 @@
         </label>
       </div>
 
-      <!-- 2. Modifier mon mot de passe avec icône Œil et critères renforcés -->
+      <!-- 2. Modifier mon mot de passe (Design Pro) -->
       <div class="settings-group-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-          <h4 style="font-weight:800; margin:0;">Modifier mon mot de passe</h4>
-          <span id="pwdLastChangedLabel" style="font-size:0.8rem; color:#666;">À jour</span>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+          <h4 style="font-weight:800; margin:0; font-size:1.05rem;">Modifier mon mot de passe</h4>
+          <span id="pwdLastChangedLabel" class="pwd-status-badge">À jour</span>
         </div>
 
-        <div class="pwd-wrapper">
-          <input type="password" id="oldPwdInput" placeholder="Mot de passe actuel">
-          <button type="button" class="pwd-eye-btn" data-target="oldPwdInput" title="Afficher / Masquer">👁️</button>
+        <div class="pwd-field-group">
+          <label for="oldPwdInput" class="pwd-label">Mot de passe actuel</label>
+          <div class="pwd-wrapper">
+            <input type="password" id="oldPwdInput" placeholder="Entrez votre mot de passe actuel">
+            <button type="button" class="pwd-eye-btn" data-target="oldPwdInput" aria-label="Afficher ou masquer">
+              <svg class="eye-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
 
-        <div class="pwd-wrapper">
-          <input type="password" id="newPwdInput" placeholder="Nouveau mot de passe sécurisé">
-          <button type="button" class="pwd-eye-btn" data-target="newPwdInput" title="Afficher / Masquer">👁️</button>
+        <div class="pwd-field-group">
+          <label for="newPwdInput" class="pwd-label">Nouveau mot de passe</label>
+          <div class="pwd-wrapper">
+            <input type="password" id="newPwdInput" placeholder="Créez un mot de passe fort">
+            <button type="button" class="pwd-eye-btn" data-target="newPwdInput" aria-label="Afficher ou masquer">
+              <svg class="eye-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
 
-        <!-- Barre de robustesse + checklist des critères -->
+        <div class="pwd-field-group">
+          <label for="confirmPwdInput" class="pwd-label">Confirmer le nouveau mot de passe</label>
+          <div class="pwd-wrapper">
+            <input type="password" id="confirmPwdInput" placeholder="Retapez le nouveau mot de passe">
+            <button type="button" class="pwd-eye-btn" data-target="confirmPwdInput" aria-label="Afficher ou masquer">
+              <svg class="eye-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barre de robustesse + checklist propre -->
+        <div class="pwd-strength-header">
+          <span>Force du mot de passe</span>
+          <span id="pwdStrengthText">Faible</span>
+        </div>
         <div class="pwd-strength-bar"><div id="pwdStrengthFill"></div></div>
-        <ul id="pwdChecklist" style="list-style:none; padding:0 6px; margin:0 0 12px; font-size:0.82rem; display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; color:#666;">
-          <li id="ruleLength">⚪ 8 caractères minimum</li>
-          <li id="ruleUpper">⚪ 1 lettre majuscule (A-Z)</li>
-          <li id="ruleNumber">⚪ 1 chiffre (0-9)</li>
-          <li id="ruleSpecial">⚪ 1 caractère spécial (!@#$...)</li>
-        </ul>
-        <small id="pwdFeedbackMsg" style="display:block; margin-bottom:12px; font-weight:700;"></small>
 
-        <button type="button" id="btnUpdatePassword" style="background:#009444; color:#fff; border:none; border-radius:999px; padding:11px 22px; font-weight:700; cursor:pointer;">
+        <ul id="pwdChecklist" class="pwd-checklist-grid">
+          <li id="ruleLength"><span class="rule-dot"></span> 8 caractères minimum</li>
+          <li id="ruleUpper"><span class="rule-dot"></span> 1 majuscule (A-Z)</li>
+          <li id="ruleNumber"><span class="rule-dot"></span> 1 chiffre (0-9)</li>
+          <li id="ruleSpecial"><span class="rule-dot"></span> 1 caractère spécial (!@#$...)</li>
+        </ul>
+
+        <small id="pwdFeedbackMsg" style="display:block; margin-bottom:14px; font-weight:700;"></small>
+
+        <button type="button" id="btnUpdatePassword" class="btn-save-pwd-pro">
           Enregistrer le mot de passe
         </button>
       </div>
