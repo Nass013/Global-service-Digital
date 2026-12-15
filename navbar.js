@@ -494,13 +494,17 @@ body.dark-theme .logo img {
   filter: invert(1) hue-rotate(180deg) brightness(1.15) !important;
   mix-blend-mode: lighten !important;
 }
-    /* Retirer la bordure pointillée verte autour de la photo de profil sur la page Compte */
+    /* Retirer la bordure pointillée verte autour de la photo de profil sur la page Compte ET dans la navbar */
+    body.dark-theme header [class*="avatar"],
+    body.dark-theme .navbar [class*="avatar"],
+    body.dark-theme .navbar [class*="photo"],
     body.dark-theme .profile-banner [class*="upload"],
     body.dark-theme .profile-banner [class*="photo-box"],
     body.dark-theme .dashboard-content [class*="avatar"] {
       border: none !important;
       background: transparent !important;
     }
+
 
   `;
   document.head.appendChild(darkFixStyle);
