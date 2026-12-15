@@ -795,3 +795,32 @@ body.dark-theme #withdrawBox {
   border: 1px solid #2d3b34 !important;
   color: #e2e8f0 !important;
 }
+/* Espacer la flèche du select et les flèches du champ montant dans le porte-monnaie */
+#depositBox select,
+#withdrawBox select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  padding: 12px 44px 12px 18px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 18px center !important;
+  background-size: 15px !important;
+}
+
+/* Mode clair : flèche foncée pour le select */
+body:not(.dark-theme) #depositBox select,
+body:not(.dark-theme) #withdrawBox select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231f2937' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+}
+
+/* Décoller les flèches du champ numérique (Montant en GNF) du bord droit */
+#depositBox input[type="number"],
+#withdrawBox input[type="number"] {
+  padding: 12px 18px !important;
+}
+#depositBox input[type="number"]::-webkit-inner-spin-button,
+#withdrawBox input[type="number"]::-webkit-inner-spin-button {
+  margin-right: 6px !important;
+  opacity: 0.85;
+  cursor: pointer;
+}
