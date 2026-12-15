@@ -1176,3 +1176,13 @@ body.dark-theme .logo img {
   filter: invert(1) hue-rotate(180deg) brightness(1.15) !important;
   mix-blend-mode: lighten !important;
 }
+/* Garder le rond du cœur blanc et le cœur vert en mode clair comme en mode sombre */
+body.dark-theme .lbc-fav-btn,
+body.dark-theme .lbc-fav-btn.active {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+body.dark-theme .lbc-fav-btn.active svg {
+  fill: #009444 !important;
+  stroke: #009444 !important;
+}
