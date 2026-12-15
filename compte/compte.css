@@ -924,3 +924,13 @@ body.dark-theme .legal-modal-header {
 body.dark-theme .legal-modal-body h4 {
   color: #4ade80;
 }
+/* Effet rouge au survol sur "Me déconnecter" (mode clair, sombre et appareil) */
+#btnLogoutTab {
+  transition: all 0.2s ease !important;
+}
+#btnLogoutTab:hover,
+body.dark-theme #btnLogoutTab:hover {
+  background-color: rgba(239, 68, 68, 0.14) !important;
+  border-color: #ef4444 !important;
+  color: #ef4444 !important;
+}
