@@ -600,5 +600,13 @@ body.dark-theme .pwd-checklist-grid {
   border: 1px solid rgba(0, 148, 68, 0.25);
   margin-top: 12px;
 }
-
-
+.pwd-wrapper input {
+  width: 100% !important;
+  height: 41px !important;
+  padding: 0 44px 0 16px !important;
+  border: 1.5px solid #d0d7d3 !important;
+  border-radius: 999px !important;
+  box-sizing: border-box !important;
+  font-size: 0.92rem !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
