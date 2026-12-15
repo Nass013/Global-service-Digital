@@ -19,9 +19,8 @@
             </a>
 
             <a href="../annonce/deposer.html" class="btn-deposer" id="globalBtnDeposer">
-                <span class="plus-box" style="display:inline-flex !important; align-items:center !important; justify-content:center !important; width:18px !important; height:18px !important; border:1.5px solid #ffffff !important; border-radius:4px !important; font-size:13px !important; line-height:1 !important;">+</span> Déposer une annonce
+                <span class="gsd-plus-square">+</span> Déposer une annonce
             </a>
-
             <form class="search-bar" id="globalSearchForm">
                 <input type="text" id="globalSearchInput" placeholder="Rechercher sur Global Service Digital" aria-label="Rechercher">
                 <button type="submit" class="search-btn" aria-label="Lancer la recherche">
@@ -291,19 +290,31 @@
       border-color: #2d3b34 !important;
     }
 
-       /* 6. Zone d'upload photo sur la page Déposer une annonce (sans toucher au menu) */
-    body.dark-theme main [class*="upload"],
-    body.dark-theme main [id*="upload"],
-    body.dark-theme main [class*="drop"],
-    body.dark-theme main [id*="drop"],
-    body.dark-theme main [class*="photo-box"],
-    body.dark-theme main [class*="photo-zone"],
+       /* 6. Zone d'upload photo uniquement sur la page Déposer une annonce (sans toucher aux favoris) */
+    body.dark-theme #dropZone,
+    body.dark-theme #photoDropZone,
     body.dark-theme .upload-area,
     body.dark-theme .file-drop-zone {
       background-color: #141b18 !important;
       background: #141b18 !important;
       border: 2px dashed #16a34a !important;
       color: #e2e8f0 !important;
+    }
+
+    /* Carré blanc [+] sur le bouton Déposer une annonce */
+    .gsd-plus-square {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 18px !important;
+      height: 18px !important;
+      border: 1.5px solid #ffffff !important;
+      border-radius: 4px !important;
+      color: #ffffff !important;
+      background: transparent !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
+      margin-right: 4px !important;
     }
 
     /* 7. Petits badges : Livraison disponible (camion) et devise GNF */
