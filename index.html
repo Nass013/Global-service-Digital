@@ -154,13 +154,21 @@
     </main>
 
   <style>
-    /* 1. Enlever le carré noir autour du "+" dans la bannière */
-    body.dark-theme #btnBannerDeposer .plus-box,
-    body.dark-theme .plus-box {
+    /* 1. Afficher le carré blanc [+] sur les deux boutons "+ Déposer une annonce" */
+    #btnBannerDeposer .plus-box,
+    .btn-deposer-banner .plus-box,
+    .plus-box {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 18px !important;
+      height: 18px !important;
       background: transparent !important;
-      background-color: transparent !important;
       color: #ffffff !important;
-      border: none !important;
+      border: 1.5px solid #ffffff !important;
+      border-radius: 4px !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
     }
 
     /* 2. Corriger le petit badge blanc du camion (🚚) sous le prix */
