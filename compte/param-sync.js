@@ -3,7 +3,9 @@
   if (!u) { window.location.replace('../page%20connexion/login.html'); return; }
   if (!u.settings) u.settings = {};
 
-  if (u.settings.theme === 'dark') document.body.classList.add('dark-theme');
+   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDarkActive = u.settings.theme === 'dark' || (u.settings.theme === 'system' && prefersDark);
+  if (isDarkActive) document.body.classList.add('dark-theme');
 
   ['set2FA', 'setHidePhone', 'setMaturity', 'setChatAnalysis', 'setNotifySeller',
    'notifMsgMobile', 'notifMsgEmail', 'notifSystemMobile', 'notifFavMobile',
@@ -45,13 +47,16 @@
   });
 
   document.querySelectorAll('input[name="gsdTheme"]').forEach(radio => {
-    if (u.settings.theme === radio.value) radio.checked = true;
+    if ((u.settings.theme || 'light') === radio.value) radio.checked = true;
     radio.addEventListener('change', () => {
       u.settings.theme = radio.value;
       localStorage.setItem('gsd_user', JSON.stringify(u));
-      document.body.classList.toggle('dark-theme', radio.value === 'dark');
+      const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const shouldBeDark = radio.value === 'dark' || (radio.value === 'system' && sysDark);
+      document.body.classList.toggle('dark-theme', shouldBeDark);
     });
   });
+
   // === SÉCURITÉ AVANCÉE : ŒIL SVG, BOUCLIER, ROBUSTESSE & CONFIRMATION ===
   const eyeOpenSVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   const eyeClosedSVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
