@@ -772,3 +772,26 @@ body.dark-theme .btn-privacy-outline:hover {
   color: #ef4444 !important;
   background: rgba(239, 68, 68, 0.1) !important;
 }
+/* === PORTE-MONNAIE EN MODE SOMBRE === */
+body.dark-theme #btnDeposit {
+  background-color: #ffffff !important;
+  background: #ffffff !important;
+  color: #009444 !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+body.dark-theme #btnWithdraw,
+body.dark-theme #btnGoToTx {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+}
+
+body.dark-theme #depositBox,
+body.dark-theme #withdrawBox {
+  background-color: #1b2420 !important;
+  border: 1px solid #2d3b34 !important;
+  color: #e2e8f0 !important;
+}
