@@ -264,5 +264,78 @@
       btn.setAttribute('aria-expanded', String(!isCollapsed));
     });
   });
+  // === INFORMATIONS LÉGALES (MODALE DE LECTURE) ===
+  const legalBackdrop = document.getElementById('legalModalBackdrop');
+  const legalTitle = document.getElementById('legalModalTitle');
+  const legalBody = document.getElementById('legalModalBody');
+  const legalClose = document.getElementById('legalModalClose');
+
+  if (legalBackdrop && legalTitle && legalBody) {
+    const LEGAL_DOCS = {
+      cgu: {
+        title: "Conditions générales d'utilisation (CGU)",
+        html: "<p>Bienvenue sur <strong>Global Service Digital (GSD)</strong>, la plateforme de petites annonces et de services en Guinée.</p><h4>1. Objet du service</h4><p>GSD permet aux particuliers et professionnels de publier, consulter et conclure des transactions en toute sécurité sur l'ensemble du territoire guinéen.</p><h4>2. Compte utilisateur</h4><p>Chaque membre s'engage à fournir des informations exactes et à préserver la confidentialité de ses identifiants de connexion.</p>"
+      },
+      classement: {
+        title: "Référencement et classement des annonces",
+        html: "<p>Les annonces publiées sur Global Service Digital sont classées par défaut selon leur <strong>date de mise en ligne</strong> (des plus récentes aux plus anciennes) et leur pertinence par rapport à votre recherche.</p><h4>Annonces à la une</h4><p>Les annonces mises en avant bénéficient d'une visibilité prioritaire en tête de catégorie sans altérer la transparence des critères de recherche.</p>"
+      },
+      cgv: {
+        title: "Conditions générales de vente (CGV)",
+        html: "<p>Les présentes conditions encadrent les transactions conclues entre acheteurs et vendeurs via le porte-monnaie sécurisé GSD et les options de visibilité.</p><h4>Engagements du vendeur</h4><p>Le vendeur garantit être propriétaire du bien proposé ou habilité à fournir le service décrit dans l'annonce.</p>"
+      },
+      confidentialite: {
+        title: "Politique de confidentialité",
+        html: "<p>Global Service Digital protège strictement vos données personnelles (nom, numéro de téléphone, messagerie et historique de transactions).</p><h4>Protection du numéro</h4><p>Lorsque l'option est activée dans vos paramètres de confidentialité, votre numéro privé n'est jamais affiché publiquement.</p>"
+      },
+      cookies: {
+        title: "Gestion des cookies et stockage local",
+        html: "<p>GSD utilise uniquement des traceurs techniques essentiels (<code>localStorage</code>) pour maintenir votre session active, sauvegarder vos favoris, vos recherches et votre préférence d'affichage (thème clair, sombre ou appareil).</p>"
+      },
+      droits: {
+        title: "Vos droits et obligations",
+        html: "<h4>Vos droits</h4><p>Vous disposez à tout moment d'un droit d'accès, de rectification, d'exportation (format JSON) et de suppression définitive de votre compte depuis l'onglet <em>Confidentialité</em>.</p><h4>Vos obligations</h4><p>Il est strictement interdit de publier des annonces frauduleuses, contrefaites ou contraires à la réglementation en vigueur en République de Guinée.</p>"
+      },
+      avis: {
+        title: "Avis utilisateurs",
+        html: "<p>Les avis et notes publiés sur le profil d'un membre proviennent exclusivement d'utilisateurs ayant échangé ou conclu une transaction sur Global Service Digital.</p><p>Tout avis injurieux ou non conforme fait l'objet d'une modération.</p>"
+      },
+      confiance: {
+        title: "Confiance et Sécurité (Guinée 🇬🇳)",
+        html: "<p>Pour acheter et vendre sereinement sur GSD :</p><h4>Nos conseils de sécurité</h4><p>• Privilégiez toujours la messagerie intégrée GSD pour garder une trace de vos échanges.<br>• Vérifiez l'article en main propre dans un lieu public avant de libérer les fonds.<br>• Activez la double vérification par SMS (2FA) dans vos paramètres.</p>"
+      },
+      paiement: {
+        title: "Paiement sécurisé Mobile Money & Porte-monnaie",
+        html: "<p>Le porte-monnaie GSD vous permet de régler et d'encaisser vos ventes en Francs Guinéens (<strong>GNF</strong>) via <strong>Orange Money Guinée</strong> et <strong>MTN Mobile Money</strong>.</p><h4>Sécurisation par code SMS</h4><p>Chaque transfert ou retrait est validé par un code de confirmation unique envoyé sur votre numéro vérifié.</p>"
+      },
+      permissions: {
+        title: "Permissions de l'application",
+        html: "<p>Global Service Digital demande uniquement les autorisations nécessaires au bon fonctionnement du service :</p><p>• <strong>Appareil photo / Galerie :</strong> pour ajouter des photos à vos annonces et à votre profil.<br>• <strong>Notifications :</strong> pour vous alerter dès qu'un acheteur vous écrit.<br>• <strong>Localisation (ville/quartier) :</strong> pour afficher les annonces proches de chez vous.</p>"
+      },
+      accessibilite: {
+        title: "Accessibilité",
+        html: "<p>Global Service Digital s'engage à rendre sa plateforme accessible au plus grand nombre grâce à des contrastes adaptés (mode clair et mode sombre), une navigation claire et une interface compatible mobile et ordinateur.</p>"
+      },
+      licences: {
+        title: "Licences et propriété intellectuelle",
+        html: "<p>© 2026 <strong>Global Service Digital (GSD)</strong>. Tous droits réservés.</p><p>L'ensemble des éléments graphiques, logos, textes et composants logiciels de la plateforme sont protégés par les lois relatives à la propriété intellectuelle.</p>"
+      }
+    };
+
+    document.querySelectorAll('.legal-list-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const doc = LEGAL_DOCS[btn.dataset.doc];
+        if (!doc) return;
+        legalTitle.textContent = doc.title;
+        legalBody.innerHTML = doc.html;
+        legalBackdrop.classList.add('open');
+      });
+    });
+
+    if (legalClose) legalClose.addEventListener('click', () => legalBackdrop.classList.remove('open'));
+    legalBackdrop.addEventListener('click', (e) => {
+      if (e.target === legalBackdrop) legalBackdrop.classList.remove('open');
+    });
+  }
 
 })();
