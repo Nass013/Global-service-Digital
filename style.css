@@ -1215,4 +1215,12 @@ html body .plus-box {
   line-height: 1 !important;
   margin-right: 4px !important;
 }
-
+/* Supprimer définitivement toute bordure autour de l'avatar dans la barre du haut */
+header #globalAccountSlot,
+header #globalAccountSlot *,
+.navbar #globalAccountSlot,
+.navbar #globalAccountSlot * {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
