@@ -381,16 +381,6 @@ body.dark-theme .lbc-delivery-tag {
   color: #e2e8f0 !important;
   border: 1px solid #3a4d44 !important;
 }
-
-/* 2. Enlever le carré noir autour du "+" dans la bannière "C'est le moment de vendre" */
-body.dark-theme #btnBannerDeposer span,
-body.dark-theme .btn-deposer-banner span,
-body.dark-theme .plus-box {
-  background: transparent !important;
-  background-color: transparent !important;
-  color: #ffffff !important;
-  border: none !important;
-}
     /* Barre de recherche sans rectangle intérieur en mode sombre */
     body.dark-theme .search-box input,
     body.dark-theme .search-bar input,
