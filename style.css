@@ -1186,3 +1186,15 @@ body.dark-theme .lbc-fav-btn.active svg {
   fill: #009444 !important;
   stroke: #009444 !important;
 }
+header .plus-box,
+.navbar .plus-box,
+.btn-deposer .plus-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 18px !important;
+  height: 18px !important;
+  border: 1.5px solid #ffffff !important;
+  border-radius: 4px !important;
+  margin-right: 4px !important;
+}
