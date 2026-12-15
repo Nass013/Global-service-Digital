@@ -407,7 +407,7 @@ document.getElementById('btnConfirmOtp').addEventListener('click', () => {
 
 
 // Déconnexion
-document.getElementById('btnLogoutTab').addEventListener('click', () => {
+document.getElementById('logoutBtn')?.addEventListener('click', () => {
     localStorage.removeItem('gsd_user');
     window.location.href = '../index.html';
 });
