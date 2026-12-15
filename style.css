@@ -1198,3 +1198,20 @@ header .plus-box,
   border-radius: 4px !important;
   margin-right: 4px !important;
 }
+/* Afficher le carré blanc [+] sur TOUTES les pages (accueil et sous-pages) */
+html body .btn-deposer .plus-box,
+html body #globalBtnDeposer .plus-box,
+html body #btnBannerDeposer .plus-box,
+html body .plus-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 18px !important;
+  height: 18px !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  border: 1.5px solid #ffffff !important;
+  border-radius: 4px !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+}
