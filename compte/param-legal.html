@@ -1,32 +1,100 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informations légales - Global Service Digital</title>
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="compte.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Informations légales - Global Service Digital</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="compte.css">
 </head>
 <body style="background:#f6f7f9;">
-    <header class="navbar"></header>
-    <main style="max-width:720px; margin:28px auto; padding:0 16px;">
-        <div class="card-box" style="padding:26px;">
-            <a href="compte.html?tab=parametres" style="display:inline-block; font-size:1.15rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:16px;">← Informations légales</a>
-            <div style="border-top:1px solid #eef0f2; font-weight:700;">
-                <p style="padding:15px 4px; border-bottom:1px solid #eef0f2;">Conditions générales d'utilisation</p>
-                <p style="padding:15px 4px; border-bottom:1px solid #eef0f2;">Référencement et classement des annonces</p>
-                <p style="padding:15px 4px; border-bottom:1px solid #eef0f2;">Conditions générales de vente</p>
-                <p style="padding:15px 4px; border-bottom:1px solid #eef0f2;">Politique de confidentialité</p>
-                <p style="padding:15px 4px; border-bottom:1px solid #eef0f2;">Gestion des cookies</p>
-                <p style="padding:15px 4px; border-bottom:1px solid #eef0f2;">Confiance et Sécurité (Guinée 🇬🇳)</p>
-                <p style="padding:15px 4px; border-bottom:1px solid #eef0f2;">Paiement sécurisé Mobile Money & Porte-monnaie</p>
-                <div style="display:flex; justify-content:space-between; padding:15px 4px;">
-                    <span>Version</span><span style="color:#666;">1.0.0 - GSD</span>
-                </div>
-            </div>
-        </div>
-    </main>
-    <script src="../navbar.js"></script>
-    <script src="param-sync.js"></script>
+  <header class="navbar"></header>
+
+  <main style="max-width:620px; margin:24px auto; padding:0 16px;">
+    <div class="card-box" style="padding:24px;">
+      <a href="compte.html?tab=parametres" style="display:inline-flex; align-items:center; gap:8px; font-size:1.2rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:14px;">← Informations légales</a>
+
+      <div id="legalItemsContainer">
+        <button type="button" class="legal-list-item" data-doc="cgu">
+          <span>Conditions générales d'utilisation</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="classement">
+          <span>Référencement et classement des annonces</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="cgv">
+          <span>Conditions générales de vente</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="confidentialite">
+          <span>Politique de confidentialité</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="cookies">
+          <span>Gestion des cookies</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="droits">
+          <span>Vos droits et obligations</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="avis">
+          <span>Avis utilisateurs</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="confiance">
+          <span>Confiance et Sécurité (Guinée 🇬🇳)</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="paiement">
+          <span>Paiement sécurisé Mobile Money & Porte-monnaie</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="permissions">
+          <span>Permissions</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="accessibilite">
+          <span>Accessibilité</span>
+          <span class="legal-chevron">›</span>
+        </button>
+
+        <button type="button" class="legal-list-item" data-doc="licences">
+          <span>Licences</span>
+          <span class="legal-chevron">›</span>
+        </button>
+      </div>
+
+      <div class="legal-version-row">
+        <span>Version</span>
+        <span style="opacity:0.85;">1.0.0 - GSD</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modale de lecture -->
+  <div id="legalModalBackdrop" class="legal-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="legal-modal-box">
+      <div class="legal-modal-header">
+        <h3 id="legalModalTitle" style="margin:0; font-size:1.1rem; font-weight:800;">Document légal</h3>
+        <button type="button" id="legalModalClose" class="legal-modal-close" aria-label="Fermer">✕</button>
+      </div>
+      <div id="legalModalBody" class="legal-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="../navbar.js"></script>
+  <script src="param-sync.js"></script>
 </body>
 </html>
