@@ -112,11 +112,10 @@ const depositBox = document.getElementById('depositBox');
 const withdrawBox = document.getElementById('withdrawBox');
 const walletMsg = document.getElementById('walletFeedback');
 
-// Clic sur "+ Recharger" -> ouvre uniquement le formulaire Recharger et scrolle dessus
 document.getElementById('btnDeposit').addEventListener('click', () => {
-    withdrawBox.style.display = 'none';
-    depositBox.style.display = 'block';
-    depositBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  withdrawBox.style.display = 'none';
+  depositBox.style.display = 'block';
+  depositBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
 // Clic sur "Retirer vers Mobile Money" -> ouvre uniquement le formulaire Retirer et scrolle dessus
