@@ -480,8 +480,6 @@ body.dark-theme .plus-box {
     }
   `;
   document.head.appendChild(darkFixStyle);
-
-  `;
     
   document.head.appendChild(darkFixStyle);
   window.updateTopNavBadges();
