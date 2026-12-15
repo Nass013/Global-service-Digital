@@ -111,11 +111,12 @@ renderWallet();
 const depositBox = document.getElementById('depositBox');
 const withdrawBox = document.getElementById('withdrawBox');
 const walletMsg = document.getElementById('walletFeedback');
-
-document.getElementById('btnDeposit').addEventListener('click', () => {
-  withdrawBox.style.display = 'none';
-  depositBox.style.display = 'block';
-  depositBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+document.getElementById('btnDeposit')?.addEventListener('click', () => {
+  if (withdrawBox) withdrawBox.style.setProperty('display', 'none', 'important');
+  if (depositBox) {
+    depositBox.style.setProperty('display', 'block', 'important');
+    depositBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 });
 
 // Clic sur "Retirer vers Mobile Money" -> ouvre uniquement le formulaire Retirer et scrolle dessus
