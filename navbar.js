@@ -320,15 +320,23 @@
       border: 1px solid #3a4d44 !important;
     }
 
-    /* 8. Boutons verts ("+ Déposer une annonce", "+ Nouvelle annonce") et suppression du carré noir sur .plus-box */
-    body.dark-theme .btn-deposer-banner,
-    body.dark-theme .btn-continue,
-    body.dark-theme a[href*="annonce"] {
-      background-color: #16a34a !important;
-      background: #16a34a !important;
+    /* 1. Afficher le carré blanc [+] sur les deux boutons "+ Déposer une annonce" */
+    #btnBannerDeposer .plus-box,
+    .btn-deposer-banner .plus-box,
+    .plus-box {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 18px !important;
+      height: 18px !important;
+      background: transparent !important;
       color: #ffffff !important;
-      border: none !important;
+      border: 1.5px solid #ffffff !important;
+      border-radius: 4px !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
     }
+
        body.dark-theme #btnBannerDeposer .plus-box,
     body.dark-theme .btn-deposer-banner .plus-box,
     body.dark-theme .plus-box {
