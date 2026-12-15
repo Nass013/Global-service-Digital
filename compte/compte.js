@@ -426,17 +426,30 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
   window.addEventListener('pageshow', syncAccountTheme);
 
     const btnSupport = document.getElementById('btnContactSupport');
-    if (btnSupport) {
-        btnSupport.addEventListener('click', () => {
-            localStorage.setItem('gsd_chat_context', JSON.stringify({
-                adId: 'support_gsd',
-                adTitle: 'Assistance Global Service Digital',
-                adPrice: 0,
-                sellerName: 'Support_GSD',
-                sellerAvatar: '',
-                sellerCity: 'Conakry'
-            }));
-            window.location.href = '../message/message.html';
+    const supportModal = document.getElementById('gsdSupportModal');
+    const closeSupportBtn = document.getElementById('closeSupportModal');
+    const startChatBtn = document.getElementById('btnStartSupportChat');
+
+      if (btnSupport && supportModal) {
+        btnSupport.addEventListener('click', () => supportModal.classList.add('open'));
+        if (closeSupportBtn) closeSupportBtn.addEventListener('click', () => supportModal.classList.remove('open'));
+        supportModal.addEventListener('click', (e) => {
+          if (e.target === supportModal) supportModal.classList.remove('open');
         });
-    }
+      }
+    
+      if (startChatBtn) {
+        startChatBtn.addEventListener('click', () => {
+          localStorage.setItem('gsd_chat_context', JSON.stringify({
+            adId: 'support_gsd',
+            adTitle: 'Assistance Global Service Digital',
+            adPrice: 0,
+            sellerName: 'Support_GSD',
+            sellerAvatar: '',
+            sellerCity: 'Conakry'
+          }));
+          window.location.href = '../message/message.html';
+        });
+      }
+
 })();
