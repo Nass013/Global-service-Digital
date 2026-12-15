@@ -1,40 +1,94 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confidentialité - Global Service Digital</title>
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="compte.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confidentialité - Global Service Digital</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="compte.css">
 </head>
 <body style="background:#f6f7f9;">
-    <header class="navbar"></header>
-    <main style="max-width:720px; margin:28px auto; padding:0 16px;">
-        <div class="card-box" style="padding:26px;">
-            <a href="compte.html?tab=parametres" style="display:inline-block; font-size:1.15rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:18px;">← Confidentialité</a>
+  <header class="navbar"></header>
 
-            <div class="settings-group-card">
-                <label class="settings-toggle-row"><span class="gsd-switch"><input type="checkbox" id="setHidePhone" checked><span class="gsd-slider"></span></span><strong>Masquer mon numéro de téléphone</strong></label>
-                <p style="font-size:0.86rem; color:#555; margin-top:6px;">Les acheteurs vous contactent uniquement via la messagerie sécurisée.</p>
-            </div>
+  <main style="max-width:620px; margin:24px auto; padding:0 16px;">
+    <div class="card-box" style="padding:24px;">
+      <a href="compte.html?tab=parametres" style="display:inline-flex; align-items:center; gap:8px; font-size:1.2rem; font-weight:800; color:#1a1a1a; text-decoration:none; margin-bottom:20px;">← Confidentialité</a>
 
-            <div class="settings-group-card">
-                <label class="settings-toggle-row"><span class="gsd-switch"><input type="checkbox" id="setMaturity" checked><span class="gsd-slider"></span></span><strong>Évaluation de la maturité du projet</strong></label>
-                <p style="font-size:0.86rem; color:#555; margin-top:6px;">Facilite votre mise en relation avec les meilleurs vendeurs en Guinée.</p>
-            </div>
+      <!-- SECTION 1 : UTILISATION DE MES DONNÉES -->
+      <h4 class="privacy-section-heading">Utilisation de mes données</h4>
 
-            <div class="settings-group-card">
-                <strong style="display:block; margin-bottom:6px;">Récupérer mes données personnelles</strong>
-                <button type="button" id="btnExportMyData" style="width:100%; background:#fff; border:1.5px solid #1a1a1a; border-radius:999px; padding:11px; font-weight:800; cursor:pointer; margin-top:8px;">Télécharger mes données (JSON)</button>
-            </div>
+      <!-- Masquer mon numéro (spécifique GSD) -->
+      <div class="settings-group-card privacy-card">
+        <label class="settings-toggle-row">
+          <span class="gsd-switch"><input type="checkbox" id="setHidePhone" checked><span class="gsd-slider"></span></span>
+          <strong style="font-size:1rem;">Masquer mon numéro de téléphone</strong>
+        </label>
+        <p class="privacy-desc">Les acheteurs vous contactent uniquement via la messagerie sécurisée Global Service Digital afin de protéger votre vie privée.</p>
+      </div>
 
-            <div class="settings-group-card">
-                <strong style="display:block; margin-bottom:6px;">Supprimer mon compte</strong>
-                <button type="button" id="btnDeleteAccount" style="width:100%; background:#fff; border:1.5px solid #d93025; color:#d93025; border-radius:999px; padding:11px; font-weight:800; cursor:pointer; margin-top:8px;">Supprimer définitivement mon compte</button>
-            </div>
-        </div>
-    </main>
-    <script src="../navbar.js"></script>
-    <script src="param-sync.js"></script>
+      <!-- Évaluation de la maturité du projet -->
+      <div class="settings-group-card privacy-card">
+        <label class="settings-toggle-row">
+          <span class="gsd-switch"><input type="checkbox" id="setMaturity" checked><span class="gsd-slider"></span></span>
+          <strong style="font-size:1rem;">Évaluation de la maturité du projet</strong>
+        </label>
+        <p class="privacy-desc">Mes données de recherche et d'interaction avec certaines annonces sont utilisées de manière agrégée afin de communiquer au professionnel une indication de la maturité de mon projet d'achat lié à ma prise de contact.</p>
+        <details class="privacy-more-details">
+          <summary>En savoir plus</summary>
+          <p>Cette indication aide les vendeurs professionnels à mieux préparer leur réponse selon l'avancement de votre recherche, sans jamais partager vos coordonnées personnelles.</p>
+        </details>
+      </div>
+
+      <!-- Analyse des correspondances -->
+      <div class="settings-group-card privacy-card">
+        <label class="settings-toggle-row">
+          <span class="gsd-switch"><input type="checkbox" id="setChatAnalysis" checked><span class="gsd-slider"></span></span>
+          <strong style="font-size:1rem;">Analyse des correspondances</strong>
+        </label>
+        <p class="privacy-desc">En autorisant l'analyse automatique de vos correspondances, vous bénéficiez de fonctionnalités destinées à faciliter vos échanges (détection des arnaques, suggestions rapides) et à améliorer votre expérience sur notre plateforme.</p>
+        <details class="privacy-more-details">
+          <summary>En savoir plus</summary>
+          <p>Vos messages restent strictement confidentiels et sont uniquement analysés par nos filtres automatiques de sécurité pour bloquer les tentatives de fraude.</p>
+        </details>
+      </div>
+
+      <!-- Notifier le vendeur -->
+      <div class="settings-group-card privacy-card">
+        <label class="settings-toggle-row">
+          <span class="gsd-switch"><input type="checkbox" id="setNotifySeller" checked><span class="gsd-slider"></span></span>
+          <strong style="font-size:1rem;">Notifier le vendeur</strong>
+        </label>
+        <p class="privacy-desc">Activez cette option pour avertir automatiquement le vendeur lorsque vous ajoutez l'une de ses annonces à vos favoris ou lors de son dépôt sur la plateforme.</p>
+      </div>
+
+      <!-- SECTION 2 : GESTION DES DONNÉES -->
+      <h4 class="privacy-section-heading" style="margin-top:26px;">Gestion des données</h4>
+
+      <!-- Comment récupérer mes données personnelles ? -->
+      <div class="settings-group-card privacy-card">
+        <h5 class="privacy-card-title">Comment récupérer mes données personnelles ?</h5>
+        <p class="privacy-desc">
+          <a href="#rgpd-info" onclick="alert('Vos données sont hébergées de manière sécurisée et vous pouvez en télécharger une copie complète à tout moment.'); return false;" class="privacy-inline-link">Me renseigner</a> sur les responsables de traitement, les destinataires et les finalités de collecte des données ainsi que mes droits sur mes données.
+        </p>
+        <button type="button" id="btnExportMyData" class="btn-privacy-outline">
+          Récupérer mes données personnelles (JSON)
+        </button>
+      </div>
+
+      <!-- Vous souhaitez supprimer votre compte ? -->
+      <div class="settings-group-card privacy-card">
+        <h5 class="privacy-card-title">Vous souhaitez supprimer votre compte ?</h5>
+        <p class="privacy-desc">
+          Pour se dire au revoir dans les meilleures conditions, nous veillons à ce que cette action ne soit pas possible lorsqu'une transaction est en cours, lorsque votre porte-monnaie est positif ou bien lorsqu'une demande de récupération de vos données personnelles est en cours.
+        </p>
+        <button type="button" id="btnDeleteAccount" class="btn-privacy-outline btn-privacy-danger">
+          Supprimer mon compte
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../navbar.js"></script>
+  <script src="param-sync.js"></script>
 </body>
 </html>
