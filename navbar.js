@@ -6,11 +6,11 @@
     let user = null;
     try { user = userRaw ? JSON.parse(userRaw) : null; } catch (e) { user = null; }
     const savedUserTheme = JSON.parse(localStorage.getItem('gsd_user'));
-    if (savedUserTheme && savedUserTheme.settings && savedUserTheme.settings.theme === 'dark') {
-    document.body.classList.add('dark-theme');
-    }
-
-
+     const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const chosenTheme = savedUserTheme && savedUserTheme.settings && savedUserTheme.settings.theme;
+      if (chosenTheme === 'dark' || (chosenTheme === 'system' && sysDark)) {
+        document.body.classList.add('dark-theme');
+  }
     // Injecter le HTML complet de la barre (adapté aux sous-dossiers ../ )
     headerEl.innerHTML = `
         <div class="navbar-top">
@@ -329,7 +329,7 @@
       color: #ffffff !important;
       border: 1px solid #3a4d44 !important;
     }
-
+    
       body.dark-theme .plus-box,
     .navbar .plus-box {
       display: inline-flex !important;
@@ -343,6 +343,15 @@
       border-radius: 4px !important;
       font-size: 13px !important;
       line-height: 1 !important;
+    }
+    /* Supprimer définitivement toute bordure autour de l'avatar dans la barre du haut */
+    header #globalAccountSlot,
+    header #globalAccountSlot *,
+    .navbar #globalAccountSlot,
+    .navbar #globalAccountSlot * {
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
     }
 
     /* 9. Champs de saisie (inputs, textarea, select) */
