@@ -6,7 +6,9 @@
   if (u.settings.theme === 'dark') document.body.classList.add('dark-theme');
 
   ['set2FA', 'setHidePhone', 'setMaturity', 'notifMsgMobile', 'notifMsgEmail',
-   'notifFavMobile', 'notifLiveMobile', 'notifFollowEmail', 'setOnlineVisible'].forEach(id => {
+   'notifSystemMobile', 'notifFavMobile', 'notifFavEmail', 'notifLiveMobile',
+   'notifExpireMobile', 'notifNewsMobile', 'notifNewsEmail', 'notifCustomMobile',
+   'notifCustomEmail', 'notifPartnersEmail', 'notifFollowEmail', 'setOnlineVisible'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     if (typeof u.settings[id] === 'boolean') el.checked = u.settings[id];
@@ -247,4 +249,14 @@
       window.location.replace('../index.html');
     });
   }
+    // Accordéons pliables sur la page Notifications
+  document.querySelectorAll('.notif-accordion-header').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.notif-accordion-card');
+      if (!card) return;
+      const isCollapsed = card.classList.toggle('collapsed');
+      btn.setAttribute('aria-expanded', String(!isCollapsed));
+    });
+  });
+
 })();
