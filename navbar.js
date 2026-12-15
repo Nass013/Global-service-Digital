@@ -503,6 +503,19 @@ body.dark-theme .plus-box {
       border: 1px solid #2d3b34 !important;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
     }
+    header .plus-box,
+    .navbar .plus-box,
+    .btn-deposer .plus-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 18px !important;
+  height: 18px !important;
+  border: 1.5px solid #ffffff !important;
+  border-radius: 4px !important;
+  margin-right: 4px !important;
+}
+
   `;
   document.head.appendChild(darkFixStyle);
 
