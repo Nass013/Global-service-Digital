@@ -1165,15 +1165,14 @@ header img[src*="logo"],
 .navbar img[src*="logo"],
 .logo img {
   transition: all 0.2s ease;
-  border-radius: 6px;
 }
 
-/* Mode sombre : intégrer proprement le logo */
+/* Mode sombre : supprimer le fond blanc et passer le texte noir en blanc */
 body.dark-theme header img[src*="logo"],
 body.dark-theme .navbar img[src*="logo"],
 body.dark-theme .logo img {
-  background-color: #ffffff;
-  padding: 3px 6px;
-  border-radius: 8px;
+  background: transparent !important;
+  padding: 0 !important;
+  filter: invert(1) hue-rotate(180deg) brightness(1.15) !important;
+  mix-blend-mode: lighten !important;
 }
-
