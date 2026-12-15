@@ -19,7 +19,7 @@
             </a>
 
             <a href="../annonce/deposer.html" class="btn-deposer" id="globalBtnDeposer">
-                <span class="plus-box">+</span> Déposer une annonce
+             <span class="plus-box" style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border:1.5px solid #ffffff; border-radius:4px; font-size:13px; line-height:1;">+</span> Déposer une annonce
             </a>
 
             <form class="search-bar" id="globalSearchForm">
