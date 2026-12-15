@@ -55,6 +55,23 @@ function renderProfileData() {
     document.getElementById('profileCityText').textContent = `📍 ${user.city || 'Guinée'} · 🔒 Numéro masqué au public`;
     document.getElementById('profileBioPreview').textContent = user.bio ? `"${user.bio}"` : '';
     document.getElementById('profBio').value = user.bio || '';
+        // Statistiques réelles (0 par défaut pour un nouveau membre)
+    const followers = Array.isArray(user.followers) ? user.followers.length : (user.followersCount || 0);
+    const following = Array.isArray(user.following) ? user.following.length : (user.followingCount || 0);
+    const reviews = Array.isArray(user.reviews) ? user.reviews : [];
+
+    const elFollowers = document.getElementById('followersCount');
+    const elFollowing = document.getElementById('followingCount');
+    const elReviews = document.getElementById('reviewsCount');
+
+    if (elFollowers) elFollowers.textContent = followers;
+    if (elFollowing) elFollowing.textContent = following;
+    if (elReviews) {
+      elReviews.textContent = reviews.length > 0
+        ? `${(reviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / reviews.length).toFixed(1)}/5 (${reviews.length})`
+        : '0';
+    }
+
 }
 renderProfileData();
 
