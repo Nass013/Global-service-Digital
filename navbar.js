@@ -19,8 +19,7 @@
             </a>
 
             <a href="../annonce/deposer.html" class="btn-deposer" id="globalBtnDeposer">
-                <span class="plus-box">+</span>
-                <span>Déposer une annonce</span>
+                <span class="plus-box">+</span> Déposer une annonce
             </a>
 
             <form class="search-bar" id="globalSearchForm">
@@ -320,10 +319,8 @@
       border: 1px solid #3a4d44 !important;
     }
 
-    /* 1. Afficher le carré blanc [+] sur les deux boutons "+ Déposer une annonce" */
-    #btnBannerDeposer .plus-box,
-    .btn-deposer-banner .plus-box,
-    .plus-box {
+      body.dark-theme .plus-box,
+    .navbar .plus-box {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -336,6 +333,7 @@
       font-size: 13px !important;
       line-height: 1 !important;
     }
+
 
        body.dark-theme #btnBannerDeposer .plus-box,
     body.dark-theme .btn-deposer-banner .plus-box,
