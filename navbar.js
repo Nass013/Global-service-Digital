@@ -478,6 +478,23 @@ body.dark-theme .plus-box {
     body.dark-theme [class*="info-box"] strong {
       color: #4ade80 !important;
     }
+    /* Mode clair : logo normal */
+header img[src*="logo"],
+.navbar img[src*="logo"],
+.logo img {
+  transition: all 0.2s ease;
+}
+
+/* Mode sombre : supprimer le fond blanc et passer le texte noir en blanc */
+body.dark-theme header img[src*="logo"],
+body.dark-theme .navbar img[src*="logo"],
+body.dark-theme .logo img {
+  background: transparent !important;
+  padding: 0 !important;
+  filter: invert(1) hue-rotate(180deg) brightness(1.15) !important;
+  mix-blend-mode: lighten !important;
+}
+
   `;
   document.head.appendChild(darkFixStyle);
     
