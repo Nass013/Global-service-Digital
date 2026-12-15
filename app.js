@@ -371,6 +371,19 @@ refreshHomeBadges();
 
     if (typeof refreshHomeBadges === 'function') refreshHomeBadges();
   }
+  // Synchroniser le thème (clair, sombre ou appareil) y compris au retour arrière (pageshow)
+  function applyGlobalTheme() {
+    const u = JSON.parse(localStorage.getItem('gsd_user'));
+    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const t = u && u.settings && u.settings.theme;
+    const isDark = t === 'dark' || (t === 'system' && sysDark);
+    document.body.classList.toggle('dark-theme', !!isDark);
+  }
+  applyGlobalTheme();
+  window.addEventListener('pageshow', applyGlobalTheme);
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyGlobalTheme);
+  }
 
   // Déclencher à la milliseconde exacte où localStorage est modifié (zéro attente)
   const origSetItem = localStorage.setItem;
