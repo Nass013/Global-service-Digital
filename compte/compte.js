@@ -415,10 +415,15 @@ document.getElementById('btnLogoutTab').addEventListener('click', () => {
 // THÈME SOMBRE & BOUTON ASSISTANCE GSD
 // =========================================================
 (function initAccountSettingsHelpers() {
+  function syncAccountTheme() {
     const u = JSON.parse(localStorage.getItem('gsd_user'));
-    if (u && u.settings && u.settings.theme === 'dark') {
-        document.body.classList.add('dark-theme');
-    }
+    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const t = u && u.settings && u.settings.theme;
+    const isDark = t === 'dark' || (t === 'system' && sysDark);
+    document.body.classList.toggle('dark-theme', !!isDark);
+  }
+  syncAccountTheme();
+  window.addEventListener('pageshow', syncAccountTheme);
 
     const btnSupport = document.getElementById('btnContactSupport');
     if (btnSupport) {
