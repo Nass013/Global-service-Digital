@@ -1160,4 +1160,20 @@ body.dark-theme .section-header a,
 body.dark-theme .voir-plus {
   color: #4ade80 !important; /* Vert clair bien lisible */
 }
+/* Mode clair : logo normal */
+header img[src*="logo"],
+.navbar img[src*="logo"],
+.logo img {
+  transition: all 0.2s ease;
+  border-radius: 6px;
+}
+
+/* Mode sombre : intégrer proprement le logo */
+body.dark-theme header img[src*="logo"],
+body.dark-theme .navbar img[src*="logo"],
+body.dark-theme .logo img {
+  background-color: #ffffff;
+  padding: 3px 6px;
+  border-radius: 8px;
+}
 
