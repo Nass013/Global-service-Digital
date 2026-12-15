@@ -49,15 +49,17 @@
       document.body.classList.toggle('dark-theme', radio.value === 'dark');
     });
   });
+  // === SÉCURITÉ AVANCÉE : ŒIL SVG, BOUCLIER, ROBUSTESSE & CONFIRMATION ===
+  const eyeOpenSVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const eyeClosedSVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
-  // === SÉCURITÉ AVANCÉE : ŒIL, BOUCLIER, ROBUSTESSE (8 CAR. + MAJ + CHIFFRE + SPÉCIAL) & APPAREILS ===
   document.querySelectorAll('.pwd-eye-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const input = document.getElementById(btn.dataset.target);
       if (!input) return;
       const isHidden = input.type === 'password';
       input.type = isHidden ? 'text' : 'password';
-      btn.textContent = isHidden ? '🙈' : '👁️';
+      btn.innerHTML = isHidden ? eyeClosedSVG : eyeOpenSVG;
     });
   });
 
@@ -69,14 +71,14 @@
   function refreshSecurityBanner() {
     if (!set2FA || !shieldCircle) return;
     if (set2FA.checked) {
-      shieldCircle.textContent = '🛡️';
+      shieldCircle.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>';
       shieldCircle.style.background = 'rgba(0, 148, 68, 0.14)';
       shieldCircle.style.color = '#009444';
       shieldCircle.style.borderColor = '#009444';
       if (levelTitle) levelTitle.textContent = 'Sécurité de compte élevée';
       if (levelDesc) levelDesc.textContent = 'Votre compte est protégé par la double vérification par SMS.';
     } else {
-      shieldCircle.textContent = '⚠️';
+      shieldCircle.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
       shieldCircle.style.background = 'rgba(245, 158, 11, 0.15)';
       shieldCircle.style.color = '#f59e0b';
       shieldCircle.style.borderColor = '#f59e0b';
@@ -91,7 +93,9 @@
   }
 
   const newPwdInput = document.getElementById('newPwdInput');
+  const confirmPwdInput = document.getElementById('confirmPwdInput');
   const strengthFill = document.getElementById('pwdStrengthFill');
+  const strengthText = document.getElementById('pwdStrengthText');
   const feedbackMsg = document.getElementById('pwdFeedbackMsg');
   const lastChangedLabel = document.getElementById('pwdLastChangedLabel');
 
@@ -119,27 +123,22 @@
       const rules = checkPasswordRules(val);
       const passedCount = Object.values(rules).filter(Boolean).length;
 
-      if (ruleLength) {
-        ruleLength.textContent = (rules.length ? '✅ ' : '⚪ ') + '8 caractères minimum';
-        ruleLength.style.color = rules.length ? '#009444' : '';
-      }
-      if (ruleUpper) {
-        ruleUpper.textContent = (rules.upper ? '✅ ' : '⚪ ') + '1 lettre majuscule (A-Z)';
-        ruleUpper.style.color = rules.upper ? '#009444' : '';
-      }
-      if (ruleNumber) {
-        ruleNumber.textContent = (rules.number ? '✅ ' : '⚪ ') + '1 chiffre (0-9)';
-        ruleNumber.style.color = rules.number ? '#009444' : '';
-      }
-      if (ruleSpecial) {
-        ruleSpecial.textContent = (rules.special ? '✅ ' : '⚪ ') + '1 caractère spécial (!@#$...)';
-        ruleSpecial.style.color = rules.special ? '#009444' : '';
-      }
+      if (ruleLength) ruleLength.classList.toggle('valid', rules.length);
+      if (ruleUpper) ruleUpper.classList.toggle('valid', rules.upper);
+      if (ruleNumber) ruleNumber.classList.toggle('valid', rules.number);
+      if (ruleSpecial) ruleSpecial.classList.toggle('valid', rules.special);
 
       strengthFill.style.width = val.length === 0 ? '0%' : (passedCount * 25) + '%';
-      strengthFill.style.backgroundColor =
-        passedCount === 4 ? '#009444' :
-        passedCount >= 2 ? '#f59e0b' : '#d93025';
+      if (passedCount === 4) {
+        strengthFill.style.backgroundColor = '#22c55e';
+        if (strengthText) { strengthText.textContent = 'Très fort'; strengthText.style.color = '#22c55e'; }
+      } else if (passedCount >= 2) {
+        strengthFill.style.backgroundColor = '#f59e0b';
+        if (strengthText) { strengthText.textContent = 'Moyen'; strengthText.style.color = '#f59e0b'; }
+      } else {
+        strengthFill.style.backgroundColor = '#ef4444';
+        if (strengthText) { strengthText.textContent = 'Faible'; strengthText.style.color = '#ef4444'; }
+      }
     });
   }
 
@@ -148,24 +147,24 @@
     btnPwd.addEventListener('click', () => {
       const oldPwd = document.getElementById('oldPwdInput')?.value.trim();
       const newPwd = newPwdInput?.value.trim();
+      const confirmPwd = confirmPwdInput?.value.trim();
 
       const showError = (msg) => {
         if (feedbackMsg) {
-          feedbackMsg.style.color = '#d93025';
+          feedbackMsg.style.color = '#ef4444';
           feedbackMsg.textContent = msg;
-        } else {
-          alert(msg);
         }
       };
 
-      if (!oldPwd || !newPwd) return showError('❌ Veuillez remplir les deux champs.');
-      if (u.password && oldPwd !== u.password) return showError('❌ Mot de passe actuel incorrect.');
+      if (!oldPwd || !newPwd || !confirmPwd) return showError('❌ Veuillez remplir tous les champs.');
+      if (u.password && oldPwd !== u.password) return showError('❌ Le mot de passe actuel est incorrect.');
 
       const rules = checkPasswordRules(newPwd);
       if (!rules.length || !rules.upper || !rules.number || !rules.special) {
-        return showError('⚠️ Requis : 8 caractères min., 1 majuscule, 1 chiffre et 1 caractère spécial.');
+        return showError('⚠️ Le mot de passe doit respecter les 4 critères ci-dessus.');
       }
-      if (newPwd === oldPwd) return showError('⚠️ Le nouveau mot de passe doit être différent de l’ancien.');
+      if (newPwd !== confirmPwd) return showError('❌ Les deux nouveaux mots de passe ne correspondent pas.');
+      if (newPwd === oldPwd) return showError('⚠️ Choisissez un mot de passe différent de l’ancien.');
 
       const today = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
       u.password = newPwd;
@@ -181,15 +180,17 @@
 
       document.getElementById('oldPwdInput').value = '';
       newPwdInput.value = '';
+      confirmPwdInput.value = '';
+      document.querySelectorAll('.pwd-checklist-grid li').forEach(li => li.classList.remove('valid'));
       if (lastChangedLabel) lastChangedLabel.textContent = 'Mis à jour le ' + today;
       if (strengthFill) strengthFill.style.width = '0%';
+      if (strengthText) { strengthText.textContent = 'Faible'; strengthText.style.color = ''; }
       if (feedbackMsg) {
-        feedbackMsg.style.color = '#009444';
-        feedbackMsg.textContent = '✅ Mot de passe fort mis à jour !';
+        feedbackMsg.style.color = '#22c55e';
+        feedbackMsg.textContent = '✅ Votre mot de passe a été modifié avec succès !';
       }
     });
   }
-
   // Appareils connectés
   const devicesContainer = document.getElementById('connectedDevicesContainer');
   if (devicesContainer) {
