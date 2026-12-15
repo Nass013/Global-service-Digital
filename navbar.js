@@ -585,19 +585,20 @@ body.dark-theme .lbc-delivery-tag {
     fixerAccueil();
     setTimeout(fixerAccueil, 400); // Au cas où app.js charge les cartes un peu après
   }
-  // Verrouiller le thème (dark ou system) sur toutes les pages
-  function enforceSavedTheme() {
+  // Synchroniser le thème (clair, sombre ou appareil) y compris au retour arrière (pageshow)
+  function applyGlobalTheme() {
     const u = JSON.parse(localStorage.getItem('gsd_user'));
     const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     const t = u && u.settings && u.settings.theme;
-    const shouldBeDark = t === 'dark' || (t === 'system' && sysDark);
-    document.body.classList.toggle('dark-theme', !!shouldBeDark);
+    const isDark = t === 'dark' || (t === 'system' && sysDark);
+    document.body.classList.toggle('dark-theme', !!isDark);
   }
-  enforceSavedTheme();
-  new MutationObserver(enforceSavedTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  applyGlobalTheme();
+  window.addEventListener('pageshow', applyGlobalTheme);
   if (window.matchMedia) {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', enforceSavedTheme);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyGlobalTheme);
   }
+
 
    // Exécuter au chargement + intercepter chaque sauvegarde dans localStorage en temps réel
   window.refreshFavBadge();
