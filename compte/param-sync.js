@@ -5,10 +5,11 @@
 
   if (u.settings.theme === 'dark') document.body.classList.add('dark-theme');
 
-  ['set2FA', 'setHidePhone', 'setMaturity', 'notifMsgMobile', 'notifMsgEmail',
-   'notifSystemMobile', 'notifFavMobile', 'notifFavEmail', 'notifLiveMobile',
-   'notifExpireMobile', 'notifNewsMobile', 'notifNewsEmail', 'notifCustomMobile',
-   'notifCustomEmail', 'notifPartnersEmail', 'notifFollowEmail', 'setOnlineVisible'].forEach(id => {
+  ['set2FA', 'setHidePhone', 'setMaturity', 'setChatAnalysis', 'setNotifySeller',
+   'notifMsgMobile', 'notifMsgEmail', 'notifSystemMobile', 'notifFavMobile',
+   'notifFavEmail', 'notifLiveMobile', 'notifExpireMobile', 'notifNewsMobile',
+   'notifNewsEmail', 'notifCustomMobile', 'notifCustomEmail', 'notifPartnersEmail',
+   'notifFollowEmail', 'setOnlineVisible'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     if (typeof u.settings[id] === 'boolean') el.checked = u.settings[id];
