@@ -362,10 +362,11 @@ refreshHomeBadges();
       const btn = card.querySelector('.lbc-fav-btn');
       const svg = btn?.querySelector('svg');
            if (btn) btn.classList.toggle('active', isFav);
-      if (svg) {
-        svg.setAttribute('fill', isFav ? '#ffffff' : 'none');
-        svg.setAttribute('stroke', isFav ? '#ffffff' : 'currentColor');
+           if (svg) {
+        svg.setAttribute('fill', isFav ? '#009444' : 'none');
+        svg.setAttribute('stroke', isFav ? '#009444' : 'currentColor');
       }
+
     });
 
     if (typeof refreshHomeBadges === 'function') refreshHomeBadges();
