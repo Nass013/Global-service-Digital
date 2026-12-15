@@ -924,12 +924,17 @@ body.dark-theme .legal-modal-header {
 body.dark-theme .legal-modal-body h4 {
   color: #4ade80;
 }
-/* Effet rouge au survol sur "Me déconnecter" (mode clair, sombre et appareil) */
-#logoutBtn {
+
+/* Effet rouge au survol sur "Me déconnecter" (priorité maximale) */
+html body #logoutBtn,
+html body.dark-theme #tab-parametres #logoutBtn {
   transition: all 0.2s ease !important;
+  cursor: pointer !important;
 }
-#logoutBtn:hover,
-body.dark-theme #logoutBtn:hover {
+
+html body #logoutBtn:hover,
+html body.dark-theme #logoutBtn:hover,
+html body.dark-theme #tab-parametres #logoutBtn:hover {
   background-color: #ef4444 !important;
   background: #ef4444 !important;
   border-color: #ef4444 !important;
