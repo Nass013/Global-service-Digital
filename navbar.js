@@ -475,16 +475,26 @@ body.dark-theme .plus-box {
       mix-blend-mode: lighten !important;
     }
 
-    /* Retirer la bordure pointillée verte autour de la photo de profil et de la navbar */
+    /* Retirer uniquement la bordure pointillée autour de l'avatar sans rendre le menu transparent */
     body.dark-theme header [class*="avatar"],
     body.dark-theme .navbar [class*="avatar"],
     body.dark-theme .navbar [class*="photo"],
-    body.dark-theme .navbar [class*="drop"],
     body.dark-theme .profile-banner [class*="upload"],
     body.dark-theme .profile-banner [class*="photo-box"],
     body.dark-theme .dashboard-content [class*="avatar"] {
       border: none !important;
       background: transparent !important;
+    }
+
+    /* Redonner son vrai fond sombre au menu déroulant qui s'ouvre quand on clique sur Compte */
+    body.dark-theme .navbar [class*="drop"],
+    body.dark-theme header [class*="drop"],
+    body.dark-theme .user-dropdown,
+    body.dark-theme .profile-dropdown {
+      background-color: #1b2420 !important;
+      background: #1b2420 !important;
+      border: 1px solid #2d3b34 !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
     }
   `;
   document.head.appendChild(darkFixStyle);
