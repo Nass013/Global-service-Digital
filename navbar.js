@@ -292,12 +292,19 @@
       border-color: #2d3b34 !important;
     }
 
-    /* 6. Zone d'upload photo (bordure pointillée verte conservée) */
-        body.dark-theme .photo-upload-box,
-        body.dark-theme .drop-zone {
-        background-color: #1b2420 !important;
-      color: #e2e8f0 !important;
+       /* 6. Zone d'upload photo sur la page Déposer une annonce (sans toucher au menu) */
+    body.dark-theme main [class*="upload"],
+    body.dark-theme main [id*="upload"],
+    body.dark-theme main [class*="drop"],
+    body.dark-theme main [id*="drop"],
+    body.dark-theme main [class*="photo-box"],
+    body.dark-theme main [class*="photo-zone"],
+    body.dark-theme .upload-area,
+    body.dark-theme .file-drop-zone {
+      background-color: #141b18 !important;
+      background: #141b18 !important;
       border: 2px dashed #16a34a !important;
+      color: #e2e8f0 !important;
     }
 
     /* 7. Petits badges : Livraison disponible (camion) et devise GNF */
