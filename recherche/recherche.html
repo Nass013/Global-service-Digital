@@ -1,1 +1,218 @@
-<html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes recherches sauvegardées - Global Service Digital</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    .recherches-container {
+      max-width: 820px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .recherches-header {
+      margin-bottom: 24px;
+    }
+
+    .recherches-header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .recherches-header p {
+      opacity: 0.75;
+      font-size: 0.95rem;
+    }
+
+    .recherche-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(128, 128, 128, 0.2);
+      background-color: var(--card-bg, #ffffff);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    body.dark-mode .recherche-card,
+    [data-theme="dark"] .recherche-card {
+      background-color: #1e242b;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .recherche-card:hover {
+      border-color: #19a956;
+    }
+
+    .recherche-info h3 {
+      font-size: 1.05rem;
+      margin: 0 0 6px 0;
+    }
+
+    .recherche-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .tag-critere {
+      background: rgba(25, 169, 86, 0.12);
+      color: #19a956;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .recherche-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .switch-alerte {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-voir {
+      background-color: #19a956;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .btn-voir:hover {
+      background-color: #148a46;
+    }
+
+    .btn-suppr {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #ef4444;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-suppr:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .etat-vide {
+      text-align: center;
+      padding: 50px 20px;
+      border: 1px dashed rgba(128, 128, 128, 0.3);
+      border-radius: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .recherche-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .recherche-actions {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid rgba(128, 128, 128, 0.15);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barre du haut avec flèche verte et logo centré -->
+  <header class="split-auth-header">
+    <a href="javascript:history.back()" class="back-arrow" title="Retour" style="color: #19a956; font-size: 1.5rem; text-decoration: none;">←</a>
+    <a href="../index.html" class="logo">
+      <img src="../images/logo.png" alt="Logo Global Service Digital">
+    </a>
+    <div class="header-spacer"></div>
+  </header>
+
+  <main class="recherches-container">
+    <div class="recherches-header">
+      <h1>Mes recherches sauvegardées</h1>
+      <p>Gérez vos alertes pour être informé dès qu'une nouvelle annonce correspond à vos critères.</p>
+    </div>
+
+    <div id="liste-recherches"></div>
+  </main>
+
+  <script>
+    // Charge uniquement les vraies recherches sauvegardées par l'utilisateur
+    let recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+    const conteneur = document.getElementById('liste-recherches');
+
+    function afficherRecherches() {
+      if (recherches.length === 0) {
+        conteneur.innerHTML = `
+          <div class="etat-vide">
+            <h3>Aucune recherche sauvegardée</h3>
+            <p>Effectuez une recherche sur l'accueil puis cliquez sur « Sauvegarder cette recherche » pour la retrouver ici.</p>
+            <br>
+            <a href="../index.html" class="btn-voir">Parcourir les annonces</a>
+          </div>
+        `;
+        return;
+      }
+
+      conteneur.innerHTML = recherches.map(r => `
+        <div class="recherche-card">
+          <div class="recherche-info">
+            <h3>${r.titre || 'Toutes les annonces'}</h3>
+            <div class="recherche-tags">
+              ${r.categorie ? `<span class="tag-critere">${r.categorie}</span>` : ''}
+              ${r.lieu ? `<span class="tag-critere">📍 ${r.lieu}</span>` : ''}
+              ${r.prixMax ? `<span class="tag-critere">Max : ${r.prixMax}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="recherche-actions">
+            <label class="switch-alerte">
+              <input type="checkbox" ${r.alerte ? 'checked' : ''} onchange="basculerAlerte(${r.id})">
+              <span>Alerte ${r.alerte ? 'active' : 'désactivée'}</span>
+            </label>
+            <a href="${r.url}" class="btn-voir">Voir</a>
+            <button class="btn-suppr" onclick="supprimerRecherche(${r.id})" title="Supprimer">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function basculerAlerte(id) {
+      recherches = recherches.map(r => r.id === id ? { ...r, alerte: !r.alerte } : r);
+      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
+      afficherRecherches();
+    }
+
+    function supprimerRecherche(id) {
+      recherches = recherches.filter(r => r.id !== id);
+      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
+      afficherRecherches();
+    }
+
+    afficherRecherches();
+  </script>
+
+  <script src="../navbar.js"></script>
+</body>
+</html>
