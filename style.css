@@ -1231,41 +1231,50 @@ header #globalAccountSlot *,
   color: #ffffff;
   transition: all 0.2s ease;
 }
-
-/* Survol en mode clair (vert pastel + texte vert foncé) */
+/* Mode clair : force tout le texte interne en vert foncé au survol */
 .dd-link:hover,
+.dd-link:hover *,
 .dd-activity-btn:hover,
-.dd-wallet-card:hover {
-  background-color: #dcfce7 !important;
+.dd-activity-btn:hover *,
+.dd-wallet-card:hover,
+.dd-wallet-card:hover * {
   color: #15803d !important;
 }
 
-/* Survol en mode sombre (fond vert émeraude translucide + texte vert clair lumineux) */
+/* Mode sombre : force tout le texte interne en blanc (ou vert fluo #4ade80) au survol */
 body.dark-mode .dd-link:hover,
+body.dark-mode .dd-link:hover *,
 body.dark-mode .dd-activity-btn:hover,
+body.dark-mode .dd-activity-btn:hover *,
 body.dark-mode .dd-wallet-card:hover,
+body.dark-mode .dd-wallet-card:hover *,
 [data-theme="dark"] .dd-link:hover,
+[data-theme="dark"] .dd-link:hover *,
 [data-theme="dark"] .dd-activity-btn:hover,
+[data-theme="dark"] .dd-activity-btn:hover *,
 [data-theme="dark"] .dd-wallet-card:hover,
+[data-theme="dark"] .dd-wallet-card:hover *,
 html.dark .dd-link:hover,
+html.dark .dd-link:hover *,
 html.dark .dd-activity-btn:hover,
-html.dark .dd-wallet-card:hover {
-  background-color: rgba(25, 169, 86, 0.25) !important;
-  color: #4ade80 !important;
-}
-
-/* Harmonisation du bouton "Me déconnecter" en mode sombre */
-body.dark-mode .dd-btn-logout,
-[data-theme="dark"] .dd-btn-logout,
-html.dark .dd-btn-logout {
-  background-color: rgba(239, 68, 68, 0.15) !important;
-  color: #f87171 !important;
-  border: 1px solid rgba(239, 68, 68, 0.3) !important;
-}
-
-body.dark-mode .dd-btn-logout:hover,
-[data-theme="dark"] .dd-btn-logout:hover,
-html.dark .dd-btn-logout:hover {
-  background-color: #ef4444 !important;
+html.dark .dd-activity-btn:hover *,
+html.dark .dd-wallet-card:hover,
+html.dark .dd-wallet-card:hover * {
   color: #ffffff !important;
+}
+@media (prefers-color-scheme: dark) {
+  .dd-link:hover,
+  .dd-activity-btn:hover,
+  .dd-wallet-card:hover {
+    background-color: rgba(25, 169, 86, 0.25) !important;
+  }
+
+  .dd-link:hover,
+  .dd-link:hover *,
+  .dd-activity-btn:hover,
+  .dd-activity-btn:hover *,
+  .dd-wallet-card:hover,
+  .dd-wallet-card:hover * {
+    color: #ffffff !important;
+  }
 }
