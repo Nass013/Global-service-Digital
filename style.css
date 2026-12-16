@@ -1262,3 +1262,25 @@ body.dark-theme .dd-wallet-card:hover,
 body.dark-theme .dd-wallet-card:hover * {
   color: #ffffff !important;
 }
+/* Bordures des cartes du menu déroulant (identiques à l'accueil sur toutes les pages) */
+.profile-dropdown-menu .dd-user-card,
+.profile-dropdown-menu .dd-wallet-card,
+.profile-dropdown-menu .dd-activity-btn {
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 12px !important;
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+body:not(.dark-theme) .profile-dropdown-menu .dd-user-card,
+body:not(.dark-theme) .profile-dropdown-menu .dd-wallet-card,
+body:not(.dark-theme) .profile-dropdown-menu .dd-activity-btn {
+  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  background-color: rgba(0, 0, 0, 0.02) !important;
+}
+
+/* Petit effet vert subtil au survol des cartes entourées */
+.profile-dropdown-menu .dd-user-card:hover,
+.profile-dropdown-menu .dd-wallet-card:hover,
+.profile-dropdown-menu .dd-activity-btn:hover {
+  border-color: #19a956 !important;
+}
