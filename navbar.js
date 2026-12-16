@@ -397,15 +397,28 @@
       line-height: 1 !important;
     }
 
-    /* Supprimer définitivement toute bordure autour de l'avatar dans la barre du haut */
-    header #globalAccountSlot,
-    header #globalAccountSlot *,
-    .navbar #globalAccountSlot,
-    .navbar #globalAccountSlot * {
+    /* Supprimer uniquement la bordure autour de l'avatar déclencheur */
+    header #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger,
+    .navbar #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger {
       border: none !important;
       outline: none !important;
       box-shadow: none !important;
     }
+
+    /* Remettre les beaux cadres entourés dans le menu déroulant sur toutes les pages */
+    .profile-dropdown-menu .dd-user-card,
+    .profile-dropdown-menu .dd-wallet-card,
+    .profile-dropdown-menu .dd-activity-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      border-radius: 12px !important;
+    }
+
+    body:not(.dark-theme) .profile-dropdown-menu .dd-user-card,
+    body:not(.dark-theme) .profile-dropdown-menu .dd-wallet-card,
+    body:not(.dark-theme) .profile-dropdown-menu .dd-activity-btn {
+      border: 1px solid rgba(0, 0, 0, 0.14) !important;
+    }
+
 
     /* 9. Champs de saisie (inputs, textarea, select) */
     body.dark-theme input,
