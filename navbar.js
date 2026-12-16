@@ -438,16 +438,20 @@
       box-shadow: none !important;
     }
 
-    html body.dark-theme section div div span,
-    html body.dark-theme [class*="ad-"] span,
-    html body.dark-theme [class*="annonce"] span,
-    html body.dark-theme [class*="item"] span {
-      background-color: transparent !important;
+      body.dark-theme .navbar [class*="photo"],
+    body.dark-theme .profile-banner [class*="upload"],
+    body.dark-theme .profile-banner [class*="photo-box"],
+    body.dark-theme .dashboard-content [class*="avatar"] {
+      border: none !important;
+      background: transparent !important;
     }
 
-    html body.dark-theme section [style*="background"],
-    html body.dark-theme main section div div > div:not([style*="background-image"]):not([style*="gradient"]) {
-      background-color: transparent !important;
+    /* Garder le cercle vert autour de l'avatar en haut à droite partout */
+    body.dark-theme .nav-avatar-circle,
+    .nav-avatar-circle {
+      border: 2px solid #009444 !important;
+      border-radius: 50% !important;
+      overflow: hidden !important;
     }
 
     html body.dark-theme .home-block a,
