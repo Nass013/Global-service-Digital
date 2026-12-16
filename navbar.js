@@ -599,7 +599,6 @@ body.dark-theme .lbc-delivery-tag {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyGlobalTheme);
   }
 
-
    // Exécuter au chargement + intercepter chaque sauvegarde dans localStorage en temps réel
   window.refreshFavBadge();
   const originalSetItem = localStorage.setItem;
@@ -610,7 +609,34 @@ body.dark-theme .lbc-delivery-tag {
     }
   };
   window.addEventListener('storage', window.refreshFavBadge);
+document.addEventListener('DOMContentLoaded', () => {
+  const searchForm = document.getElementById('globalSearchForm');
+  const searchInput = document.getElementById('globalSearchInput');
 
+  if (searchForm && searchInput) {
+    searchForm.addEventListener('submit', () => {
+      const motCle = searchInput.value.trim();
+      if (!motCle) return;
+
+      let recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+
+      // Évite les doublons exacts (insensible à la casse)
+      recherches = recherches.filter(r => r.titre.toLowerCase() !== motCle.toLowerCase());
+
+      recherches.unshift({
+        id: Date.now(),
+        titre: motCle,
+        categorie: '',
+        lieu: '',
+        prixMax: '',
+        alerte: true,
+        url: `../index.html?q=${encodeURIComponent(motCle)}`
+      });
+
+      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
+    });
+  }
+});
 
 })();
 
