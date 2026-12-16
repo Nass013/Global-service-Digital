@@ -1028,7 +1028,13 @@ body.dark-theme #globalAccountSlot > .profile-dropdown-wrapper,
     background: transparent !important;
     background-color: transparent !important;
 }
-
+/* Cercle vert autour de l'avatar sur toutes les pages (accueil et sous-pages) */
+body.dark-theme .nav-avatar-circle,
+.nav-avatar-circle {
+    border: 2px solid #009444 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+}
 
 /* 2. Bordures des cartes du menu déroulant (Mode Sombre) */
 body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-user-card,
