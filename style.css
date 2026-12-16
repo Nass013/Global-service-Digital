@@ -15,11 +15,14 @@
 }
 
 body {
-    background-color: #ffffff;
+    background-color: #f4f6f8;
     color: var(--text-dark);
+    position: relative;
 }
 
-/* Conteneur principal du header */
+/* =========================================
+   BARRE DE NAVIGATION PRINCIPALE
+   ========================================= */
 .navbar {
     background-color: #ffffff;
     border-bottom: 1px solid var(--border-color);
@@ -29,7 +32,6 @@ body {
     z-index: 100;
 }
 
-/* Ligne supérieure */
 .navbar-top {
     max-width: 1200px;
     margin: 0 auto;
@@ -40,7 +42,6 @@ body {
     padding-bottom: 12px;
 }
 
-/* Logo */
 .logo {
     display: flex;
     align-items: center;
@@ -49,13 +50,19 @@ body {
 }
 
 .logo img {
-    height: 44px; /* Ajuste ce chiffre selon la taille de ton logo */
+    height: 44px;
     width: auto;
     object-fit: contain;
+    transition: all 0.2s ease;
 }
 
-
 /* Bouton Déposer une annonce */
+.btn-deposer,
+.btn-deposer:hover,
+.btn-deposer:visited {
+    text-decoration: none !important;
+}
+
 .btn-deposer {
     background-color: var(--primary-green);
     color: #ffffff;
@@ -108,7 +115,8 @@ body {
     color: var(--text-dark);
 }
 
-.btn-search {
+.btn-search,
+#globalSearchForm .search-btn {
     background-color: var(--primary-green);
     color: #ffffff;
     border: none;
@@ -123,7 +131,8 @@ body {
     transition: background-color 0.2s;
 }
 
-.btn-search:hover {
+.btn-search:hover,
+#globalSearchForm .search-btn:hover {
     background-color: var(--primary-green-hover);
 }
 
@@ -140,6 +149,7 @@ body {
 }
 
 .action-item {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -162,57 +172,88 @@ body {
     stroke-width: 1.8;
 }
 
+/* Pastilles compteurs Favoris & Messages */
+.fav-count-badge,
+.msg-unread-badge {
+    position: absolute;
+    top: -4px;
+    right: 6px;
+    background-color: #009444;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border: 2px solid #ffffff;
+}
+
 /* Ligne inférieure : Catégories */
-.navbar-categories {
-    max-width: 1200px;
+.navbar-categories,
+.categories-nav {
+    max-width: 1240px;
     margin: 0 auto;
+    padding: 8px 24px 12px 24px;
     overflow-x: auto;
-    scrollbar-width: none; /* Cache la barre de défilement sur Firefox */
+    scrollbar-width: none;
 }
 
-.navbar-categories::-webkit-scrollbar {
-    display: none; /* Cache la barre de défilement sur Chrome/Safari */
+.navbar-categories::-webkit-scrollbar,
+.categories-nav::-webkit-scrollbar {
+    display: none;
 }
 
-.navbar-categories ul {
+.navbar-categories ul,
+.categories-nav ul {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     list-style: none;
-    padding: 10px 0;
-    gap: 10px;
+    padding: 0;
+    margin: 0;
+    gap: 8px;
     white-space: nowrap;
 }
 
-.navbar-categories a {
+.categories-nav li {
+    display: inline-flex;
+    align-items: center;
+}
+
+.navbar-categories a,
+.categories-nav a {
     text-decoration: none;
-    color: var(--text-muted);
-    font-size: 0.88rem;
-    font-weight: 600;
-    padding-bottom: 8px;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding-bottom: 4px;
     border-bottom: 2px solid transparent;
     transition: all 0.2s;
 }
 
-.navbar-categories a:hover {
+.navbar-categories a:hover,
+.categories-nav a:hover,
+.navbar-categories .bons-plans,
+.categories-nav a.bons-plans {
     color: var(--primary-green);
-    border-bottom-color: var(--primary-green);
 }
 
-.navbar-categories .dot {
-    color: #b0b0b0;
+.navbar-categories .dot,
+.categories-nav .dot {
+    color: #9aa0a6;
     font-size: 0.9rem;
-}
-
-.navbar-categories .bons-plans {
     font-weight: 800;
-    color: var(--text-dark);
+    user-select: none;
 }
 
 /* =========================================
    MENU DÉROULANT COMPTE COMPLET (AU SURVOL)
    ========================================= */
-
 .profile-dropdown-wrapper {
     position: relative;
     display: inline-block;
@@ -235,7 +276,29 @@ body {
     border-radius: 50%;
 }
 
-/* Grande fenêtre déroulante style Mon compte */
+.nav-avatar-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: #009444;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid #009444;
+}
+
+.nav-avatar-circle img,
+.dd-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
 .profile-dropdown-menu {
     position: absolute;
     top: 100%;
@@ -256,7 +319,6 @@ body {
     z-index: 300;
 }
 
-/* Pont invisible pour garder le menu ouvert quand on descend la souris */
 .profile-dropdown-wrapper::after {
     content: '';
     position: absolute;
@@ -301,6 +363,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .dd-username {
@@ -363,11 +426,6 @@ body {
     transition: border-color 0.2s, background-color 0.2s;
 }
 
-.dd-activity-btn:hover {
-    border-color: #009444;
-    background-color: #eef9f2;
-}
-
 /* Titres et lignes du menu */
 .dd-section-title {
     font-size: 0.76rem;
@@ -388,11 +446,6 @@ body {
     font-size: 0.86rem;
     font-weight: 600;
     transition: background-color 0.15s;
-}
-
-.dd-link:hover {
-    background-color: #eef9f2;
-    color: #009444;
 }
 
 .dd-link small {
@@ -439,44 +492,10 @@ body {
     background-color: #d93025;
     color: #ffffff;
 }
-/* Cercle Avatar dans la barre du haut (Photo ou Initiale) */
-.nav-avatar-circle {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background-color: #009444;
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 0.95rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border: 2px solid #009444;
-}
 
-.nav-avatar-circle img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.dd-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-}
 /* =========================================
-   DESIGN ACCUEIL STYLE LEBONCOIN (VERT GSD)
+   DESIGN ACCUEIL (VERT GSD)
    ========================================= */
-
-body {
-    background-color: #f4f6f8;
-    position: relative;
-}
-
-/* Image de fond derrière la page blanche (remplace images/fond-accueil.jpg par ton image) */
 .home-bg-backdrop {
     position: fixed;
     top: 68px;
@@ -490,7 +509,6 @@ body {
     z-index: -1;
 }
 
-/* Grande feuille blanche centrée */
 .home-white-sheet {
     max-width: 1120px;
     margin: 26px auto 60px auto;
@@ -500,7 +518,7 @@ body {
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
 
-/* 1. Bannière "C'est le moment de vendre" */
+/* Bannière "C'est le moment de vendre" */
 .sell-cta-banner {
     background: linear-gradient(135deg, #eef9f2 0%, #dcf2e5 100%);
     border-radius: 16px;
@@ -509,6 +527,31 @@ body {
     margin-bottom: 28px;
     position: relative;
     overflow: hidden;
+}
+
+.sell-banner,
+.cta-banner {
+    position: relative;
+    background-image: url('images/accueil/banniere-vendre.jpeg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    overflow: hidden;
+}
+
+.sell-banner::before,
+.cta-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1;
+}
+
+.sell-banner *,
+.cta-banner * {
+    position: relative;
+    z-index: 2;
+    color: #ffffff !important;
 }
 
 .sell-cta-banner h2 {
@@ -537,7 +580,6 @@ body {
     background-color: #007a38;
 }
 
-/* Blocs de section */
 .home-block {
     margin-bottom: 32px;
 }
@@ -549,7 +591,7 @@ body {
     margin-bottom: 14px;
 }
 
-/* 2. Recherches récentes */
+/* Recherches récentes */
 .recent-search-card {
     border: 1px solid #e6e8ea;
     border-radius: 14px;
@@ -568,19 +610,25 @@ body {
     color: var(--text-muted);
 }
 
-/* 3. Tendance en ce moment (5 cartes) */
+/* Tendance en ce moment (5 cartes) */
 .trends-row {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 14px;
 }
 
-.trend-card {
-    height: 155px;
-    border-radius: 14px;
-    padding: 16px;
+.trend-card,
+.trends-grid > div,
+.trends-grid > a {
+    position: relative;
+    background-size: cover !important;
+    background-position: center !important;
+    overflow: hidden;
     display: flex;
     align-items: flex-end;
+    min-height: 170px;
+    border-radius: 16px;
+    padding: 16px;
     text-decoration: none;
     color: #ffffff;
     font-weight: 800;
@@ -594,7 +642,28 @@ body {
     transform: translateY(-3px);
 }
 
-/* 4. En-tête de rangée d'annonces */
+.trends-grid > div::before,
+.trends-grid > a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.15) 65%, transparent 100%);
+    z-index: 1;
+}
+
+.trends-grid > div *,
+.trends-grid > a * {
+    position: relative;
+    z-index: 2;
+}
+
+.trends-grid > :nth-child(1) { background-image: url('images/accueil/tendance-decor.jpg') !important; }
+.trends-grid > :nth-child(2) { background-image: url('images/accueil/tendance-tech.jpeg') !important; }
+.trends-grid > :nth-child(3) { background-image: url('images/accueil/tendance-defis.jpeg') !important; }
+.trends-grid > :nth-child(4) { background-image: url('images/accueil/tendance-cocon.jpeg') !important; }
+.trends-grid > :nth-child(5) { background-image: url('images/accueil/tendance-vehicules.jpeg') !important; }
+
+/* En-tête de rangée d'annonces */
 .row-header {
     display: flex;
     justify-content: space-between;
@@ -615,7 +684,7 @@ body {
     color: #009444;
 }
 
-/* Rangée de cartes style Leboncoin */
+/* Rangée de cartes d'annonces */
 .lbc-cards-row {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -630,7 +699,6 @@ body {
     cursor: pointer;
 }
 
-/* Ligne vendeur au-dessus de la photo */
 .lbc-seller-top {
     display: flex;
     align-items: center;
@@ -666,12 +734,11 @@ body {
     flex-shrink: 0;
 }
 
-/* Photo de l'annonce */
 .lbc-photo-box {
     width: 100%;
-    aspect-ratio: 1 / 1.05;
+    height: 185px !important;
     border-radius: 12px;
-    background-color: #f3f5f7;
+    background-color: #eef5f0;
     position: relative;
     overflow: hidden;
     margin-bottom: 8px;
@@ -684,6 +751,7 @@ body {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
     transition: transform 0.25s;
 }
 
@@ -708,7 +776,6 @@ body {
     cursor: pointer;
 }
 
-/* Textes sous la photo */
 .lbc-title {
     font-size: 0.92rem;
     font-weight: 700;
@@ -745,6 +812,10 @@ body {
     line-height: 1.3;
 }
 
+.hidden {
+    display: none !important;
+}
+
 @media (max-width: 1024px) {
     .trends-row, .lbc-cards-row {
         grid-template-columns: repeat(3, 1fr);
@@ -761,254 +832,7 @@ body {
         grid-template-columns: repeat(2, 1fr);
     }
 }
-/* Alignement horizontal des catégories dans le header global */
-.categories-nav {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 8px 24px 12px 24px;
-}
 
-.categories-nav ul {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0;
-    margin: 0;
-}
-
-.categories-nav li {
-    display: inline-flex;
-    align-items: center;
-}
-
-.categories-nav a {
-    text-decoration: none;
-    color: var(--text-dark);
-    font-size: 0.9rem;
-    font-weight: 700;
-    transition: color 0.2s;
-}
-
-.categories-nav a:hover,
-.categories-nav a.bons-plans {
-    color: #009444;
-}
-
-.categories-nav .dot {
-    color: #9aa0a6;
-    font-weight: 800;
-    user-select: none;
-}
-
-/* Loupe verte dans la barre de recherche globale */
-#globalSearchForm .search-btn {
-    background-color: #009444;
-    color: #ffffff;
-    border: none;
-    border-radius: 50%;
-    width: 34px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-.btn-deposer,
-.btn-deposer:hover,
-.btn-deposer:visited {
-    text-decoration: none !important;
-}
-/* Compteur vert de messages non lus sur l'icône Messages */
-.action-item {
-    position: relative;
-}
-
-.msg-unread-badge {
-    position: absolute;
-    top: -4px;
-    right: 6px;
-    background-color: #009444;
-    color: #ffffff;
-    font-size: 0.7rem;
-    font-weight: 800;
-    min-width: 18px;
-    height: 18px;
-    border-radius: 999px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 0 5px;
-    border: 2px solid #ffffff;
-}
-.hidden {
-    display: none !important;
-}
-/* =========================================================
-   TES PROPRES IMAGES POUR "TENDANCE EN CE MOMENT"
-   ========================================================= */
-.trends-grid > div,
-.trends-grid > a {
-    position: relative;
-    background-size: cover !important;
-    background-position: center !important;
-    overflow: hidden;
-    display: flex;
-    align-items: flex-end;
-    min-height: 170px;
-    border-radius: 16px;
-}
-
-/* Voile sombre léger en bas pour que le texte blanc reste lisible sur tes photos */
-.trends-grid > div::before,
-.trends-grid > a::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.15) 65%, transparent 100%);
-    z-index: 1;
-}
-
-.trends-grid > div *,
-.trends-grid > a * {
-    position: relative;
-    z-index: 2;
-}
-
-/* 1. Changez de décor */
-.trends-grid > :nth-child(1) {
-    background-image: url('images/tendance-decor.jpg') !important;
-}
-
-/* 2. Équipez-vous */
-.trends-grid > :nth-child(2) {
-    background-image: url('images/tendance-tech.jpg') !important;
-}
-
-/* 3. Relevez de nouveaux défis */
-.trends-grid > :nth-child(3) {
-    background-image: url('images/tendance-defis.jpg') !important;
-}
-
-/* 4. Trouvez votre nouveau cocon */
-.trends-grid > :nth-child(4) {
-    background-image: url('images/tendance-cocon.jpg') !important;
-}
-
-/* 5. Véhicules & Mobilité */
-.trends-grid > :nth-child(5) {
-    background-image: url('images/tendance-vehicules.jpg') !important;
-}
-
-/* Zone photo uniforme pour les vraies photos des annonces */
-.lbc-photo-box {
-    width: 100%;
-    height: 185px !important;
-    background-color: #eef5f0;
-    border-radius: 12px;
-    overflow: hidden;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.lbc-photo-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-/* =========================================================
-   TES IMAGES LOCALES (Dossier images/accueil/)
-   ========================================================= */
-
-/* 1. Arrière-plan de la bannière "C'est le moment de vendre" */
-.sell-banner,
-.cta-banner {
-    position: relative;
-    background-image: url('images/accueil/banniere-vendre.jpeg') !important;
-    background-size: cover !important;
-    background-position: center !important;
-    overflow: hidden;
-}
-
-.sell-banner::before,
-.cta-banner::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    z-index: 1;
-}
-
-.sell-banner *,
-.cta-banner * {
-    position: relative;
-    z-index: 2;
-    color: #ffffff !important;
-}
-
-/* 2. Les 5 cartes "Tendance en ce moment" */
-.trends-grid > div,
-.trends-grid > a {
-    position: relative;
-    background-size: cover !important;
-    background-position: center !important;
-    overflow: hidden;
-    display: flex;
-    align-items: flex-end;
-    min-height: 170px;
-    border-radius: 16px;
-}
-
-.trends-grid > div::before,
-.trends-grid > a::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.15) 65%, transparent 100%);
-    z-index: 1;
-}
-
-.trends-grid > div *,
-.trends-grid > a * {
-    position: relative;
-    z-index: 2;
-}
-
-/* Extensions exactes de tes 5 images */
-.trends-grid > :nth-child(1) { background-image: url('images/accueil/tendance-decor.jpg') !important; }
-.trends-grid > :nth-child(2) { background-image: url('images/accueil/tendance-tech.jpeg') !important; }
-.trends-grid > :nth-child(3) { background-image: url('images/accueil/tendance-defis.jpeg') !important; }
-.trends-grid > :nth-child(4) { background-image: url('images/accueil/tendance-cocon.jpeg') !important; }
-.trends-grid > :nth-child(5) { background-image: url('images/accueil/tendance-vehicules.jpeg') !important; }
-
-/* Pastille compteur en haut à droite de Favoris et Messages */
-.action-item {
-    position: relative;
-}
-
-.fav-count-badge,
-.msg-unread-badge {
-    position: absolute;
-    top: -4px;
-    right: 6px;
-    background-color: #009444;
-    color: #ffffff;
-    font-size: 0.7rem;
-    font-weight: 800;
-    min-width: 18px;
-    height: 18px;
-    border-radius: 999px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 0 5px;
-    border: 2px solid #ffffff;
-}
 /* =========================================================
    THÈME SOMBRE GLOBAL COMPLET (TOUTES PAGES + CONTENEURS)
    ========================================================= */
@@ -1017,7 +841,6 @@ body.dark-theme {
     color: #ffffff !important;
 }
 
-/* Barre du haut et barre des catégories */
 body.dark-theme header.navbar,
 body.dark-theme .navbar,
 body.dark-theme .categories-bar {
@@ -1025,7 +848,16 @@ body.dark-theme .categories-bar {
     border-bottom: 1px solid #2a3630 !important;
 }
 
-/* Tous les grands blocs blancs (Accueil, Déposer, Messagerie, Compte, Détail) */
+body.dark-theme header img[src*="logo"],
+body.dark-theme .navbar img[src*="logo"],
+body.dark-theme .logo img {
+    background: transparent !important;
+    padding: 0 !important;
+    filter: invert(1) hue-rotate(180deg) brightness(1.15) !important;
+    mix-blend-mode: lighten !important;
+}
+
+/* Tous les grands blocs blancs */
 body.dark-theme .card-box,
 body.dark-theme .settings-group-card,
 body.dark-theme .lbc-card,
@@ -1041,7 +873,17 @@ body.dark-theme .saved-searches-box,
 body.dark-theme .recent-searches,
 body.dark-theme .pay-card,
 body.dark-theme .detail-card,
-body.dark-theme .seller-box {
+body.dark-theme .seller-box,
+body.dark-theme main,
+body.dark-theme main > div,
+body.dark-theme aside,
+body.dark-theme section,
+body.dark-theme form,
+body.dark-theme [class*="card"],
+body.dark-theme [class*="box"],
+body.dark-theme [class*="sidebar"],
+body.dark-theme [class*="panel"],
+body.dark-theme [class*="wrapper"] > div {
     background-color: #1b2420 !important;
     border-color: #2d3b34 !important;
     color: #ffffff !important;
@@ -1049,7 +891,10 @@ body.dark-theme .seller-box {
 
 /* Onglets non-actifs de la barre latérale Mon Compte */
 body.dark-theme .compte-sidebar button:not(.active),
-body.dark-theme .tab-btn:not(.active) {
+body.dark-theme .tab-btn:not(.active),
+body.dark-theme .compte-sidebar a,
+body.dark-theme .compte-sidebar li,
+body.dark-theme .compte-sidebar button {
     background-color: transparent !important;
     color: #e2e8f0 !important;
 }
@@ -1059,7 +904,7 @@ body.dark-theme .tab-btn:hover:not(.active) {
     background-color: #24302a !important;
 }
 
-/* Textes, titres et liens en blanc pur */
+/* Textes, titres et liens */
 body.dark-theme header.navbar a,
 body.dark-theme header.navbar span,
 body.dark-theme .categories-bar a,
@@ -1077,14 +922,19 @@ body.dark-theme a {
     color: #ffffff !important;
 }
 
-/* Sous-textes et descriptions lisibles */
 body.dark-theme p,
 body.dark-theme small,
 body.dark-theme .lbc-location {
     color: #cbd5e1 !important;
 }
 
-/* Champs de saisie (inputs, selects, textareas) */
+body.dark-theme section a,
+body.dark-theme .section-header a,
+body.dark-theme .voir-plus {
+    color: #4ade80 !important;
+}
+
+/* Champs de saisie */
 body.dark-theme input[type="text"],
 body.dark-theme input[type="password"],
 body.dark-theme input[type="tel"],
@@ -1101,23 +951,8 @@ body.dark-theme input::placeholder,
 body.dark-theme textarea::placeholder {
     color: #94a3b8 !important;
 }
-/* Forcer tous les grands conteneurs blancs (main, aside, sections) en mode sombre */
-body.dark-theme main,
-body.dark-theme main > div,
-body.dark-theme aside,
-body.dark-theme section,
-body.dark-theme form,
-body.dark-theme [class*="card"],
-body.dark-theme [class*="box"],
-body.dark-theme [class*="sidebar"],
-body.dark-theme [class*="panel"],
-body.dark-theme [class*="wrapper"] > div {
-    background-color: #1b2420 !important;
-    border-color: #2d3b34 !important;
-    color: #ffffff !important;
-}
 
-/* Garder les images, boutons verts et badges intacts */
+/* Boutons verts, carré [+] et badges */
 body.dark-theme .btn-deposer,
 body.dark-theme button[style*="#009444"],
 body.dark-theme .active {
@@ -1125,117 +960,111 @@ body.dark-theme .active {
     color: #ffffff !important;
 }
 
-/* Badge GNF dans le formulaire déposer */
+html body #globalBtnDeposer .plus-box,
+html body .btn-deposer .plus-box,
+html body .plus-box,
+header .plus-box,
+.navbar .plus-box {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 18px !important;
+    height: 18px !important;
+    background: transparent !important;
+    color: #ffffff !important;
+    border: 1.5px solid #ffffff !important;
+    border-radius: 4px !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    margin-right: 4px !important;
+}
+
 body.dark-theme span[style*="background"] {
     background-color: #222d28 !important;
     color: #ffffff !important;
 }
-/* 1. Corriger les liens du menu de gauche sur la page Compte */
-body.dark-theme .compte-sidebar a,
-body.dark-theme .compte-sidebar li,
-body.dark-theme .compte-sidebar button {
-  color: #e0e0e0 !important;
-}
 
-/* 2. Corriger la carte profil Monkey D_L (fond blanc) et ses sous-éléments */
 body.dark-theme .profile-banner-card,
 body.dark-theme .profile-banner-card > div,
 body.dark-theme .profile-info-box {
-  background-color: #1b2420 !important;
-  color: #ffffff !important;
+    background-color: #1b2420 !important;
+    color: #ffffff !important;
 }
 
-/* Corriger les petits badges blancs (Abonnés, Abonnements, Avis) */
 body.dark-theme .profile-banner-card span,
 body.dark-theme .profile-banner-card .stat-badge,
 body.dark-theme .profile-banner-card button {
-  background-color: #26332d !important;
-  color: #ffffff !important;
-  border: 1px solid #3a4d44 !important;
+    background-color: #26332d !important;
+    color: #ffffff !important;
+    border: 1px solid #3a4d44 !important;
 }
 
-/* 3. Corriger le lien "Voir plus d'annonces" à droite des catégories */
-body.dark-theme section a,
-body.dark-theme .section-header a,
-body.dark-theme .voir-plus {
-  color: #4ade80 !important; /* Vert clair bien lisible */
-}
-/* Mode clair : logo normal */
-header img[src*="logo"],
-.navbar img[src*="logo"],
-.logo img {
-  transition: all 0.2s ease;
-}
-
-/* Mode sombre : supprimer le fond blanc et passer le texte noir en blanc */
-body.dark-theme header img[src*="logo"],
-body.dark-theme .navbar img[src*="logo"],
-body.dark-theme .logo img {
-  background: transparent !important;
-  padding: 0 !important;
-  filter: invert(1) hue-rotate(180deg) brightness(1.15) !important;
-  mix-blend-mode: lighten !important;
-}
 /* Garder le rond du cœur blanc et le cœur vert en mode clair comme en mode sombre */
 body.dark-theme .lbc-fav-btn,
 body.dark-theme .lbc-fav-btn.active {
-  background-color: #ffffff !important;
-  color: #111827 !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
 }
+
 body.dark-theme .lbc-fav-btn.active svg {
-  fill: #009444 !important;
-  stroke: #009444 !important;
+    fill: #009444 !important;
+    stroke: #009444 !important;
 }
-header .plus-box,
-.navbar .plus-box,
-.btn-deposer .plus-box {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 18px !important;
-  height: 18px !important;
-  border: 1.5px solid #ffffff !important;
-  border-radius: 4px !important;
-  margin-right: 4px !important;
+
+/* =========================================================
+   MENU DÉROULANT : CADRES ENTOURÉS & SURVOL (CLAIR + SOMBRE)
+   ========================================================= */
+
+/* 1. Supprimer uniquement la bordure autour de l'avatar déclencheur */
+header #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger,
+.navbar #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
 }
-/* Forcer le carré blanc [+] sur toutes les pages (accueil et sous-pages) */
-html body #globalBtnDeposer .plus-box,
-html body .btn-deposer .plus-box,
-html body .plus-box {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 18px !important;
-  height: 18px !important;
-  background: transparent !important;
-  color: #ffffff !important;
-  border: 1.5px solid #ffffff !important;
-  border-radius: 4px !important;
-  font-size: 13px !important;
-  line-height: 1 !important;
-  margin-right: 4px !important;
+
+/* 2. Bordures des cartes du menu déroulant (Mode Sombre) */
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-user-card,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-wallet-card,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-activity-btn,
+body.dark-theme .profile-dropdown-menu .dd-user-card,
+body.dark-theme .profile-dropdown-menu .dd-wallet-card,
+body.dark-theme .profile-dropdown-menu .dd-activity-btn {
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-radius: 12px !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
 }
-/* Supprimer définitivement toute bordure autour de l'avatar dans la barre du haut */
-header #globalAccountSlot,
-header #globalAccountSlot *,
-.navbar #globalAccountSlot,
-.navbar #globalAccountSlot * {
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
+
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-wallet-card,
+body.dark-theme .profile-dropdown-menu .dd-wallet-card {
+    border-left: 5px solid #009444 !important;
 }
-/* Remplacez .votre-classe-carte par la vraie classe de "Annonces" et "Transactions" */
-.votre-classe-carte {
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  transition: all 0.2s ease;
+
+/* 3. Bordures des cartes du menu déroulant (Mode Clair) */
+body:not(.dark-theme) header #globalAccountSlot .profile-dropdown-menu .dd-user-card,
+body:not(.dark-theme) header #globalAccountSlot .profile-dropdown-menu .dd-wallet-card,
+body:not(.dark-theme) header #globalAccountSlot .profile-dropdown-menu .dd-activity-btn,
+body:not(.dark-theme) .profile-dropdown-menu .dd-user-card,
+body:not(.dark-theme) .profile-dropdown-menu .dd-wallet-card,
+body:not(.dark-theme) .profile-dropdown-menu .dd-activity-btn {
+    border: 1px solid #e6e8ea !important;
+    border-radius: 12px !important;
+    background-color: #f8faf9 !important;
 }
-/* 1. MODE CLAIR : fond vert doux + écriture vert foncé bien lisible */
+
+body:not(.dark-theme) header #globalAccountSlot .profile-dropdown-menu .dd-wallet-card,
+body:not(.dark-theme) .profile-dropdown-menu .dd-wallet-card {
+    border-left: 5px solid #009444 !important;
+    background-color: #ffffff !important;
+}
+
+/* 4. Survol Mode Clair : fond vert doux + écriture vert foncé lisible */
 .dd-link:hover,
 .dd-activity-btn:hover,
-.dd-wallet-card:hover {
-  background-color: #dcfce7 !important;
+.dd-wallet-card:hover,
+.dd-user-card:hover {
+    background-color: #dcfce7 !important;
+    border-color: #009444 !important;
 }
 
 .dd-link:hover,
@@ -1243,15 +1072,19 @@ header #globalAccountSlot *,
 .dd-activity-btn:hover,
 .dd-activity-btn:hover *,
 .dd-wallet-card:hover,
-.dd-wallet-card:hover * {
-  color: #15803d !important;
+.dd-wallet-card:hover *,
+.dd-user-card:hover,
+.dd-user-card:hover * {
+    color: #15803d !important;
 }
 
-/* 2. MODE SOMBRE (uniquement via la classe officielle body.dark-theme) */
+/* 5. Survol Mode Sombre : fond vert émeraude translucide + écriture blanche lisible */
 body.dark-theme .dd-link:hover,
 body.dark-theme .dd-activity-btn:hover,
-body.dark-theme .dd-wallet-card:hover {
-  background-color: rgba(25, 169, 86, 0.25) !important;
+body.dark-theme .dd-wallet-card:hover,
+body.dark-theme .dd-user-card:hover {
+    background-color: rgba(25, 169, 86, 0.25) !important;
+    border-color: #19a956 !important;
 }
 
 body.dark-theme .dd-link:hover,
@@ -1259,28 +1092,8 @@ body.dark-theme .dd-link:hover *,
 body.dark-theme .dd-activity-btn:hover,
 body.dark-theme .dd-activity-btn:hover *,
 body.dark-theme .dd-wallet-card:hover,
-body.dark-theme .dd-wallet-card:hover * {
-  color: #ffffff !important;
-}
-/* Bordures des cartes du menu déroulant (identiques à l'accueil sur toutes les pages) */
-.profile-dropdown-menu .dd-user-card,
-.profile-dropdown-menu .dd-wallet-card,
-.profile-dropdown-menu .dd-activity-btn {
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  border-radius: 12px !important;
-  background-color: rgba(255, 255, 255, 0.03) !important;
-}
-
-body:not(.dark-theme) .profile-dropdown-menu .dd-user-card,
-body:not(.dark-theme) .profile-dropdown-menu .dd-wallet-card,
-body:not(.dark-theme) .profile-dropdown-menu .dd-activity-btn {
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
-  background-color: rgba(0, 0, 0, 0.02) !important;
-}
-
-/* Petit effet vert subtil au survol des cartes entourées */
-.profile-dropdown-menu .dd-user-card:hover,
-.profile-dropdown-menu .dd-wallet-card:hover,
-.profile-dropdown-menu .dd-activity-btn:hover {
-  border-color: #19a956 !important;
+body.dark-theme .dd-wallet-card:hover *,
+body.dark-theme .dd-user-card:hover,
+body.dark-theme .dd-user-card:hover * {
+    color: #ffffff !important;
 }
