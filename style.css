@@ -1015,12 +1015,19 @@ body.dark-theme .lbc-fav-btn.active svg {
    MENU DÉROULANT : CADRES ENTOURÉS & SURVOL (CLAIR + SOMBRE)
    ========================================================= */
 
-/* 1. Supprimer uniquement la bordure autour de l'avatar déclencheur */
+/* 1. Cadre carré autour de l'avatar déclencheur dans la barre du haut (identique à l'accueil) */
 header #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger,
 .navbar #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger {
-    border: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    border-radius: 6px !important;
+    padding: 4px 12px !important;
     outline: none !important;
     box-shadow: none !important;
+}
+
+body:not(.dark-theme) header #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger,
+body:not(.dark-theme) .navbar #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger {
+    border: 1px solid #e6e8ea !important;
 }
 
 /* 2. Bordures des cartes du menu déroulant (Mode Sombre) */
@@ -1078,7 +1085,11 @@ body:not(.dark-theme) .profile-dropdown-menu .dd-wallet-card {
     color: #15803d !important;
 }
 
-/* 5. Survol Mode Sombre : fond vert émeraude translucide + écriture blanche lisible */
+/* 5. Survol Mode Sombre : fond vert émeraude translucide + bordure verte (Accueil + Sous-pages) */
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-link:hover,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-activity-btn:hover,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-wallet-card:hover,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-user-card:hover,
 body.dark-theme .dd-link:hover,
 body.dark-theme .dd-activity-btn:hover,
 body.dark-theme .dd-wallet-card:hover,
@@ -1087,6 +1098,14 @@ body.dark-theme .dd-user-card:hover {
     border-color: #19a956 !important;
 }
 
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-link:hover,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-link:hover *,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-activity-btn:hover,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-activity-btn:hover *,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-wallet-card:hover,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-wallet-card:hover *,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-user-card:hover,
+body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-user-card:hover *,
 body.dark-theme .dd-link:hover,
 body.dark-theme .dd-link:hover *,
 body.dark-theme .dd-activity-btn:hover,
