@@ -542,15 +542,13 @@
       mix-blend-mode: lighten !important;
     }
 
-    body.dark-theme header [class*="avatar"],
-    body.dark-theme .navbar [class*="avatar"],
-    body.dark-theme .navbar [class*="photo"],
-    body.dark-theme .profile-banner [class*="upload"],
-    body.dark-theme .profile-banner [class*="photo-box"],
-    body.dark-theme .dashboard-content [class*="avatar"] {
+      body.dark-theme .navbar [class*="photo"],
+      body.dark-theme .profile-banner [class*="upload"],
+      body.dark-theme .profile-banner [class*="photo-box"],
+      body.dark-theme .dashboard-content [class*="avatar"] {
       border: none !important;
       background: transparent !important;
-    }
+      }
 
     body.dark-theme .navbar [class*="drop"],
     body.dark-theme header [class*="drop"],
