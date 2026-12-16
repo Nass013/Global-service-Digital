@@ -1,109 +1,111 @@
 (function injectGlobalNavbar() {
-    const headerEl = document.querySelector('header.navbar');
-    if (!headerEl) return;
+  const headerEl = document.querySelector('header.navbar');
+  if (!headerEl) return;
 
-    const userRaw = localStorage.getItem('gsd_user');
-    let user = null;
-    try { user = userRaw ? JSON.parse(userRaw) : null; } catch (e) { user = null; }
-    const savedUserTheme = JSON.parse(localStorage.getItem('gsd_user'));
-     const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const chosenTheme = savedUserTheme && savedUserTheme.settings && savedUserTheme.settings.theme;
-      if (chosenTheme === 'dark' || (chosenTheme === 'system' && sysDark)) {
-        document.body.classList.add('dark-theme');
+  const userRaw = localStorage.getItem('gsd_user');
+  let user = null;
+  try { user = userRaw ? JSON.parse(userRaw) : null; } catch (e) { user = null; }
+  const savedUserTheme = JSON.parse(localStorage.getItem('gsd_user'));
+  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const chosenTheme = savedUserTheme && savedUserTheme.settings && savedUserTheme.settings.theme;
+  if (chosenTheme === 'dark' || (chosenTheme === 'system' && sysDark)) {
+    document.body.classList.add('dark-theme');
   }
-    // Injecter le HTML complet de la barre (adapté aux sous-dossiers ../ )
-    headerEl.innerHTML = `
-        <div class="navbar-top">
-            <a href="../index.html" class="logo" title="Accueil Global Service Digital">
-                <img src="../images/logo.png" alt="Logo Global Service Digital">
-            </a>
 
-            <a href="../annonce/deposer.html" class="btn-deposer" id="globalBtnDeposer">
-                <span class="gsd-plus-square">+</span> Déposer une annonce
-            </a>
-            <form class="search-bar" id="globalSearchForm">
-                <input type="text" id="globalSearchInput" placeholder="Rechercher sur Global Service Digital" aria-label="Rechercher">
-                <button type="submit" class="search-btn" aria-label="Lancer la recherche">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                </button>
-            </form>
+  // Injecter le HTML complet de la barre (adapté aux sous-dossiers ../)
+  headerEl.innerHTML = `
+    <div class="navbar-top">
+      <a href="../index.html" class="logo" title="Accueil Global Service Digital">
+        <img src="../images/logo.png" alt="Logo Global Service Digital">
+      </a>
 
-            <nav class="user-actions">
-                <a href="../recherche/recherche.html" class="action-item global-protected">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                    </svg>
-                    <span>Mes recherches</span>
-                </a>
+      <a href="../annonce/deposer.html" class="btn-deposer" id="globalBtnDeposer">
+        <span class="gsd-plus-square">+</span> Déposer une annonce
+      </a>
 
-                <a href="../favoris/favoris.html" class="action-item global-protected">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                    <span>Favoris</span>
-                    <span class="fav-count-badge"></span>
-                </a>
+      <form class="search-bar" id="globalSearchForm">
+        <input type="text" id="globalSearchInput" placeholder="Rechercher sur Global Service Digital" aria-label="Rechercher">
+        <button type="submit" class="search-btn" aria-label="Lancer la recherche">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </form>
 
-                <a href="../message/message.html" class="action-item global-protected">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    <span>Messages</span><span class="msg-unread-badge"></span>
-                </a>
+      <nav class="user-actions">
+        <a href="../recherche/recherche.html" class="action-item global-protected">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Mes recherches</span>
+        </a>
 
-                <div id="globalAccountSlot"></div>
-            </nav>
-        </div>
+        <a href="../favoris/favoris.html" class="action-item global-protected">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Favoris</span>
+          <span class="fav-count-badge"></span>
+        </a>
 
-        <nav class="categories-nav" aria-label="Catégories">
-            <ul>
-                <li><a href="../index.html?cat=Immobilier">Immobilier</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html?cat=Véhicules">Véhicules</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html?cat=Matériel pro">Matériel pro</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html?cat=Emploi">Emploi</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html?cat=Mode">Mode</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html?cat=Maison & Jardin">Maison & Jardin</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html?cat=Famille">Famille</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html?cat=Électronique">Électronique</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html?cat=Loisirs">Loisirs</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html?cat=Autres">Autres</a></li>
-                <li class="dot">·</li>
-                <li><a href="../index.html" class="bons-plans">Bons plans !</a></li>
-            </ul>
-        </nav>
-    `;
+        <a href="../message/message.html" class="action-item global-protected">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Messages</span><span class="msg-unread-badge"></span>
+        </a>
 
-    // Protection visiteur
-    function goLogin(e) {
-        if (e) e.preventDefault();
-        window.location.href = '../page%20connexion/login.html';
-    }
+        <div id="globalAccountSlot"></div>
+      </nav>
+    </div>
 
-    document.getElementById('globalBtnDeposer').addEventListener('click', (e) => {
-        if (!user) goLogin(e);
+    <nav class="categories-nav" aria-label="Catégories">
+      <ul>
+        <li><a href="../index.html?cat=Immobilier">Immobilier</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html?cat=Véhicules">Véhicules</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html?cat=Matériel pro">Matériel pro</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html?cat=Emploi">Emploi</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html?cat=Mode">Mode</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html?cat=Maison & Jardin">Maison & Jardin</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html?cat=Famille">Famille</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html?cat=Électronique">Électronique</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html?cat=Loisirs">Loisirs</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html?cat=Autres">Autres</a></li>
+        <li class="dot">•</li>
+        <li><a href="../index.html" class="bons-plans">Bons plans !</a></li>
+      </ul>
+    </nav>
+  `;
+
+  // Protection visiteur
+  function goLogin(e) {
+    if (e) e.preventDefault();
+    window.location.href = '../page%20connexion/login.html';
+  }
+
+  document.getElementById('globalBtnDeposer').addEventListener('click', (e) => {
+    if (!user) goLogin(e);
+  });
+
+  document.querySelectorAll('.global-protected').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (!user) goLogin(e);
     });
+  });
 
-    document.querySelectorAll('.global-protected').forEach(el => {
-        el.addEventListener('click', (e) => {
-            if (!user) goLogin(e);
-        });
-    });
-
-    // Recherche depuis n'importe quelle page -> renvoie vers l'accueil avec le mot-clé
-    document.getElementById('globalSearchForm').addEventListener('submit', (e) => {
+  // Recherche depuis n'importe quelle page -> sauvegarde et renvoie vers l'accueil avec le mot-clé
+  document.getElementById('globalSearchForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = document.getElementById('globalSearchInput').value.trim();
     if (q) {
@@ -116,16 +118,15 @@
         lieu: '',
         prixMax: '',
         alerte: true,
-        url: `../index.html?q=${encodeURIComponent(q)}`
+        url: '../index.html?q=' + encodeURIComponent(q)
       });
       localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
       window.location.href = '../index.html?q=' + encodeURIComponent(q);
     }
   });
 
-
-    // Avatar connecté ou bouton Se connecter
-    const slot = document.getElementById('globalAccountSlot');
+  // Avatar connecté ou bouton Se connecter (Version 1 complète avec cadres et Mes projets)
+  const slot = document.getElementById('globalAccountSlot');
   if (user) {
     const first = user.firstName || 'Membre';
     const last = user.lastName || '';
@@ -134,7 +135,7 @@
 
     slot.innerHTML = `
       <div class="profile-dropdown-wrapper">
-        <a href="#" class="action-item profile-trigger" onclick="event.preventDefault()">
+        <a href="#" class="action-item profile-trigger">
           <span class="online-dot"></span>
           <div class="nav-avatar-circle">${avatar}</div>
         </a>
@@ -202,63 +203,64 @@
       </div>
     `;
 
+    slot.querySelector('.profile-trigger').addEventListener('click', e => e.preventDefault());
+    document.getElementById('globalLogoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('gsd_user');
+      window.location.href = '../index.html';
+    });
+  } else {
+    slot.innerHTML = `
+      <a href="../page%20connexion/login.html" class="action-item">
+        <span>Se connecter</span>
+      </a>
+    `;
+  }
+
+  // Afficher le compteur de messages reçus non lus
+  if (user) {
+    const key = 'gsd_chats_' + (user.email || user.firstName);
+    const chats = JSON.parse(localStorage.getItem(key)) || [];
+    const unreadTotal = chats.reduce((sum, c) => sum + (c.unread || 0), 0);
+    document.querySelectorAll('.msg-unread-badge').forEach(b => {
+      if (unreadTotal > 0) {
+        b.textContent = unreadTotal;
+        b.style.display = 'flex';
+      }
+    });
+  }
+
+  // Mise à jour de la présence en temps réel
+  if (user) {
+    const pseudoPresence = user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName;
+    const updateMyPresence = () => {
+      const pres = JSON.parse(localStorage.getItem('gsd_presence')) || {};
+      pres[pseudoPresence] = { online: true, lastSeen: Date.now() };
+      localStorage.setItem('gsd_presence', JSON.stringify(pres));
+    };
+    updateMyPresence();
+    setInterval(updateMyPresence, 10000);
+
     const logoutBtn = document.getElementById('globalLogoutBtn');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', () => {
-        localStorage.removeItem('gsd_user');
-        window.location.href = '../index.html';
+        const pres = JSON.parse(localStorage.getItem('gsd_presence')) || {};
+        pres[pseudoPresence] = { online: false, lastSeen: Date.now() };
+        localStorage.setItem('gsd_presence', JSON.stringify(pres));
       });
-    } else {
-        slot.innerHTML = `
-            <a href="../page%20connexion/login.html" class="action-item">
-                <span>Se connecter</span>
-            </a>
-        `;
     }
-        // Afficher le compteur de messages reçus non lus
-    if (user) {
-        const key = 'gsd_chats_' + (user.email || user.firstName);
-        const chats = JSON.parse(localStorage.getItem(key)) || [];
-        const unreadTotal = chats.reduce((sum, c) => sum + (c.unread || 0), 0);
-        document.querySelectorAll('.msg-unread-badge').forEach(b => {
-            if (unreadTotal > 0) {
-                b.textContent = unreadTotal;
-                b.style.display = 'flex';
-            }
-        });
-    }
-        // Mise à jour de la présence en temps réel
-    if (user) {
-        const pseudoPresence = user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName;
-        const updateMyPresence = () => {
-            const pres = JSON.parse(localStorage.getItem('gsd_presence')) || {};
-            pres[pseudoPresence] = { online: true, lastSeen: Date.now() };
-            localStorage.setItem('gsd_presence', JSON.stringify(pres));
-        };
-        updateMyPresence();
-        setInterval(updateMyPresence, 10000);
+  }
 
-        const logoutBtn = document.getElementById('globalLogoutBtn');
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', () => {
-                const pres = JSON.parse(localStorage.getItem('gsd_presence')) || {};
-                pres[pseudoPresence] = { online: false, lastSeen: Date.now() };
-                localStorage.setItem('gsd_presence', JSON.stringify(pres));
-            });
-        }
-    }
-     window.updateTopNavBadges = function () {
+  window.updateTopNavBadges = function () {
     const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
     document.querySelectorAll('.fav-count-badge').forEach(b => {
       b.textContent = favs.length;
       if (favs.length > 0) {
-        b.style.cssText = 'display:flex !important; position:absolute; top:-4px; right:6px; min-width:18px; height:18px; border-radius:999px; background:#ef4444; color:#fff; font-size:11px; font-weight:700; align-items:center; justify-content:center; padding:0 4px; z-index:20;';
+        b.style.cssText = 'display:flex !important; position:absolute; top:-4px; right:6px; min-width:18px; height:18px; border-radius:999px; background:#ef4444; color:#fff; font-size:11px; font-weight:700; align-items:center; justify-content:center; padding:0 5px; z-index:10;';
         if (b.parentElement) b.parentElement.style.position = 'relative';
       } else {
         b.style.display = 'none';
       }
     });
-
 
     if (user) {
       const chatKey = 'gsd_chats_' + (user.email || user.firstName);
@@ -275,11 +277,13 @@
     }
   };
   window.updateTopNavBadges();
+
   // Appliquer le thème sombre globalement sur toutes les pages
   if (user && user.settings && user.settings.theme === 'dark') {
     document.body.classList.add('dark-theme');
   }
-    // 2. Injecter les correctifs CSS prioritaires pour le mode sombre sur tout le site
+
+  // Injecter les correctifs CSS prioritaires pour le mode sombre sur tout le site
   const darkFixStyle = document.createElement('style');
   darkFixStyle.textContent = `
     /* 1. Textes généraux lisibles */
@@ -338,7 +342,7 @@
       border-color: #2d3b34 !important;
     }
 
-       /* 6. Zone d'upload photo uniquement sur la page Déposer une annonce (sans toucher aux favoris) */
+    /* 6. Zone d'upload photo uniquement sur la page Déposer une annonce */
     body.dark-theme #dropZone,
     body.dark-theme #photoDropZone,
     body.dark-theme .upload-area,
@@ -377,8 +381,8 @@
       color: #ffffff !important;
       border: 1px solid #3a4d44 !important;
     }
-    
-      body.dark-theme .plus-box,
+
+    body.dark-theme .plus-box,
     .navbar .plus-box {
       display: inline-flex !important;
       align-items: center !important;
@@ -392,6 +396,7 @@
       font-size: 13px !important;
       line-height: 1 !important;
     }
+
     /* Supprimer définitivement toute bordure autour de l'avatar dans la barre du haut */
     header #globalAccountSlot,
     header #globalAccountSlot *,
@@ -403,14 +408,14 @@
     }
 
     /* 9. Champs de saisie (inputs, textarea, select) */
-    body.dark-theme input, 
-    body.dark-theme textarea, 
+    body.dark-theme input,
+    body.dark-theme textarea,
     body.dark-theme select {
       background-color: #141b18 !important;
       color: #ffffff !important;
       border: 1px solid #3a4d44 !important;
     }
-        /* 1. Battre la priorité #id sur le "+" de "C'est le moment de vendre" */
+
     html body.dark-theme #btnBannerDeposer .plus-box,
     html body.dark-theme button#btnBannerDeposer span.plus-box {
       background: transparent !important;
@@ -420,36 +425,35 @@
       box-shadow: none !important;
     }
 
-    /* 2. Corriger le petit badge blanc du camion (🚚) sous le prix */
     html body.dark-theme section div div span,
     html body.dark-theme [class*="ad-"] span,
     html body.dark-theme [class*="annonce"] span,
     html body.dark-theme [class*="item"] span {
       background-color: transparent !important;
     }
-    /* Si le camion est dans un div ou p avec fond blanc */
+
     html body.dark-theme section [style*="background"],
     html body.dark-theme main section div div > div:not([style*="background-image"]):not([style*="gradient"]) {
       background-color: transparent !important;
     }
 
-    /* 3. Rendre "Voir plus d'annonces" (à droite des titres) visible */
     html body.dark-theme .home-block a,
     html body.dark-theme .home-block button:not(.fav-btn),
     html body.dark-theme .home-block span {
       color: #4ade80 !important;
     }
+
     html body.dark-theme .home-block article *,
     html body.dark-theme .home-block [class*="card"] * {
       color: #e2e8f0 !important;
     }
-/* 1. Badge camion "Livraison disponible" sur l'accueil */
-body.dark-theme .lbc-delivery-tag {
-  background-color: #26332d !important;
-  color: #e2e8f0 !important;
-  border: 1px solid #3a4d44 !important;
-}
-    /* Barre de recherche sans rectangle intérieur en mode sombre */
+
+    body.dark-theme .lbc-delivery-tag {
+      background-color: #26332d !important;
+      color: #e2e8f0 !important;
+      border: 1px solid #3a4d44 !important;
+    }
+
     body.dark-theme .search-box input,
     body.dark-theme .search-bar input,
     body.dark-theme header input {
@@ -458,17 +462,6 @@ body.dark-theme .lbc-delivery-tag {
       box-shadow: none !important;
     }
 
-     /* Afficher le badge Favoris (.fav-count-badge) et Messages en vert */
-    body.dark-theme .fav-count-badge,
-    body.dark-theme .msg-unread-badge {
-      background-color: #ef4444 !important;
-      color: #ffffff !important;
-      border: none !important;
-    }
-    /* Afficher et positionner le badge Favoris (.fav-count-badge) et Messages en rouge vif */
-    body.dark-theme .action-item {
-      position: relative !important;
-    }
     body.dark-theme .fav-count-badge,
     body.dark-theme .msg-unread-badge {
       position: absolute !important;
@@ -487,7 +480,6 @@ body.dark-theme .lbc-delivery-tag {
       z-index: 10 !important;
     }
 
-    /* Enlever le rectangle intérieur dans la barre de recherche sur toutes les pages */
     html body.dark-theme header input,
     html body.dark-theme nav input,
     html body.dark-theme [class*="search"] input {
@@ -497,9 +489,7 @@ body.dark-theme .lbc-delivery-tag {
       background-color: transparent !important;
       box-shadow: none !important;
     }
-    /* ... tes règles CSS existantes juste au-dessus ... */
 
-    /* Encadré "Confidentialité garantie" sur la page Déposer une annonce */
     body.dark-theme [class*="privacy"],
     body.dark-theme [class*="confidential"],
     body.dark-theme [class*="info-box"],
@@ -512,20 +502,20 @@ body.dark-theme .lbc-delivery-tag {
       color: #e2e8f0 !important;
       border: 1px solid #2d3b34 !important;
     }
+
     body.dark-theme form div[style*="background"] strong,
     body.dark-theme form div[style*="background"] b,
     body.dark-theme [class*="privacy"] strong,
     body.dark-theme [class*="info-box"] strong {
       color: #4ade80 !important;
     }
-     /* Mode clair : logo normal */
+
     header img[src*="logo"],
     .navbar img[src*="logo"],
     .logo img {
       transition: all 0.2s ease;
     }
 
-    /* Mode sombre : supprimer le fond blanc et passer le texte noir en blanc */
     body.dark-theme header img[src*="logo"],
     body.dark-theme .navbar img[src*="logo"],
     body.dark-theme .logo img {
@@ -535,7 +525,6 @@ body.dark-theme .lbc-delivery-tag {
       mix-blend-mode: lighten !important;
     }
 
-    /* Retirer uniquement la bordure pointillée autour de l'avatar sans rendre le menu transparent */
     body.dark-theme header [class*="avatar"],
     body.dark-theme .navbar [class*="avatar"],
     body.dark-theme .navbar [class*="photo"],
@@ -546,19 +535,19 @@ body.dark-theme .lbc-delivery-tag {
       background: transparent !important;
     }
 
-        /* Redonner son vrai fond sombre au menu déroulant qui s'ouvre quand on clique sur Compte */
-        body.dark-theme .navbar [class*="drop"],
-        body.dark-theme header [class*="drop"],
-        body.dark-theme .user-dropdown,
-        body.dark-theme .profile-dropdown {
-          background-color: #1b2420 !important;
-          background: #1b2420 !important;
-          border: 1px solid #2d3b34 !important;
-          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+    body.dark-theme .navbar [class*="drop"],
+    body.dark-theme header [class*="drop"],
+    body.dark-theme .user-dropdown,
+    body.dark-theme .profile-dropdown {
+      background-color: #1b2420 !important;
+      background: #1b2420 !important;
+      border: 1px solid #2d3b34 !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
     }
-        header .plus-box,
-        .navbar .plus-box,
-        .btn-deposer .plus-box {
+
+    header .plus-box,
+    .navbar .plus-box,
+    .btn-deposer .plus-box {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -566,9 +555,11 @@ body.dark-theme .lbc-delivery-tag {
       height: 18px !important;
       border: 1.5px solid #ffffff !important;
       border-radius: 4px !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
       margin-right: 4px !important;
     }
-    /* Retirer le cadre carré autour de l'avatar en haut à droite */
+
     body.dark-theme #globalAccountSlot,
     body.dark-theme #globalAccountSlot > button,
     body.dark-theme #globalAccountSlot > a,
@@ -578,14 +569,12 @@ body.dark-theme .lbc-delivery-tag {
       background: transparent !important;
       box-shadow: none !important;
     }
-
-    
   `;
   document.head.appendChild(darkFixStyle);
 
   window.updateTopNavBadges();
 
-  // Mettre à jour et synchroniser le compteur Favoris automatiquement (0 = caché, >0 = affiché)
+  // Mettre à jour et synchroniser le compteur Favoris automatiquement
   window.refreshFavBadge = function () {
     const favsList = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
     document.querySelectorAll('.fav-count-badge').forEach(badge => {
@@ -614,6 +603,7 @@ body.dark-theme .lbc-delivery-tag {
       }
     });
   };
+
   // Forcer en JS pur les 2 éléments qui résistent sur l'accueil
   if (document.body.classList.contains('dark-theme')) {
     const fixerAccueil = () => {
@@ -631,8 +621,9 @@ body.dark-theme .lbc-delivery-tag {
       });
     };
     fixerAccueil();
-    setTimeout(fixerAccueil, 400); // Au cas où app.js charge les cartes un peu après
+    setTimeout(fixerAccueil, 400);
   }
+
   // Synchroniser le thème (clair, sombre ou appareil) y compris au retour arrière (pageshow)
   function applyGlobalTheme() {
     const u = JSON.parse(localStorage.getItem('gsd_user'));
@@ -647,44 +638,5 @@ body.dark-theme .lbc-delivery-tag {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyGlobalTheme);
   }
 
-   // Exécuter au chargement + intercepter chaque sauvegarde dans localStorage en temps réel
-  window.refreshFavBadge();
-  const originalSetItem = localStorage.setItem;
-  localStorage.setItem = function (key, value) {
-    originalSetItem.apply(this, arguments);
-    if (key === 'gsd_favorites') {
-      window.refreshFavBadge();
-    }
-  };
   window.addEventListener('storage', window.refreshFavBadge);
-document.addEventListener('DOMContentLoaded', () => {
-  const searchForm = document.getElementById('globalSearchForm');
-  const searchInput = document.getElementById('globalSearchInput');
-
-  if (searchForm && searchInput) {
-    searchForm.addEventListener('submit', () => {
-      const motCle = searchInput.value.trim();
-      if (!motCle) return;
-
-      let recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
-
-      // Évite les doublons exacts (insensible à la casse)
-      recherches = recherches.filter(r => r.titre.toLowerCase() !== motCle.toLowerCase());
-
-      recherches.unshift({
-        id: Date.now(),
-        titre: motCle,
-        categorie: '',
-        lieu: '',
-        prixMax: '',
-        alerte: true,
-        url: `../index.html?q=${encodeURIComponent(motCle)}`
-      });
-
-      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
-    });
-  }
-});
-
 })();
-
