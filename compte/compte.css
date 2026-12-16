@@ -327,6 +327,24 @@
     margin-bottom: 16px;
     background-color: #ffffff;
 }
+.notif-saved-search {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.notif-saved-search:hover {
+  border-color: #009444;
+}
+
+.notif-param-action {
+  color: #009444;
+  font-weight: 700;
+  text-decoration: none;
+}
 
 .settings-toggle-row {
     display: flex;
