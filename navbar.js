@@ -530,8 +530,19 @@ body.dark-theme .lbc-delivery-tag {
       background: transparent !important;
       box-shadow: none !important;
     }
-
-
+    /* 1. Survol en MODE CLAIR (comme sur votre 2ème photo) */
+    .votre-classe-lien:hover {
+      background-color: #dcfce7; /* Vert pastel doux */
+      color: #15803d;            /* Texte vert foncé bien lisible */
+    }
+    
+    /* 2. Survol en MODE SOMBRE (remplacez body.dark-mode par votre vraie classe sombre) */
+    body.dark-mode .votre-classe-lien:hover,
+    [data-theme="dark"] .votre-classe-lien:hover {
+      background-color: rgba(25, 169, 86, 0.22); /* Fond vert émeraude translucide */
+      color: #4ade80;                            /* Texte vert fluo/clair bien visible */
+    }
+    
   `;
   document.head.appendChild(darkFixStyle);
 
