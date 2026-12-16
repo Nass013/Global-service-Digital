@@ -1015,20 +1015,17 @@ body.dark-theme .lbc-fav-btn.active svg {
    MENU DÉROULANT : CADRES ENTOURÉS & SURVOL (CLAIR + SOMBRE)
    ========================================================= */
 
-/* 1. Cadre carré autour de l'avatar déclencheur dans la barre du haut (identique à l'accueil) */
+/* 1. Supprimer définitivement toute bordure carrée autour de l'avatar en haut à droite */
 header #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger,
-.navbar #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger {
-    border: 1px solid rgba(255, 255, 255, 0.25) !important;
-    border-radius: 6px !important;
-    padding: 4px 12px !important;
+.navbar #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger,
+header .profile-dropdown-wrapper > .profile-trigger,
+.navbar .profile-dropdown-wrapper > .profile-trigger {
+    border: none !important;
     outline: none !important;
     box-shadow: none !important;
+    background: transparent !important;
 }
 
-body:not(.dark-theme) header #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger,
-body:not(.dark-theme) .navbar #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger {
-    border: 1px solid #e6e8ea !important;
-}
 
 /* 2. Bordures des cartes du menu déroulant (Mode Sombre) */
 body.dark-theme header #globalAccountSlot .profile-dropdown-menu .dd-user-card,
