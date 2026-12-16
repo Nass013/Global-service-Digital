@@ -392,5 +392,30 @@ refreshHomeBadges();
     if (key === 'gsd_favorites') syncFromStorage();
   };
   window.addEventListener('pageshow', syncFromStorage);
+    function sauvegarderRechercheActuelle(motCle, categorie, lieu, prixMax) {
+  const recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+
+  // Construit l'URL réelle avec les paramètres de recherche
+  const params = new URLSearchParams();
+  if (motCle) params.set('q', motCle);
+  if (categorie) params.set('cat', categorie);
+  if (lieu) params.set('lieu', lieu);
+  if (prixMax) params.set('max', prixMax);
+
+  const nouvelleRecherche = {
+    id: Date.now(),
+    titre: motCle || categorie || 'Recherche personnalisée',
+    categorie: categorie || '',
+    lieu: lieu || '',
+    prixMax: prixMax || '',
+    alerte: true,
+    url: `../index.html?${params.toString()}`
+  };
+
+  recherches.unshift(nouvelleRecherche);
+  localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
+  alert('Recherche sauvegardée avec succès !');
+}
+
     
 })();
