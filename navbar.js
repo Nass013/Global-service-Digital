@@ -506,8 +506,6 @@
       background-color: transparent !important;
       box-shadow: none !important;
     }
-
-    body.dark-theme [class*="privacy"],
     body.dark-theme [class*="confidential"],
     body.dark-theme [class*="info-box"],
     body.dark-theme [class*="alert"],
