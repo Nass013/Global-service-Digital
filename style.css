@@ -1015,15 +1015,18 @@ body.dark-theme .lbc-fav-btn.active svg {
    MENU DÉROULANT : CADRES ENTOURÉS & SURVOL (CLAIR + SOMBRE)
    ========================================================= */
 
-/* 1. Supprimer définitivement toute bordure carrée autour de l'avatar en haut à droite */
-header #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger,
-.navbar #globalAccountSlot > .profile-dropdown-wrapper > .profile-trigger,
-header .profile-dropdown-wrapper > .profile-trigger,
-.navbar .profile-dropdown-wrapper > .profile-trigger {
+/* 1. Supprimer définitivement tout carré autour de l'avatar en haut à droite */
+body.dark-theme .profile-dropdown-wrapper,
+body.dark-theme .profile-dropdown-wrapper > a.profile-trigger,
+body.dark-theme #globalAccountSlot,
+body.dark-theme #globalAccountSlot > .profile-dropdown-wrapper,
+.profile-dropdown-wrapper,
+.profile-trigger {
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
     background: transparent !important;
+    background-color: transparent !important;
 }
 
 
