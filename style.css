@@ -1231,7 +1231,13 @@ header #globalAccountSlot *,
   color: #ffffff;
   transition: all 0.2s ease;
 }
-/* Mode clair : force tout le texte interne en vert foncé au survol */
+/* 1. MODE CLAIR : fond vert doux + écriture vert foncé bien lisible */
+.dd-link:hover,
+.dd-activity-btn:hover,
+.dd-wallet-card:hover {
+  background-color: #dcfce7 !important;
+}
+
 .dd-link:hover,
 .dd-link:hover *,
 .dd-activity-btn:hover,
@@ -1241,40 +1247,18 @@ header #globalAccountSlot *,
   color: #15803d !important;
 }
 
-/* Mode sombre : force tout le texte interne en blanc (ou vert fluo #4ade80) au survol */
-body.dark-mode .dd-link:hover,
-body.dark-mode .dd-link:hover *,
-body.dark-mode .dd-activity-btn:hover,
-body.dark-mode .dd-activity-btn:hover *,
-body.dark-mode .dd-wallet-card:hover,
-body.dark-mode .dd-wallet-card:hover *,
-[data-theme="dark"] .dd-link:hover,
-[data-theme="dark"] .dd-link:hover *,
-[data-theme="dark"] .dd-activity-btn:hover,
-[data-theme="dark"] .dd-activity-btn:hover *,
-[data-theme="dark"] .dd-wallet-card:hover,
-[data-theme="dark"] .dd-wallet-card:hover *,
-html.dark .dd-link:hover,
-html.dark .dd-link:hover *,
-html.dark .dd-activity-btn:hover,
-html.dark .dd-activity-btn:hover *,
-html.dark .dd-wallet-card:hover,
-html.dark .dd-wallet-card:hover * {
-  color: #ffffff !important;
+/* 2. MODE SOMBRE (uniquement via la classe officielle body.dark-theme) */
+body.dark-theme .dd-link:hover,
+body.dark-theme .dd-activity-btn:hover,
+body.dark-theme .dd-wallet-card:hover {
+  background-color: rgba(25, 169, 86, 0.25) !important;
 }
-@media (prefers-color-scheme: dark) {
-  .dd-link:hover,
-  .dd-activity-btn:hover,
-  .dd-wallet-card:hover {
-    background-color: rgba(25, 169, 86, 0.25) !important;
-  }
 
-  .dd-link:hover,
-  .dd-link:hover *,
-  .dd-activity-btn:hover,
-  .dd-activity-btn:hover *,
-  .dd-wallet-card:hover,
-  .dd-wallet-card:hover * {
-    color: #ffffff !important;
-  }
+body.dark-theme .dd-link:hover,
+body.dark-theme .dd-link:hover *,
+body.dark-theme .dd-activity-btn:hover,
+body.dark-theme .dd-activity-btn:hover *,
+body.dark-theme .dd-wallet-card:hover,
+body.dark-theme .dd-wallet-card:hover * {
+  color: #ffffff !important;
 }
