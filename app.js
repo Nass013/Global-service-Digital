@@ -416,6 +416,29 @@ refreshHomeBadges();
   localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
   alert('Recherche sauvegardée avec succès !');
 }
+// Déclenche automatiquement la recherche si un paramètre ?q=... est présent dans l'URL
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const motCleUrl = params.get('q');
 
-    
+  if (motCleUrl) {
+    // Attend un court instant que navbar.js ait injecté #globalSearchInput
+    setTimeout(() => {
+      const searchInput = document.getElementById('globalSearchInput');
+      const searchForm = document.getElementById('globalSearchForm');
+
+      if (searchInput) {
+        searchInput.value = motCleUrl;
+        // Déclenche l'événement 'input' au cas où ton filtre fonctionne en temps réel
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      if (searchForm) {
+        // Déclenche la soumission du formulaire si ton filtre s'active au submit
+        searchForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      }
+    }, 100);
+  }
+});
+   
 })();
