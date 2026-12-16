@@ -104,62 +104,110 @@
 
     // Recherche depuis n'importe quelle page -> renvoie vers l'accueil avec le mot-clé
     document.getElementById('globalSearchForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const q = document.getElementById('globalSearchInput').value.trim();
-        if (q) window.location.href = '../index.html?q=' + encodeURIComponent(q);
-    });
+    e.preventDefault();
+    const q = document.getElementById('globalSearchInput').value.trim();
+    if (q) {
+      let recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+      recherches = recherches.filter(r => r.titre.toLowerCase() !== q.toLowerCase());
+      recherches.unshift({
+        id: Date.now(),
+        titre: q,
+        categorie: '',
+        lieu: '',
+        prixMax: '',
+        alerte: true,
+        url: `../index.html?q=${encodeURIComponent(q)}`
+      });
+      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
+      window.location.href = '../index.html?q=' + encodeURIComponent(q);
+    }
+  });
+
 
     // Avatar connecté ou bouton Se connecter
     const slot = document.getElementById('globalAccountSlot');
-    if (user) {
-        const first = user.firstName || 'Membre';
-        const last = user.lastName || '';
-        const pseudo = last ? first + '_' + last.charAt(0).toUpperCase() : first;
-        const avatar = user.avatarUrl ? '<img src="' + user.avatarUrl + '">' : first.charAt(0).toUpperCase();
+  if (user) {
+    const first = user.firstName || 'Membre';
+    const last = user.lastName || '';
+    const pseudo = last ? first + '_' + last.charAt(0).toUpperCase() : first;
+    const avatar = user.avatarUrl ? '<img src="' + user.avatarUrl + '">' : first.charAt(0).toUpperCase();
 
-        slot.innerHTML = `
-            <div class="profile-dropdown-wrapper">
-                <a href="#" class="action-item profile-trigger">
-                    <span class="online-dot"></span>
-                    <div class="nav-avatar-circle">${avatar}</div>
-                </a>
-                <div class="profile-dropdown-menu">
-                    <a href="../compte/compte.html?tab=profil" class="dd-user-card" style="text-decoration:none;">
-                        <div class="dd-user-left">
-                            <div class="dd-avatar">${avatar}</div>
-                            <div>
-                                <span class="dd-username">${pseudo}</span>
-                                <span class="dd-privacy">🔒 Numéro masqué</span>
-                            </div>
-                        </div>
-                        <span>›</span>
-                    </a>
-                    <a href="../compte/compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none;">
-                        <div>
-                            <span>Porte-monnaie</span>
-                            <strong>${Number(user.balance || 0).toLocaleString('fr-FR')} GNF</strong>
-                            <span>Solde disponible</span>
-                        </div>
-                        <span>›</span>
-                    </a>
-                    <div class="dd-activities-grid">
-                        <a href="../compte/compte.html?tab=annonces" class="dd-activity-btn">📋 <span>Annonces</span></a>
-                        <a href="../compte/compte.html?tab=transactions" class="dd-activity-btn">🪙 <span>Transactions</span></a>
-                    </div>
-                    <div class="dd-section-title">Mon compte</div>
-                    <a href="../compte/compte.html?tab=infos" class="dd-link">🛡️ Mes informations <span>›</span></a>
-                    <a href="../compte/compte.html?tab=parametres" class="dd-link">⚙️ Paramètres <span>›</span></a>
-                    <div class="dd-footer-btns">
-                        <button type="button" class="dd-btn-logout" id="globalLogoutBtn">Me déconnecter</button>
-                    </div>
-                </div>
+    slot.innerHTML = `
+      <div class="profile-dropdown-wrapper">
+        <a href="#" class="action-item profile-trigger" onclick="event.preventDefault()">
+          <span class="online-dot"></span>
+          <div class="nav-avatar-circle">${avatar}</div>
+        </a>
+        <div class="profile-dropdown-menu">
+          <a href="../compte/compte.html?tab=profil" class="dd-user-card" style="text-decoration:none; color:inherit;">
+            <div class="dd-user-left">
+              <div class="dd-avatar">${avatar}</div>
+              <div>
+                <span class="dd-username">${pseudo}</span>
+                <span class="dd-privacy">🔒 Numéro masqué • Voir profil</span>
+              </div>
             </div>
-        `;
-        slot.querySelector('.profile-trigger').addEventListener('click', e => e.preventDefault());
-        document.getElementById('globalLogoutBtn').addEventListener('click', () => {
-            localStorage.removeItem('gsd_user');
-            window.location.href = '../index.html';
-        });
+            <span>›</span>
+          </a>
+
+          <a href="../compte/compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none; color:inherit;">
+            <div>
+              <span>Porte-monnaie</span><br>
+              <strong>${Number(user.balance || 0).toLocaleString('fr-FR')} GNF</strong><br>
+              <small>Solde disponible</small>
+            </div>
+            <span>›</span>
+          </a>
+
+          <div class="dd-activities-grid">
+            <a href="../compte/compte.html?tab=annonces" class="dd-activity-btn">
+              <span>📋</span>
+              <span>Annonces</span>
+            </a>
+            <a href="../compte/compte.html?tab=transactions" class="dd-activity-btn">
+              <span>🪙</span>
+              <span>Transactions</span>
+            </a>
+          </div>
+
+          <div class="dd-section-title">Mes projets</div>
+          <a href="../compte/compte.html?tab=projets" class="dd-link">
+            <div>🚗 Véhicules & Pièces <small>Alertes auto/moto</small></div>
+            <span>›</span>
+          </a>
+          <a href="../compte/compte.html?tab=projets" class="dd-link">
+            <div>📱 Électronique & Tech <small>Recherches tech</small></div>
+            <span>›</span>
+          </a>
+          <a href="../compte/compte.html?tab=projets" class="dd-link">
+            <div>🏪 Boutique & Grossistes <small>Espace pro</small></div>
+            <span>›</span>
+          </a>
+
+          <div class="dd-section-title">Mon compte</div>
+          <a href="../compte/compte.html?tab=infos" class="dd-link">
+            <span>🛡️ Mes informations personnelles</span>
+            <span>›</span>
+          </a>
+          <a href="../compte/compte.html?tab=parametres" class="dd-link">
+            <span>⚙️ Mes paramètres</span>
+            <span>›</span>
+          </a>
+
+          <div class="dd-footer-btns">
+            <button type="button" class="dd-btn-help" onclick="window.location.href='../compte/compte.html?tab=parametres'">💬 Besoin d'aide ?</button>
+            <button type="button" class="dd-btn-logout" id="globalLogoutBtn">Me déconnecter</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const logoutBtn = document.getElementById('globalLogoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('gsd_user');
+        window.location.href = '../index.html';
+      });
     } else {
         slot.innerHTML = `
             <a href="../page%20connexion/login.html" class="action-item">
