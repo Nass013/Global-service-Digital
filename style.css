@@ -1224,3 +1224,28 @@ header #globalAccountSlot *,
   outline: none !important;
   box-shadow: none !important;
 }
+/* Remplacez .votre-classe-carte par la vraie classe de "Annonces" et "Transactions" */
+.votre-classe-carte {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.votre-classe-carte:hover {
+  background-color: rgba(25, 169, 86, 0.18); /* Voile vert assorti à votre logo */
+  border-color: #19a956; /* Bordure verte lumineuse au survol */
+  color: #ffffff; /* Le texte reste blanc et parfaitement lisible */
+  transform: translateY(-2px); /* Petit effet de soulèvement subtil */
+}
+/* Pour le bouton "Besoin d'aide ?" en mode sombre */
+.btn-aide {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.btn-aide:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
