@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Promo - Global Service Digital</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .promo-detail-container {
+      max-width: 920px;
+      margin: 36px auto 80px auto;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    .promo-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #009444;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .promo-main-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #009444;
+      margin-bottom: 24px;
+    }
+
+    .promo-banner-box {
+      width: 100%;
+      height: 330px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #eef5f0;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .promo-banner-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .promo-validity {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .promo-subtitle {
+      font-size: 0.95rem;
+      opacity: 0.85;
+      margin-bottom: 32px;
+    }
+
+    /* Carte coupon en bas (style exact de ta capture) */
+    .coupon-box {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      background: #ffffff;
+      border: 1px solid #e6e8ea;
+      border-radius: 16px;
+      padding: 24px 32px;
+      text-align: left;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .coupon-brand-col {
+      min-width: 140px;
+      text-align: center;
+      border-right: 1px solid #e6e8ea;
+      padding-right: 24px;
+    }
+
+    .coupon-brand-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #009444;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .coupon-brand-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #009444;
+      letter-spacing: 0.8px;
+    }
+
+    .coupon-offer-col {
+      flex: 1;
+    }
+
+    .coupon-offer-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    /* Bouton "Voir le code" avec coin pointillé révélant les 3 dernières lettres */
+    .reveal-code-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 280px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1.5px dashed #009444;
+      background: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .reveal-code-secret {
+      width: 100%;
+      text-align: right;
+      padding-right: 18px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: #111827;
+      letter-spacing: 1px;
+    }
+
+    .reveal-code-cover {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 82%;
+      background: #009444;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      border-top-right-radius: 6px;
+      border-bottom-right-radius: 28px;
+      transition: all 0.25s ease;
+    }
+
+    .reveal-code-wrapper:hover .reveal-code-cover {
+      width: 78%;
+      background: #007a38;
+    }
+
+    .reveal-code-wrapper.revealed .reveal-code-cover {
+      width: 0%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .reveal-code-wrapper.revealed .reveal-code-secret {
+      text-align: center;
+      padding-right: 0;
+      color: #009444;
+    }
+
+    /* Mode Sombre */
+    body.dark-theme .coupon-box {
+      background: #1b2420 !important;
+      border-color: #2d3b34 !important;
+    }
+    body.dark-theme .coupon-brand-col {
+      border-color: #2d3b34 !important;
+    }
+    body.dark-theme .promo-main-title,
+    body.dark-theme .coupon-brand-name,
+    body.dark-theme .coupon-brand-tag {
+      color: #4ade80 !important;
+    }
+    body.dark-theme .reveal-code-wrapper {
+      background: #141b18 !important;
+      border-color: #4ade80 !important;
+    }
+    body.dark-theme .reveal-code-secret {
+      color: #ffffff !important;
+    }
+
+    @media (max-width: 640px) {
+      .promo-banner-box { height: 210px; }
+      .coupon-box { flex-direction: column; text-align: center; padding: 20px; }
+      .coupon-brand-col { border-right: none; border-bottom: 1px solid #e6e8ea; padding-right: 0; padding-bottom: 14px; width: 100%; }
+      .reveal-code-wrapper { width: 100%; max-width: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar"></header>
+
+  <main class="promo-detail-container">
+    <div style="text-align:left;">
+      <a href="bons-plans.html" class="promo-back-link">← Retour aux Bons Plans</a>
+    </div>
+
+    <h1 class="promo-main-title">Les bons codes promos</h1>
+
+    <div class="promo-banner-box">
+      <img id="promoImg" src="../images/accueil/tendance-defis.jpeg" alt="Promotion">
+    </div>
+
+    <p class="promo-validity" id="promoDate">Jusqu'au 25/02/2027</p>
+    <p class="promo-subtitle" id="promoDesc">12% de réduction sur tout le site</p>
+
+    <div class="coupon-box">
+      <div class="coupon-brand-col">
+        <div class="coupon-brand-name" id="promoBrand">MYPROTEIN</div>
+        <div class="coupon-brand-tag">CODE PROMO</div>
+      </div>
+
+      <div class="coupon-offer-col">
+        <div class="coupon-offer-title" id="promoOfferTitle">12% de réduction sur tout le site</div>
+        <div class="reveal-code-wrapper" id="revealBtn" onclick="revelerEtCopier()">
+          <span class="reveal-code-secret" id="promoCodeText">GSD12LOU</span>
+          <span class="reveal-code-cover" id="promoCoverText">Voir le code ↗</span>
+        </div>
+        <div id="copyFeedback" style="font-size:0.8rem; font-weight:700; color:#009444; margin-top:8px; display:none;">
+          ✅ Code copié dans votre presse-papiers !
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PROMOS_DATA = {
+      "myprotein": {
+        brand: "MYPROTEIN",
+        date: "Jusqu'au 25/02/2027",
+        desc: "12% de réduction sur tout le site sans montant minimum de commande",
+        code: "GSD12LOU",
+        img: "../images/accueil/tendance-defis.jpeg"
+      },
+      "pronutrition": {
+        brand: "PRO-NUTRITION",
+        date: "Jusqu'au 22/01/2027",
+        desc: "Jusqu'à 30% de réductions sur l'abonnement de croquettes Chien & Chat",
+        code: "ANIMAL30",
+        img: "../images/accueil/tendance-cocon.jpeg"
+      },
+      "trip": {
+        brand: "Trip.com",
+        date: "Jusqu'au 01/01/2027",
+        desc: "2% de remise sur les bus, vols et trains partenaires",
+        code: "VOYAGE2",
+        img: "../images/accueil/tendance-vehicules.jpeg"
+      },
+      "supermarches": {
+        brand: "Supermarchés",
+        date: "Offre permanente partenaires",
+        desc: "2,8% offerts sur vos courses en ligne et retrait magasin",
+        code: "MARKET28",
+        img: "../images/accueil/tendance-decor.jpg"
+      },
+      "marche": {
+        brand: "Marché Frais",
+        date: "Offre permanente partenaires",
+        desc: "4% offerts sur les fruits, légumes et produits frais",
+        code: "FRESH4",
+        img: "../images/accueil/tendance-cocon.jpeg"
+      },
+      "grossistes": {
+        brand: "Grossistes & Pro",
+        date: "Offre permanente partenaires",
+        desc: "2,6% offerts sur vos commandes en gros",
+        code: "SHOP26",
+        img: "../images/accueil/tendance-tech.jpeg"
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id') || 'myprotein';
+    const promo = PROMOS_DATA[id] || PROMOS_DATA["myprotein"];
+
+    document.getElementById('promoBrand').textContent = promo.brand;
+    document.getElementById('promoDate').textContent = promo.date;
+    document.getElementById('promoDesc').textContent = promo.desc;
+    document.getElementById('promoOfferTitle').textContent = promo.desc;
+    document.getElementById('promoCodeText').textContent = promo.code;
+    document.getElementById('promoImg').src = promo.img;
+
+    function revelerEtCopier() {
+      const wrapper = document.getElementById('revealBtn');
+      wrapper.classList.add('revealed');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(promo.code);
+      }
+      document.getElementById('copyFeedback').style.display = 'block';
+    }
+  </script>
+
+  <script src="../compte/param-sync.js"></script>
+  <script src="../navbar.js"></script>
+  <script src="mega-menu.js"></script>
+</body>
+</html>
