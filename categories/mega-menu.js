@@ -1,11 +1,13 @@
 (function initMegaMenu() {
-  const isSubfolder = window.location.pathname.includes('/compte/') ||
+    const isSubfolder = window.location.pathname.includes('/categories/') ||
+                      window.location.pathname.includes('/compte/') ||
                       window.location.pathname.includes('/favoris/') ||
                       window.location.pathname.includes('/message/') ||
                       window.location.pathname.includes('/recherche/') ||
                       window.location.pathname.includes('/annonce/') ||
                       window.location.pathname.includes('/page%20connexion/');
   const base = isSubfolder ? '../' : '';
+
 
   const MEGA_DATA = {
     "Immobilier": {
@@ -385,13 +387,6 @@
         a.style.color = '';
       }
     });
-
-    const extrasHtml = (data.extras || []).map(ex =>
-      '<a href="' + base + 'index.html?cat=' + encodeURIComponent(catName) + '" class="gsd-mega-extra-card">' +
-        '<span>' + ex.icon + ' ' + ex.text + '</span>' +
-        '<span>›</span>' +
-      '</a>'
-    ).join('');
 
     const extrasHtml = (data.extras || []).map(ex =>
       '<a href="' + base + 'categories/categorie.html?cat=' + encodeURIComponent(catName) + '" class="gsd-mega-extra-card">' +
