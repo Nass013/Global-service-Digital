@@ -209,15 +209,24 @@
         const phoneInput = document.getElementById('buyerPhoneInput');
         if (user.phone) phoneInput.value = user.phone;
 
-        const basePrice = Number(adToBuy.price) || 0;
-        const fee = Math.round(basePrice * 0.03); // 3% protection acheteur
-        const total = basePrice + fee;
+           let rawBasePrice = Number(adToBuy.price) || 0;
+    let basePrice = rawBasePrice;
+    let fee = Math.round(basePrice * 0.03); // 3% protection acheteur
+    let total = basePrice + fee;
 
-        document.getElementById('payAdTitle').textContent = adToBuy.title;
-        document.getElementById('payAdSeller').textContent = 'Vendu par ' + (adToBuy.sellerName || 'Vendeur') + ' · ' + (adToBuy.city || 'Guinée');
-        document.getElementById('payItemPrice').textContent = basePrice.toLocaleString('fr-FR') + ' GNF';
-        document.getElementById('payFeePrice').textContent = fee.toLocaleString('fr-FR') + ' GNF';
-        document.getElementById('payTotalPrice').textContent = total.toLocaleString('fr-FR') + ' GNF';
+    function refreshPaymentTotals() {
+      basePrice = window.calculerPrixAvecPromo ? window.calculerPrixAvecPromo(rawBasePrice) : rawBasePrice;
+      fee = Math.round(basePrice * 0.03);
+      total = basePrice + fee;
+
+      document.getElementById('payItemPrice').textContent = basePrice.toLocaleString('fr-FR') + ' GNF';
+      document.getElementById('payFeePrice').textContent = fee.toLocaleString('fr-FR') + ' GNF';
+      document.getElementById('payTotalPrice').textContent = total.toLocaleString('fr-FR') + ' GNF';
+    }
+
+    document.getElementById('payAdTitle').textContent = adToBuy.title + (adToBuy.appliedPromoCode ? ' (Promo ' + adToBuy.appliedPromoCode + ')' : '');
+    document.getElementById('payAdSeller').textContent = 'Vendu par ' + (adToBuy.sellerName || 'Vendeur') + ' • ' + (adToBuy.city || 'Guinée');
+    refreshPaymentTotals();
 
         if (adToBuy.photo) {
             document.getElementById('payAdThumb').innerHTML = '<img src="' + adToBuy.photo + '" alt="">';
