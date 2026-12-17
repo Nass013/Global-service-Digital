@@ -165,3 +165,30 @@
         grid-template-columns: 1fr;
     }
 }
+/* Mode sombre : Zone d'upload photo (Étape 4) & Encadré Confidentialité (Étape 5) */
+body.dark-theme .photo-upload-box,
+body.dark-theme .upload-dropzone,
+body.dark-theme .drop-zone,
+body.dark-theme [class*="photo-box"],
+body.dark-theme [class*="upload"] {
+  background-color: #141b18 !important;
+  background: #141b18 !important;
+  border-color: #009444 !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark-theme .privacy-banner,
+body.dark-theme .privacy-notice,
+body.dark-theme .contact-privacy-box,
+body.dark-theme [class*="privacy"],
+body.dark-theme [class*="confidential"] {
+  background-color: #16281f !important;
+  background: #16281f !important;
+  border: 1px solid #2d4a3b !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme [class*="privacy"] strong,
+body.dark-theme [class*="confidential"] strong {
+  color: #4ade80 !important;
+}
