@@ -281,7 +281,9 @@
 
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id') || 'myprotein';
-    const promo = PROMOS_DATA[id] || PROMOS_DATA["myprotein"];
+    const userPromos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+    const foundUserPromo = userPromos.find(function (p) { return p.id === id; });
+    const promo = foundUserPromo || PROMOS_DATA[id] || PROMOS_DATA["myprotein"];
 
     document.getElementById('promoBrand').textContent = promo.brand;
     document.getElementById('promoDate').textContent = promo.date;
