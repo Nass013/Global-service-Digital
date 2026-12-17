@@ -350,6 +350,30 @@
       background: #222d28 !important;
       color: #ffffff !important;
     }
+        .gsd-mega-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #e6e8ea;
+      border-bottom: 1px solid #e6e8ea;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+      display: none;
+      z-index: 9999;
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+    /* Pont invisible de 18px au-dessus du panneau pour ne jamais perdre le survol */
+    .gsd-mega-panel::before {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 18px;
+      transform: translateY(-100%);
+      background: transparent;
+    }
+
   `;
   document.head.appendChild(style);
 
@@ -361,15 +385,26 @@
 
   let closeTimer = null;
 
-  function renderCategory(catName) {
+   function renderCategory(catName) {
     const data = MEGA_DATA[catName];
     if (!data) return;
 
     const header = document.querySelector('header.navbar, .navbar');
     if (header) {
       const rect = header.getBoundingClientRect();
-      panel.style.top = rect.bottom + 'px';
+      panel.style.top = (rect.bottom - 1) + 'px';
     }
+
+    // Souligne la catégorie actuellement ouverte
+    document.querySelectorAll('.categories-nav a, .navbar-categories a').forEach(a => {
+      if (a.textContent.trim() === catName) {
+        a.style.borderBottomColor = '#009444';
+        a.style.color = '#009444';
+      } else {
+        a.style.borderBottomColor = '';
+        a.style.color = '';
+      }
+    });
 
     const extrasHtml = (data.extras || []).map(ex => `
       <a href="${base}index.html?cat=${encodeURIComponent(catName)}" class="gsd-mega-extra-card">
@@ -417,29 +452,46 @@
     panel.classList.add('open');
   }
 
+  function closePanel() {
+    panel.classList.remove('open');
+    document.querySelectorAll('.categories-nav a, .navbar-categories a').forEach(a => {
+      a.style.borderBottomColor = '';
+      a.style.color = '';
+    });
+  }
+
   function bindLinks() {
+    const navBar = document.querySelector('.categories-nav, .navbar-categories');
     const links = document.querySelectorAll('.categories-nav a, .navbar-categories a');
+
     links.forEach(link => {
       const name = link.textContent.trim();
-      if (!MEGA_DATA[name]) return;
+      if (!MEGA_DATA[name]) {
+        // Si on survole "Bons plans !", ferme le panneau
+        link.addEventListener('mouseenter', closePanel);
+        return;
+      }
 
       link.addEventListener('mouseenter', () => {
         clearTimeout(closeTimer);
         renderCategory(name);
       });
-
-      link.addEventListener('mouseleave', () => {
-        closeTimer = setTimeout(() => panel.classList.remove('open'), 180);
-      });
     });
+
+    if (navBar) {
+      navBar.addEventListener('mouseenter', () => clearTimeout(closeTimer));
+      navBar.addEventListener('mouseleave', () => {
+        closeTimer = setTimeout(closePanel, 300);
+      });
+    }
   }
 
   panel.addEventListener('mouseenter', () => clearTimeout(closeTimer));
   panel.addEventListener('mouseleave', () => {
-    closeTimer = setTimeout(() => panel.classList.remove('open'), 180);
+    closeTimer = setTimeout(closePanel, 300);
   });
 
-  // Attendre que navbar.js ait injecté les liens
   setTimeout(bindLinks, 150);
   window.addEventListener('DOMContentLoaded', () => setTimeout(bindLinks, 150));
 })();
+
