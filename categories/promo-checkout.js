@@ -100,6 +100,7 @@
       window.gsdAppliedPromoCode = codeVal.trim().toUpperCase();
       msgEl.style.color = '#009444';
       msgEl.textContent = `✅ Réduction de -${result.percent}% (${result.brand}) appliquée !`;
+      if (typeof refreshPaymentTotals === 'function') refreshPaymentTotals();
 
       // Met à jour l'affichage du prix s'il est détecté à proximité
       const priceEl = document.querySelector('#adPrice, .ad-price, .detail-price, [class*="price"]');
