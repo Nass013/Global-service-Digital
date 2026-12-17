@@ -187,10 +187,20 @@ if (btnFollow) {
 // 7. Bouton Acheter -> Redirection vers la page de paiement avec validation SMS
 const sideBuyBtn = document.getElementById('sideBuyBtn');
 if (sideBuyBtn) {
-    sideBuyBtn.addEventListener('click', (e) => {
-        if (!requireLogin(e)) return;
-        localStorage.setItem('gsd_checkout_ad', JSON.stringify(selectedAd));
-        window.location.href = 'paiement.html';
+       sideBuyBtn.addEventListener('click', (e) => {
+      if (!requireLogin(e)) return;
+      const finalPrice = window.calculerPrixAvecPromo
+        ? window.calculerPrixAvecPromo(selectedAd.price)
+        : selectedAd.price;
+
+      const adForCheckout = Object.assign({}, selectedAd, {
+        originalPrice: selectedAd.price,
+        price: finalPrice,
+        appliedPromoCode: window.gsdAppliedPromoCode || ''
+      });
+
+      localStorage.setItem('gsd_checkout_ad', JSON.stringify(adForCheckout));
+      window.location.href = 'paiement.html';
     });
 }
 
