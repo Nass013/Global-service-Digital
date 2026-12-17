@@ -192,3 +192,15 @@ body.dark-theme [class*="privacy"] strong,
 body.dark-theme [class*="confidential"] strong {
   color: #4ade80 !important;
 }
+/* Forcer la zone d'ajout de photos (Étape 4) en mode sombre */
+body.dark-theme form label[for*="photo"],
+body.dark-theme form label[for*="file"],
+body.dark-theme form label[for*="image"],
+body.dark-theme form [style*="dashed"],
+body.dark-theme .photo-drop,
+body.dark-theme .image-upload-area {
+  background-color: #141b18 !important;
+  background: #141b18 !important;
+  border: 2px dashed #009444 !important;
+  color: #e2e8f0 !important;
+}
