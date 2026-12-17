@@ -217,9 +217,11 @@
   const style = document.createElement('style');
   style.textContent = `
     .gsd-mega-panel {
-      position: fixed;
+      position: absolute;
+      top: 100%;
       left: 0;
       right: 0;
+      width: 100%;
       background: #ffffff;
       border-top: 1px solid #e6e8ea;
       border-bottom: 1px solid #e6e8ea;
@@ -390,10 +392,10 @@
     if (!data) return;
 
     const header = document.querySelector('header.navbar, .navbar');
-    if (header) {
-      const rect = header.getBoundingClientRect();
-      panel.style.top = (rect.bottom - 1) + 'px';
+    if (header && panel.parentElement !== header) {
+      header.appendChild(panel);
     }
+
 
     // Souligne la catégorie actuellement ouverte
     document.querySelectorAll('.categories-nav a, .navbar-categories a').forEach(a => {
@@ -452,7 +454,7 @@
     panel.classList.add('open');
   }
 
-  function closePanel() {
+   function closePanel() {
     panel.classList.remove('open');
     document.querySelectorAll('.categories-nav a, .navbar-categories a').forEach(a => {
       a.style.borderBottomColor = '';
@@ -460,38 +462,42 @@
     });
   }
 
-  function bindLinks() {
-    const navBar = document.querySelector('.categories-nav, .navbar-categories');
-    const links = document.querySelectorAll('.categories-nav a, .navbar-categories a');
+  function initBindings() {
+    const header = document.querySelector('header.navbar, .navbar');
+    if (!header) return;
 
+    if (panel.parentElement !== header) {
+      header.appendChild(panel);
+    }
+
+    const links = header.querySelectorAll('.categories-nav a, .navbar-categories a');
     links.forEach(link => {
-      const name = link.textContent.trim();
-      if (!MEGA_DATA[name]) {
-        // Si on survole "Bons plans !", ferme le panneau
-        link.addEventListener('mouseenter', closePanel);
-        return;
-      }
+      if (link.dataset.megaBound) return;
+      link.dataset.megaBound = '1';
 
+      const name = link.textContent.trim();
       link.addEventListener('mouseenter', () => {
         clearTimeout(closeTimer);
-        renderCategory(name);
+        if (MEGA_DATA[name]) {
+          renderCategory(name);
+        } else {
+          closePanel();
+        }
       });
     });
 
-    if (navBar) {
-      navBar.addEventListener('mouseenter', () => clearTimeout(closeTimer));
-      navBar.addEventListener('mouseleave', () => {
-        closeTimer = setTimeout(closePanel, 300);
+    if (!header.dataset.megaHeaderBound) {
+      header.dataset.megaHeaderBound = '1';
+      header.addEventListener('mouseenter', () => clearTimeout(closeTimer));
+      header.addEventListener('mouseleave', () => {
+        closeTimer = setTimeout(closePanel, 250);
       });
     }
   }
 
-  panel.addEventListener('mouseenter', () => clearTimeout(closeTimer));
-  panel.addEventListener('mouseleave', () => {
-    closeTimer = setTimeout(closePanel, 300);
-  });
-
-  setTimeout(bindLinks, 150);
-  window.addEventListener('DOMContentLoaded', () => setTimeout(bindLinks, 150));
+  // Initialise immédiatement et surveille l'injection dynamique par navbar.js
+  initBindings();
+  window.addEventListener('DOMContentLoaded', initBindings);
+  setTimeout(initBindings, 200);
+  setTimeout(initBindings, 600);
 })();
-
