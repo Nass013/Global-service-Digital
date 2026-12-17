@@ -21,6 +21,26 @@
       font-size: 0.96rem;
       font-weight: 600;
       opacity: 0.8;
+      margin-bottom: 18px;
+    }
+    .btn-create-promo {
+      background: #009444;
+      color: #ffffff !important;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 148, 68, 0.25);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-create-promo:hover {
+      background: #007a38;
+      transform: translateY(-2px);
     }
 
     .bp-container {
@@ -42,7 +62,7 @@
       gap: 20px;
     }
 
-    /* Carte coupon bicolore style Leboncoin */
+    /* Carte coupon bicolore */
     .bp-card {
       display: flex;
       border-radius: 16px;
@@ -53,10 +73,30 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
       transition: transform 0.2s, box-shadow 0.2s;
       cursor: pointer;
+      position: relative;
     }
     .bp-card:hover {
       transform: translateY(-3px);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .bp-delete-user-promo {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(239, 68, 68, 0.9);
+      color: #ffffff !important;
+      border: none;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .bp-card-img {
@@ -81,10 +121,8 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      position: relative;
     }
 
-    /* Dégradés doux sur la partie droite (Mode Clair) */
     .bp-bg-green { background: linear-gradient(135deg, #ffffff 15%, #dcfce7 100%); }
     .bp-bg-mint  { background: linear-gradient(135deg, #ffffff 15%, #ccfbf1 100%); }
     .bp-bg-amber { background: linear-gradient(135deg, #ffffff 15%, #fef3c7 100%); }
@@ -93,13 +131,13 @@
       font-size: 0.72rem;
       font-weight: 700;
       opacity: 0.75;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .bp-brand {
       font-size: 1.05rem;
       font-weight: 900;
       letter-spacing: 0.4px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .bp-sub-label {
       font-size: 0.78rem;
@@ -128,10 +166,73 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .bp-author-tag {
+      font-size: 0.68rem;
+      opacity: 0.7;
+      margin-top: 6px;
+    }
 
-    /* Carte inversée pour Grande Distribution (Logo à gauche, photo à droite) */
     .bp-card-reverse .bp-card-content {
       background: #ffffff;
+    }
+
+    /* Fenêtre Modale Création Promo */
+    .promo-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .promo-modal-backdrop.open {
+      display: flex;
+    }
+    .promo-modal-box {
+      background: #ffffff;
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      padding: 26px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+    .promo-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .promo-modal-header h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .promo-modal-close {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: inherit;
+    }
+    .promo-form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .promo-form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .promo-form-group input,
+    .promo-form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 0.92rem;
     }
 
     /* Mode Sombre */
@@ -140,9 +241,11 @@
       border-color: #2d3b34 !important;
     }
     body.dark-theme .bp-card,
-    body.dark-theme .bp-card-reverse .bp-card-content {
+    body.dark-theme .bp-card-reverse .bp-card-content,
+    body.dark-theme .promo-modal-box {
       background: #1b2420 !important;
       border-color: #2d3b34 !important;
+      color: #ffffff !important;
     }
     body.dark-theme .bp-bg-green { background: linear-gradient(135deg, #1b2420 20%, #143624 100%) !important; }
     body.dark-theme .bp-bg-mint  { background: linear-gradient(135deg, #1b2420 20%, #133834 100%) !important; }
@@ -165,10 +268,19 @@
 
   <section class="bp-hero">
     <h1>Les Bons Plans</h1>
-    <p>Retrouvez chaque jour les codes promos, offres et jeux concours exclusifs de nos partenaires.</p>
+    <p>Retrouvez chaque jour les codes promos, offres et jeux concours exclusifs de nos partenaires et vendeurs.</p>
+    <button type="button" class="btn-create-promo" onclick="ouvrirModalPromo()">
+      <span>+</span> Créer un code promo
+    </button>
   </section>
 
   <main class="bp-container">
+    <!-- SECTION DYNAMIQUE : CODES PROMOS CRÉÉS PAR LES UTILISATEURS -->
+    <div id="userPromosSection" style="display: none;">
+      <h2 class="bp-section-title">Codes promos de nos vendeurs & membres</h2>
+      <div class="bp-grid" id="userPromosGrid"></div>
+    </div>
+
     <!-- SECTION 1 : DES PROMOS EXCLUSIVES -->
     <h2 class="bp-section-title">Des promos exclusives</h2>
     <div class="bp-grid">
@@ -181,7 +293,7 @@
           <div class="bp-brand">MYPROTEIN</div>
           <div class="bp-discount">12%</div>
           <p class="bp-desc">de remise sur la totalité du site sans montant minimum de commande</p>
-          <button type="button" class="bp-code-btn">Code : GSD12</button>
+          <button type="button" class="bp-code-btn">Voir l'offre</button>
         </div>
       </div>
 
@@ -195,11 +307,11 @@
           <span class="bp-sub-label">Jusqu'à</span>
           <div class="bp-discount">30%</div>
           <p class="bp-desc">de réductions sur l'abonnement de croquettes Chien & Chat</p>
-          <button type="button" class="bp-code-btn">Code : ANIMAL30</button>
+          <button type="button" class="bp-code-btn">Voir l'offre</button>
         </div>
       </div>
 
-     <div class="bp-card" onclick="window.location.href='promo-detail.html?id=trip'">
+      <div class="bp-card" onclick="window.location.href='promo-detail.html?id=trip'">
         <div class="bp-card-img">
           <img src="../images/accueil/tendance-vehicules.jpeg" alt="Transport & Voyage">
         </div>
@@ -208,7 +320,7 @@
           <div class="bp-brand">Trip.com</div>
           <div class="bp-discount">2%</div>
           <p class="bp-desc">de remise sur les bus, vols et trains partenaires</p>
-          <button type="button" class="bp-code-btn">Code : VOYAGE2</button>
+          <button type="button" class="bp-code-btn">Voir l'offre</button>
         </div>
       </div>
     </div>
@@ -251,18 +363,166 @@
     </div>
   </main>
 
+  <!-- FENÊTRE MODALE : CRÉER UN CODE PROMO -->
+  <div class="promo-modal-backdrop" id="promoModal">
+    <div class="promo-modal-box">
+      <div class="promo-modal-header">
+        <h3>Créer un code promo</h3>
+        <button type="button" class="promo-modal-close" onclick="fermerModalPromo()">✕</button>
+      </div>
+
+      <form id="createPromoForm" onsubmit="enregistrerNouveauPromo(event)">
+        <div class="promo-form-group">
+          <label for="inputPromoBrand">Nom de votre boutique ou marque *</label>
+          <input type="text" id="inputPromoBrand" placeholder="Ex: Boutique Kaloum Tech" required>
+        </div>
+
+        <div class="promo-form-group">
+          <label for="inputPromoPercent">Pourcentage de réduction (%) *</label>
+          <input type="number" id="inputPromoPercent" min="1" max="90" placeholder="Ex: 15" required>
+        </div>
+
+        <div class="promo-form-group">
+          <label for="inputPromoCode">Code promo à partager *</label>
+          <input type="text" id="inputPromoCode" placeholder="Ex: MONKEY15" maxlength="16" required>
+        </div>
+
+        <div class="promo-form-group">
+          <label for="inputPromoDate">Date d'expiration *</label>
+          <input type="date" id="inputPromoDate" required>
+        </div>
+
+        <div class="promo-form-group">
+          <label for="inputPromoDesc">Description de l'offre *</label>
+          <input type="text" id="inputPromoDesc" placeholder="Ex: de réduction sur tous mes téléphones" required>
+        </div>
+
+        <div class="promo-form-group">
+          <label for="inputPromoImg">Visuel de l'offre</label>
+          <select id="inputPromoImg">
+            <option value="../images/accueil/tendance-tech.jpeg">Électronique & Tech</option>
+            <option value="../images/accueil/tendance-vehicules.jpeg">Véhicules & Mobilité</option>
+            <option value="../images/accueil/tendance-cocon.jpeg">Maison & Immobilier</option>
+            <option value="../images/accueil/tendance-decor.jpg">Décoration & Mode</option>
+            <option value="../images/accueil/tendance-defis.jpeg">Sport & Loisirs</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-create-promo" style="width:100%; justify-content:center; margin-top:8px;">
+          Publier mon code promo
+        </button>
+      </form>
+    </div>
+  </div>
+
   <script>
-    function copierCodePromo(card, code) {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(code);
-      }
-      const btn = card.querySelector('.bp-code-btn');
-      if (btn) {
-        const ancienTexte = btn.textContent;
-        btn.textContent = '✅ Code ' + code + ' copié !';
-        setTimeout(() => { btn.textContent = ancienTexte; }, 2500);
+    function getCurrentUser() {
+      try {
+        return JSON.parse(localStorage.getItem('gsd_user'));
+      } catch (e) {
+        return null;
       }
     }
+
+    function ouvrirModalPromo() {
+      const user = getCurrentUser();
+      if (!user) {
+        alert('Connectez-vous à votre compte pour créer un code promo.');
+        window.location.href = '../page%20connexion/login.html';
+        return;
+      }
+      const pseudo = user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName;
+      if (!document.getElementById('inputPromoBrand').value) {
+        document.getElementById('inputPromoBrand').value = pseudo;
+      }
+      document.getElementById('promoModal').classList.add('open');
+    }
+
+    function fermerModalPromo() {
+      document.getElementById('promoModal').classList.remove('open');
+    }
+
+    function enregistrerNouveauPromo(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const brand = document.getElementById('inputPromoBrand').value.trim();
+      const percent = document.getElementById('inputPromoPercent').value.trim();
+      const code = document.getElementById('inputPromoCode').value.trim().toUpperCase().replace(/\s+/g, '');
+      const rawDate = document.getElementById('inputPromoDate').value;
+      const desc = document.getElementById('inputPromoDesc').value.trim();
+      const img = document.getElementById('inputPromoImg').value;
+
+      const parts = rawDate.split('-');
+      const formattedDate = parts.length === 3 ? "Jusqu'au " + parts[2] + "/" + parts[1] + "/" + parts[0] : "Offre limitée";
+      const authorName = user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName;
+
+      const newPromo = {
+        id: 'user_' + Date.now(),
+        brand: brand,
+        percent: percent + '%',
+        code: code,
+        date: formattedDate,
+        desc: percent + '% ' + desc,
+        shortDesc: desc,
+        img: img,
+        author: authorName
+      };
+
+      const promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+      promos.unshift(newPromo);
+      localStorage.setItem('gsd_promos_users', JSON.stringify(promos));
+
+      document.getElementById('createPromoForm').reset();
+      fermerModalPromo();
+      afficherPromosUtilisateurs();
+    }
+
+    function supprimerPromoUtilisateur(event, promoId) {
+      event.stopPropagation();
+      if (!confirm('Supprimer ce code promo ?')) return;
+      let promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+      promos = promos.filter(function (p) { return p.id !== promoId; });
+      localStorage.setItem('gsd_promos_users', JSON.stringify(promos));
+      afficherPromosUtilisateurs();
+    }
+
+    function afficherPromosUtilisateurs() {
+      const promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+      const section = document.getElementById('userPromosSection');
+      const grid = document.getElementById('userPromosGrid');
+      const user = getCurrentUser();
+      const currentAuthor = user ? (user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName) : '';
+
+      if (promos.length === 0) {
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = 'block';
+      grid.innerHTML = promos.map(function (p) {
+        const canDelete = currentAuthor && p.author === currentAuthor;
+        return (
+          '<div class="bp-card" onclick="window.location.href=\'promo-detail.html?id=' + p.id + '\'">' +
+            (canDelete ? '<button type="button" class="bp-delete-user-promo" title="Supprimer" onclick="supprimerPromoUtilisateur(event, \'' + p.id + '\')">✕</button>' : '') +
+            '<div class="bp-card-img">' +
+              '<img src="' + p.img + '" alt="' + p.brand + '">' +
+            '</div>' +
+            '<div class="bp-card-content bp-bg-green">' +
+              '<span class="bp-expiry">' + p.date + '</span>' +
+              '<div class="bp-brand">' + p.brand + '</div>' +
+              '<div class="bp-discount">' + p.percent + '</div>' +
+              '<p class="bp-desc">' + p.shortDesc + '</p>' +
+              '<button type="button" class="bp-code-btn">Voir l\'offre</button>' +
+              '<span class="bp-author-tag">Par ' + p.author + '</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    afficherPromosUtilisateurs();
   </script>
 
   <script src="../compte/param-sync.js"></script>
