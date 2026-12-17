@@ -213,7 +213,6 @@
     }
   };
 
-  // Injecter le CSS du méga-menu (Clair + Sombre)
   const style = document.createElement('style');
   style.textContent = `
     .gsd-mega-panel {
@@ -285,8 +284,7 @@
       background: #dcfce7;
       color: #009444;
     }
-
-.gsd-mega-cols {
+    .gsd-mega-cols {
       flex: 1;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -352,42 +350,24 @@
       background: #222d28 !important;
       color: #ffffff !important;
     }
-        .gsd-mega-panel {
-      position: fixed;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      border-top: 1px solid #e6e8ea;
-      border-bottom: 1px solid #e6e8ea;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
-      display: none;
-      z-index: 9999;
-      max-height: 78vh;
-      overflow-y: auto;
-    }
-    /* Pont invisible de 18px au-dessus du panneau pour ne jamais perdre le survol */
-    .gsd-mega-panel::before {
-      content: "";
-      position: fixed;
-      left: 0;
-      right: 0;
-      height: 18px;
-      transform: translateY(-100%);
-      background: transparent;
-    }
-
   `;
   document.head.appendChild(style);
 
-  // Créer le panneau DOM
   const panel = document.createElement('div');
   panel.className = 'gsd-mega-panel';
   panel.id = 'gsdMegaPanel';
-  document.body.appendChild(panel);
 
   let closeTimer = null;
 
-   function renderCategory(catName) {
+  function closePanel() {
+    panel.classList.remove('open');
+    document.querySelectorAll('.categories-nav a, .navbar-categories a').forEach(a => {
+      a.style.borderBottomColor = '';
+      a.style.color = '';
+    });
+  }
+
+  function renderCategory(catName) {
     const data = MEGA_DATA[catName];
     if (!data) return;
 
@@ -396,8 +376,6 @@
       header.appendChild(panel);
     }
 
-
-    // Souligne la catégorie actuellement ouverte
     document.querySelectorAll('.categories-nav a, .navbar-categories a').forEach(a => {
       if (a.textContent.trim() === catName) {
         a.style.borderBottomColor = '#009444';
@@ -408,58 +386,47 @@
       }
     });
 
-    const extrasHtml = (data.extras || []).map(ex => `
-      <a href="${base}index.html?cat=${encodeURIComponent(catName)}" class="gsd-mega-extra-card">
-        <span>${ex.icon} ${ex.text}</span>
-        <span>›</span>
-      </a>
-    `).join('');
+    const extrasHtml = (data.extras || []).map(ex =>
+      '<a href="' + base + 'index.html?cat=' + encodeURIComponent(catName) + '" class="gsd-mega-extra-card">' +
+        '<span>' + ex.icon + ' ' + ex.text + '</span>' +
+        '<span>›</span>' +
+      '</a>'
+    ).join('');
 
-    const colsHtml = data.columns.map(col => `
-      <div>
-        ${col.map(group => `
-          <div class="gsd-mega-group">
-            <a href="${base}index.html?cat=${encodeURIComponent(catName)}&sub=${encodeURIComponent(group.title)}" class="gsd-mega-group-title">
-              ${group.title}
-            </a>
-            ${group.items ? `
-              <ul class="gsd-mega-sublist">
-                ${group.items.map(item => `
-                  <li>
-                    <a href="${base}index.html?cat=${encodeURIComponent(catName)}&sub=${encodeURIComponent(item)}">${item}</a>
-                  </li>
-                `).join('')}
-              </ul>
-            ` : ''}
-          </div>
-        `).join('')}
-      </div>
-    `).join('');
+    const colsHtml = data.columns.map(col => {
+      const groupsHtml = col.map(group => {
+        const itemsHtml = group.items
+          ? '<ul class="gsd-mega-sublist">' +
+              group.items.map(item =>
+                '<li><a href="' + base + 'index.html?cat=' + encodeURIComponent(catName) + '&sub=' + encodeURIComponent(item) + '">' + item + '</a></li>'
+              ).join('') +
+            '</ul>'
+          : '';
 
-    panel.innerHTML = `
-      <div class="gsd-mega-inner">
-        <div class="gsd-mega-left">
-          <div class="gsd-mega-cat-title">
-            <span>${data.icon}</span>
-            <span>${catName}</span>
-          </div>
-          ${extrasHtml ? `<div class="gsd-mega-extras">${extrasHtml}</div>` : ''}
-        </div>
-        <div class="gsd-mega-cols">
-          ${colsHtml}
-        </div>
-      </div>
-    `;
+        return '<div class="gsd-mega-group">' +
+          '<a href="' + base + 'index.html?cat=' + encodeURIComponent(catName) + '&sub=' + encodeURIComponent(group.title) + '" class="gsd-mega-group-title">' +
+            group.title +
+          '</a>' +
+          itemsHtml +
+        '</div>';
+      }).join('');
+
+      return '<div>' + groupsHtml + '</div>';
+    }).join('');
+
+    panel.innerHTML =
+      '<div class="gsd-mega-inner">' +
+        '<div class="gsd-mega-left">' +
+          '<div class="gsd-mega-cat-title">' +
+            '<span>' + data.icon + '</span>' +
+            '<span>' + catName + '</span>' +
+          '</div>' +
+          (extrasHtml ? '<div class="gsd-mega-extras">' + extrasHtml + '</div>' : '') +
+        '</div>' +
+        '<div class="gsd-mega-cols">' + colsHtml + '</div>' +
+      '</div>';
 
     panel.classList.add('open');
-  }
-
-   function closePanel() {
-    panel.classList.remove('open');
-    document.querySelectorAll('.categories-nav a, .navbar-categories a').forEach(a => {
-      a.style.borderBottomColor = '';
-      a.style.color = '';
-    });
   }
 
   function initBindings() {
@@ -495,7 +462,6 @@
     }
   }
 
-  // Initialise immédiatement et surveille l'injection dynamique par navbar.js
   initBindings();
   window.addEventListener('DOMContentLoaded', initBindings);
   setTimeout(initBindings, 200);
