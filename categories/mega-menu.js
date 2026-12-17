@@ -393,18 +393,25 @@
       '</a>'
     ).join('');
 
+    const extrasHtml = (data.extras || []).map(ex =>
+      '<a href="' + base + 'categories/categorie.html?cat=' + encodeURIComponent(catName) + '" class="gsd-mega-extra-card">' +
+        '<span>' + ex.icon + ' ' + ex.text + '</span>' +
+        '<span>›</span>' +
+      '</a>'
+    ).join('');
+
     const colsHtml = data.columns.map(col => {
       const groupsHtml = col.map(group => {
         const itemsHtml = group.items
           ? '<ul class="gsd-mega-sublist">' +
               group.items.map(item =>
-                '<li><a href="' + base + 'index.html?cat=' + encodeURIComponent(catName) + '&sub=' + encodeURIComponent(item) + '">' + item + '</a></li>'
+                '<li><a href="' + base + 'categories/categorie.html?cat=' + encodeURIComponent(catName) + '&sub=' + encodeURIComponent(item) + '">' + item + '</a></li>'
               ).join('') +
             '</ul>'
           : '';
 
         return '<div class="gsd-mega-group">' +
-          '<a href="' + base + 'index.html?cat=' + encodeURIComponent(catName) + '&sub=' + encodeURIComponent(group.title) + '" class="gsd-mega-group-title">' +
+          '<a href="' + base + 'categories/categorie.html?cat=' + encodeURIComponent(catName) + '&sub=' + encodeURIComponent(group.title) + '" class="gsd-mega-group-title">' +
             group.title +
           '</a>' +
           itemsHtml +
@@ -413,6 +420,7 @@
 
       return '<div>' + groupsHtml + '</div>';
     }).join('');
+
 
     panel.innerHTML =
       '<div class="gsd-mega-inner">' +
