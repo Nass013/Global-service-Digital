@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catégorie - Global Service Digital</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .cat-page-container {
+      max-width: 1120px;
+      margin: 24px auto 90px auto;
+      padding: 0 20px;
+    }
+
+    /* --- SECTION VITRINE IMMOBILIER (Image 4, 5, 6) --- */
+    .immo-hero {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 230px;
+      background: linear-gradient(135deg, #007a38 0%, #009444 50%, #1b4332 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #ffffff;
+      padding: 36px 20px;
+      margin-bottom: 32px;
+    }
+    .immo-hero h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #ffffff !important;
+    }
+    .immo-hero p {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #e2e8f0 !important;
+    }
+    .immo-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 18px 0 36px 0;
+    }
+    .immo-action-card {
+      background: #ffffff;
+      border: 1px solid #e6e8ea;
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .immo-action-card:hover {
+      transform: translateY(-2px);
+      border-color: #009444;
+    }
+    .immo-action-icon {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .cities-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin: 16px 0 36px 0;
+    }
+    .city-card {
+      text-decoration: none;
+      color: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .city-thumb {
+      height: 150px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1b4332, #2d6a4f);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    /* --- BARRE DE PILULES DE FILTRES (Images 2 & 3) --- */
+    .filter-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .filter-pill:hover {
+      border-color: #009444;
+    }
+    .filter-pill select {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-badge-count {
+      background: #009444;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Titre & Compteur */
+    .cat-header-info h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .cat-header-info p {
+      font-size: 0.95rem;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-bottom: 20px;
+    }
+
+    /* Encart info livraison (Image 2) */
+    .delivery-info-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #ffffff;
+      border: 1px solid #e6e8ea;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+    }
+    .delivery-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #111827;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: inherit;
+    }
+
+    /* --- CARTES HORIZONTALES D'ANNONCES (Image 3) --- */
+    .horizontal-ads-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .h-ad-card {
+      display: flex;
+      background: #ffffff;
+      border: 1px solid #e6e8ea;
+      border-radius: 14px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .h-ad-card:hover {
+      border-color: #009444;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+    .h-ad-img {
+      width: 250px;
+      min-height: 185px;
+      flex-shrink: 0;
+      background: #eef5f0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .h-ad-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .h-ad-body {
+      flex: 1;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .h-ad-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .h-ad-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .h-ad-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #009444;
+    }
+    .h-ad-meta {
+      font-size: 0.84rem;
+      opacity: 0.75;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+    .h-ad-fav {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    /* --- BOUTON FLOTTANT SAUVEGARDER LA RECHERCHE --- */
+    .floating-save-search {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #009444;
+      color: #ffffff !important;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 148, 68, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 500;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .floating-save-search:hover {
+      background: #007a38;
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    /* Mode Sombre */
+    body.dark-theme .filter-pill,
+    body.dark-theme .delivery-info-banner,
+    body.dark-theme .h-ad-card,
+    body.dark-theme .immo-action-card {
+      background: #1b2420 !important;
+      border-color: #2d3b34 !important;
+      color: #ffffff !important;
+    }
+    body.dark-theme .delivery-chip {
+      border-color: #4ade80 !important;
+    }
+
+    @media (max-width: 720px) {
+      .h-ad-card { flex-direction: column; }
+      .h-ad-img { width: 100%; height: 190px; }
+      .immo-actions-grid { grid-template-columns: 1fr; }
+      .cities-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar"></header>
+
+  <main class="cat-page-container">
+    <!-- Section Vitrine Spéciale Immobilier (affichée uniquement sur Immobilier) -->
+    <div id="immoShowcase" style="display: none;">
+      <div class="immo-hero">
+        <h2>Global Service Digital Immo</h2>
+        <p>Avec nos meilleures offres immobilières en Guinée, vous êtes au bon endroit.</p>
+      </div>
+
+      <h3 style="text-align:center; margin-bottom: 8px;">Que souhaitez-vous faire ?</h3>
+      <div class="immo-actions-grid">
+        <a href="categorie.html?cat=Immobilier&sub=Ventes immobilières" class="immo-action-card">
+          <span class="immo-action-icon">🔑</span>
+          Acheter
+        </a>
+        <a href="categorie.html?cat=Immobilier&sub=Locations" class="immo-action-card">
+          <span class="immo-action-icon">📦</span>
+          Louer
+        </a>
+        <a href="../annonce/deposer.html" class="immo-action-card">
+          <span class="immo-action-icon">🧮</span>
+          Estimer / Publier
+        </a>
+      </div>
+
+      <h3 style="text-align:center;">Trouvez la ville idéale</h3>
+      <div class="cities-row">
+        <a href="categorie.html?cat=Immobilier&loc=Conakry" class="city-card"><div class="city-thumb">🏙️ Conakry</div>Conakry</a>
+        <a href="categorie.html?cat=Immobilier&loc=Kindia" class="city-card"><div class="city-thumb">🌿 Kindia</div>Kindia</a>
+        <a href="categorie.html?cat=Immobilier&loc=Labé" class="city-card"><div class="city-thumb">⛰️ Labé</div>Labé</a>
+        <a href="categorie.html?cat=Immobilier&loc=Kankan" class="city-card"><div class="city-thumb">☀️ Kankan</div>Kankan</a>
+        <a href="categorie.html?cat=Immobilier&loc=Nzérékoré" class="city-card"><div class="city-thumb">🌳 Nzérékoré</div>Nzérékoré</a>
+      </div>
+    </div>
+
+    <!-- Barre de pilules de filtres -->
+    <div class="filter-pills-row">
+      <div class="filter-pill">
+        <span>📍</span>
+        <select id="filterLoc" onchange="renderResults()">
+          <option value="">Choisir une localisation</option>
+          <option value="Conakry">Conakry</option>
+          <option value="Ratoma">Ratoma</option>
+          <option value="Kaloum">Kaloum</option>
+          <option value="Matam">Matam</option>
+          <option value="Kindia">Kindia</option>
+          <option value="Labé">Labé</option>
+          <option value="Kankan">Kankan</option>
+        </select>
+      </div>
+
+      <div class="filter-pill">
+        <select id="filterPrice" onchange="renderResults()">
+          <option value="">Prix</option>
+          <option value="500000">Moins de 500 000 GNF</option>
+          <option value="2000000">Moins de 2 000 000 GNF</option>
+          <option value="10000000">Moins de 10 000 000 GNF</option>
+          <option value="100000000">Moins de 100 000 000 GNF</option>
+        </select>
+      </div>
+
+      <button type="button" class="filter-pill" onclick="toggleDeliveryFilter()">
+        <span>🎛️ Filtres</span>
+        <span id="activeFilterCount" class="filter-badge-count" style="display: none;">1</span>
+      </button>
+
+      <div class="filter-pill" id="catPillLabel">Catégorie ›</div>
+
+      <div class="filter-pill">
+        <select id="filterSort" onchange="renderResults()">
+          <option value="default">Tri : Pertinence</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Titre & Compteur -->
+    <div class="cat-header-info">
+      <h1 id="pageTitle">Toutes les annonces</h1>
+      <p id="resultsCount">0 annonce</p>
+    </div>
+
+    <!-- Encart info livraison (s'affiche quand le filtre livraison est activé) -->
+    <div id="deliveryBanner" class="delivery-info-banner" style="display: none;">
+      <div>
+        <strong>Global Service Digital vous aide à trouver votre bonheur avec la livraison</strong>
+        <p style="font-size: 0.86rem; opacity: 0.8; margin-top: 4px;">
+          Nous avons activé le filtre livraison pour vous proposer les annonces disponibles partout en Guinée.
+        </p>
+        <button type="button" class="delivery-chip" onclick="toggleDeliveryFilter()">
+          Livraison acceptée ⊗
+        </button>
+      </div>
+      <div style="font-size: 2.5rem;">📦</div>
+    </div>
+
+    <!-- Liste horizontale des annonces -->
+    <div id="adsResultsList" class="horizontal-ads-list"></div>
+  </main>
+
+  <!-- Bouton flottant Sauvegarder la recherche -->
+  <button type="button" id="btnSaveCurrentSearch" class="floating-save-search" onclick="sauvegarderCetteCategorie()">
+    🔔 Sauvegarder la recherche
+  </button>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get('cat') || 'Toutes les catégories';
+    const sub = params.get('sub') || '';
+    const locParam = params.get('loc') || '';
+    let onlyDelivery = false;
+
+    if (locParam) {
+      document.getElementById('filterLoc').value = locParam;
+    }
+
+    // Affiche la vitrine spéciale si on est sur Immobilier sans sous-catégorie précise
+    if (cat === 'Immobilier' && (!sub || sub === 'Tout Immobilier')) {
+      document.getElementById('immoShowcase').style.display = 'block';
+    }
+
+    const displayTitle = (sub && !sub.startsWith('Tout ')) ? sub : cat;
+    document.getElementById('pageTitle').textContent = displayTitle;
+    document.getElementById('catPillLabel').textContent = displayTitle + ' ›';
+
+    function toggleDeliveryFilter() {
+      onlyDelivery = !onlyDelivery;
+      document.getElementById('deliveryBanner').style.display = onlyDelivery ? 'flex' : 'none';
+      const badge = document.getElementById('activeFilterCount');
+      badge.style.display = onlyDelivery ? 'inline-flex' : 'none';
+      renderResults();
+    }
+
+    function getAllAds() {
+      const stored = JSON.parse(localStorage.getItem('gsd_ads')) || JSON.parse(localStorage.getItem('annonces')) || [];
+      if (stored.length > 0) return stored;
+
+      return [
+        { id: 101, title: 'Toyota Corolla 2020 Automatique', price: 145000000, category: 'Véhicules', subCategory: 'Voitures', location: 'Conakry, Ratoma', delivery: false, image: '../images/accueil/tendance-vehicules.jpeg' },
+        { id: 102, title: 'Appartement F4 Moderne Kipé', price: 4500000, category: 'Immobilier', subCategory: 'Locations', location: 'Conakry, Ratoma', delivery: false, image: '../images/accueil/tendance-cocon.jpeg' },
+        { id: 103, title: 'iPhone 15 Pro Max 256 Go Neuf', price: 11500000, category: 'Électronique', subCategory: 'Apple', location: 'Conakry, Kaloum', delivery: true, image: '../images/accueil/tendance-tech.jpeg' },
+        { id: 104, title: 'Salon complet 7 places design', price: 8200000, category: 'Maison & Jardin', subCategory: 'Canapé', location: 'Conakry, Dixinn', delivery: true, image: '../images/accueil/tendance-decor.jpg' }
+      ];
+    }
+
+    function renderResults() {
+      const locFilter = document.getElementById('filterLoc').value.toLowerCase();
+      const maxPrice = Number(document.getElementById('filterPrice').value || 0);
+      const sortMode = document.getElementById('filterSort').value;
+
+      let ads = getAllAds().filter(function (ad) {
+        const adCat = (ad.category || ad.categorie || '').toLowerCase();
+        const adSub = (ad.subCategory || ad.sousCategorie || ad.title || ad.titre || '').toLowerCase();
+        const adLoc = (ad.location || ad.lieu || '').toLowerCase();
+        const adPrice = Number(ad.price || ad.prix || 0);
+
+        if (cat !== 'Toutes les catégories' && !adCat.includes(cat.toLowerCase())) return false;
+        if (sub && !sub.startsWith('Tout ') && sub !== 'Voir tout' && !sub.startsWith('Voir toutes')) {
+          if (!adSub.includes(sub.toLowerCase()) && !(ad.title || '').toLowerCase().includes(sub.toLowerCase())) return false;
+        }
+        if (locFilter && !adLoc.includes(locFilter)) return false;
+        if (maxPrice > 0 && adPrice > maxPrice) return false;
+        if (onlyDelivery && !ad.delivery) return false;
+
+        return true;
+      });
+
+      if (sortMode === 'price-asc') ads.sort(function (a, b) { return (a.price || 0) - (b.price || 0); });
+      if (sortMode === 'price-desc') ads.sort(function (a, b) { return (b.price || 0) - (a.price || 0); });
+
+      document.getElementById('resultsCount').textContent = ads.length + ' annonce' + (ads.length > 1 ? 's' : '');
+
+      const listEl = document.getElementById('adsResultsList');
+      if (ads.length === 0) {
+        listEl.innerHTML =
+          '<div style="text-align:center; padding:48px 20px; border:1px solid rgba(128,128,128,0.2); border-radius:14px;">' +
+            '<h3 style="margin-bottom:8px;">Aucune annonce trouvée dans « ' + displayTitle + ' » pour le moment</h3>' +
+            '<p style="opacity:0.75; margin-bottom:18px;">Soyez le premier à publier une annonce dans cette catégorie ou sauvegardez la recherche pour être alerté !</p>' +
+            '<a href="../annonce/deposer.html" class="btn-deposer" style="display:inline-flex;">+ Déposer une annonce</a>' +
+          '</div>';
+        return;
+      }
+
+      listEl.innerHTML = ads.map(function (ad) {
+        const imgSrc = ad.image || ad.photo || '../images/logo.png';
+        const titleTxt = ad.title || ad.titre || 'Annonce';
+        const priceTxt = Number(ad.price || ad.prix || 0).toLocaleString('fr-FR') + ' GNF';
+        const deliveryTag = ad.delivery ? '<span class="lbc-delivery-tag" style="margin-top:8px;">🚚 Livraison disponible</span>' : '';
+        const subTxt = ad.subCategory || ad.category || cat;
+        const locTxt = ad.location || ad.lieu || 'Conakry';
+
+        return (
+          '<a href="../index.html?ad=' + ad.id + '" class="h-ad-card">' +
+            '<div class="h-ad-img"><img src="' + imgSrc + '" alt="' + titleTxt + '"></div>' +
+            '<div class="h-ad-body">' +
+              '<div class="h-ad-top">' +
+                '<div>' +
+                  '<div class="h-ad-title">' + titleTxt + '</div>' +
+                  '<div class="h-ad-price">' + priceTxt + '</div>' +
+                  deliveryTag +
+                '</div>' +
+                '<span class="h-ad-fav">♡</span>' +
+              '</div>' +
+              '<div class="h-ad-meta">' +
+                '<div>' + subTxt + '</div>' +
+                '<div>📍 ' + locTxt + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</a>'
+        );
+      }).join('');
+    }
+
+    function sauvegarderCetteCategorie() {
+      let recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+      const locVal = document.getElementById('filterLoc').value;
+      const titreRecherche = displayTitle + (locVal ? ' • ' + locVal : '');
+
+      recherches = recherches.filter(function (r) {
+        return r.titre.toLowerCase() !== titreRecherche.toLowerCase();
+      });
+
+      recherches.unshift({
+        id: Date.now(),
+        titre: titreRecherche,
+        categorie: cat,
+        lieu: locVal,
+        prixMax: document.getElementById('filterPrice').value,
+        alerte: true,
+        url: '../categories/categorie.html' + window.location.search
+      });
+
+      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
+
+      const btn = document.getElementById('btnSaveCurrentSearch');
+      btn.textContent = '✅ Recherche sauvegardée !';
+      setTimeout(function () {
+        btn.textContent = '🔔 Sauvegarder la recherche';
+      }, 2500);
+    }
+
+    renderResults();
+  </script>
+
+  <script src="../compte/param-sync.js"></script>
+  <script src="../navbar.js"></script>
+  <script src="mega-menu.js"></script>
+</body>
+</html>
