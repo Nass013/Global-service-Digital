@@ -564,3 +564,12 @@ body.dark-theme .login-navbar {
   border-bottom: 1px solid #2d3b34 !important;
   color: #f3f4f6 !important;
 }
+/* Adaptation propre du logo en mode sombre */
+body.dark-theme header img,
+body.dark-theme .navbar img,
+body.dark-theme .auth-header img,
+body.dark-theme a img[src*="logo"] {
+  border-radius: 10px;
+  padding: 4px 8px;
+  background-color: #ffffff;
+}
