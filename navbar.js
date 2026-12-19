@@ -661,6 +661,21 @@ window.gsdSetSiteTheme(localStorage.getItem('gsd_theme') || 'system');
     fixerAccueil();
     setTimeout(fixerAccueil, 400);
   }
+  // Bloque l'accès aux catégories et liens des sous-pages si l'utilisateur est déconnecté
+  document.addEventListener('click', function (e) {
+    const currentUser = JSON.parse(localStorage.getItem('gsd_user'));
+    if (currentUser) return;
+
+    const link = e.target.closest('a, .cat-item, .nav-cat-link, .mega-menu a');
+    if (!link) return;
+
+    const href = link.getAttribute('href') || '';
+    if (href.includes('login.html') || e.target.closest('.gsd-guest-theme')) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.location.href = '../page%20connexion/login.html';
+  }, true);
 
   // Synchroniser le thème (clair, sombre ou appareil) y compris au retour arrière (pageshow)
   function applyGlobalTheme() {
