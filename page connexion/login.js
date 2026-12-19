@@ -147,6 +147,21 @@ authForm.addEventListener('submit', (e) => {
           proAddress: isPro ? proAddressVal : ''
         };
 
+        const normalizePhone = (val) => String(val || '').replace(/[\s\-\(\)]/g, '').replace(/^(\+224|00224)/, '');
+
+        // Sauvegarde dans la liste globale de tous les comptes créés (gsd_users)
+        let allUsers = JSON.parse(localStorage.getItem('gsd_users')) || [];
+        const existingIndex = allUsers.findIndex(u =>
+          (email && u.email && u.email.toLowerCase() === email.toLowerCase()) ||
+          (phone && u.privatePhone && normalizePhone(u.privatePhone) === normalizePhone(phone))
+        );
+
+        if (existingIndex !== -1) {
+          allUsers[existingIndex] = userData;
+        } else {
+          allUsers.push(userData);
+        }
+        localStorage.setItem('gsd_users', JSON.stringify(allUsers));
 
         localStorage.setItem('gsd_user', JSON.stringify(userData));
         window.signupOtpCode = null;
@@ -154,25 +169,39 @@ authForm.addEventListener('submit', (e) => {
         authFeedback.className = 'auth-feedback success';
         authFeedback.textContent = `Numéro vérifié ! Bienvenue ${firstName}...`;
         setTimeout(() => {
-            window.location.href = '../index.html';
+          window.location.href = '../index.html';
         }, 1200);
-    } else {
-        const savedUser = JSON.parse(localStorage.getItem('gsd_user'));
-        if (
-            savedUser &&
-            (savedUser.email === email || savedUser.privatePhone === email) &&
-            savedUser.password === password
-        ) {
-            authFeedback.className = 'auth-feedback success';
-            authFeedback.textContent = `Connexion réussie ! Bon retour ${savedUser.firstName || savedUser.publicName}...`;
-            setTimeout(() => {
-                window.location.href = '../index.html';
-            }, 1000);
-        } else {
-            authFeedback.className = 'auth-feedback error';
-            authFeedback.textContent = 'Identifiant ou mot de passe incorrect. Cliquez sur "S\'inscrire" !';
+      } else {
+        const normalizePhone = (val) => String(val || '').replace(/[\s\-\(\)]/g, '').replace(/^(\+224|00224)/, '');
+
+        const allUsers = JSON.parse(localStorage.getItem('gsd_users')) || [];
+        const fallbackUser = JSON.parse(localStorage.getItem('gsd_user'));
+        if (fallbackUser && !allUsers.some(u => u.email === fallbackUser.email)) {
+          allUsers.push(fallbackUser);
         }
-    }
+
+        const cleanEmail = email.toLowerCase();
+        const cleanPhone = normalizePhone(email);
+
+        const matchedUser = allUsers.find(u => {
+          const emailMatch = u.email && u.email.toLowerCase() === cleanEmail;
+          const phoneMatch = cleanPhone.length >= 6 && u.privatePhone && normalizePhone(u.privatePhone) === cleanPhone;
+          return (emailMatch || phoneMatch) && u.password === password;
+        });
+
+        if (matchedUser) {
+          localStorage.setItem('gsd_user', JSON.stringify(matchedUser));
+          authFeedback.className = 'auth-feedback success';
+          authFeedback.textContent = `Connexion réussie ! Bon retour ${matchedUser.firstName || matchedUser.publicName}...`;
+          setTimeout(() => {
+            window.location.href = '../index.html';
+          }, 1000);
+        } else {
+          authFeedback.className = 'auth-feedback error';
+          authFeedback.textContent = 'E-mail, téléphone ou mot de passe incorrect. Cliquez sur "S\'inscrire" !';
+        }
+      }
+
 });
 
 // Boutons sociaux
