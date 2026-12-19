@@ -145,10 +145,16 @@
                             </button>
                         </div>
                     </div>
-                        <label class="checkbox-block">
-                            <input type="checkbox" id="acceptTerms">
-                            <span>J'accepte les conditions d'utilisation de Global Service Digital.</span>
+                        <label for="acceptTerms" style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.9rem; margin: 14px 0 20px 0;">
+                          <input type="checkbox" id="acceptTerms" required style="width: 18px; height: 18px; accent-color: #009444; cursor: pointer;">
+                          <span>
+                            J'accepte les 
+                            <a href="#" onclick="ouvrirModaleCGU(event)" style="color: #009444 !important; font-weight: 800; text-decoration: underline;">
+                              conditions d'utilisation de Global Service Digital
+                            </a>.
+                          </span>
                         </label>
+
                     </div>
 
                     <p class="auth-feedback" id="authFeedback"></p>
@@ -287,6 +293,37 @@
             <button type="button" id="btnCloseForgotModal" style="width:100%; background:none; border:none; color:#666; font-weight:700; cursor:pointer; padding:6px;">Annuler</button>
         </div>
     </div>
+        <!-- Modale Conditions Générales d'Utilisation (CGU) -->
+    <div id="cguModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
+      <div class="cgu-modal-box" style="background: #ffffff; color: #111827; max-width: 600px; width: 100%; border-radius: 18px; padding: 24px; max-height: 82vh; display: flex; flex-direction: column; box-shadow: 0 20px 45px rgba(0,0,0,0.35);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(128,128,128,0.2); padding-bottom: 12px; margin-bottom: 14px;">
+          <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #009444;">📜 Conditions d'utilisation — Global Service Digital</h3>
+          <button type="button" onclick="fermerModaleCGU()" style="background: none; border: none; font-size: 1.4rem; cursor: pointer; color: inherit;">✕</button>
+        </div>
+    
+        <div style="overflow-y: auto; padding-right: 8px; font-size: 0.9rem; line-height: 1.6; flex: 1;">
+          <p><strong>1. Objet de la plateforme :</strong> Global Service Digital (GSD) est une marketplace dédiée aux particuliers et professionnels en Guinée permettant de publier, consulter et acheter des biens et services.</p>
+          <p><strong>2. Engagements du vendeur (Particulier & PRO) :</strong> Le vendeur certifie être propriétaire ou autorisé à vendre les articles publiés, fournir des descriptions exactes et respecter les prix affichés en Francs Guinéens (GNF).</p>
+          <p><strong>3. Paiements & Porte-monnaie GSD :</strong> Les transactions réalisées via le paiement sécurisé GSD créditent le porte-monnaie du vendeur après validation de la commande.</p>
+          <p><strong>4. Confidentialité & Sécurité :</strong> Votre numéro de téléphone personnel reste masqué aux autres utilisateurs. Tout comportement frauduleux ou annonce illicite entraîne la suspension immédiate du compte.</p>
+          <p><strong>5. Comptes Professionnels :</strong> Les boutiques et entreprises inscrites en mode PRO s'engagent à fournir des informations commerciales exactes (nom d'entreprise, secteur, RCCM/NIF le cas échéant).</p>
+        </div>
+    
+        <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid rgba(128,128,128,0.2); padding-top: 14px; margin-top: 14px;">
+          <button type="button" onclick="fermerModaleCGU()" style="padding: 10px 18px; border-radius: 999px; border: 1px solid #d1d5db; background: transparent; color: inherit; font-weight: 700; cursor: pointer;">Fermer</button>
+          <button type="button" onclick="accepterEtFermerCGU()" style="padding: 10px 22px; border-radius: 999px; border: none; background: #009444; color: #ffffff; font-weight: 800; cursor: pointer;">✅ J'ai lu et j'accepte</button>
+        </div>
+      </div>
+    </div>
+    
+    <style>
+      body.dark-theme .cgu-modal-box {
+        background: #1b2420 !important;
+        color: #f3f4f6 !important;
+        border: 1px solid #2d3b34 !important;
+      }
+    </style>
+
       <script>
         function syncLoginTheme() {
           const saved = JSON.parse(localStorage.getItem('gsd_settings')) || {};
