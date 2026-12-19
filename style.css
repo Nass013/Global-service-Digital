@@ -1122,3 +1122,36 @@ body.dark-theme .dd-user-card:hover,
 body.dark-theme .dd-user-card:hover * {
     color: #ffffff !important;
 }
+/* --- MODE SOMBRE GLOBAL (ACCUEIL & TOUTES PAGES) --- */
+body.dark-theme {
+  background-color: #111714 !important;
+  color: #f3f4f6 !important;
+}
+
+body.dark-theme .navbar,
+body.dark-theme header,
+body.dark-theme .navbar-categories,
+body.dark-theme .main-container,
+body.dark-theme .recent-searches-box,
+body.dark-theme .card,
+body.dark-theme .ad-card {
+  background-color: #1b2420 !important;
+  border-color: #2d3b34 !important;
+  color: #f3f4f6 !important;
+}
+
+body.dark-theme .search-bar-container,
+body.dark-theme .search-bar-container input {
+  background-color: #141b18 !important;
+  border-color: #2d3b34 !important;
+  color: #ffffff !important;
+}
+
+body.dark-theme a,
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme p,
+body.dark-theme span {
+  color: inherit;
+}
