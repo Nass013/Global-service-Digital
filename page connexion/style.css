@@ -621,4 +621,8 @@ body.dark-theme .mosaic-card span.heart-badge {
   margin-top: 45px; /* Augmente ou réduis cette valeur (ex: 40px à 60px) selon le décalage souhaité */
   transform: none;
 }
+/* Fait descendre légèrement les colonnes de gauche et de droite */
+.mosaic-col:not(.offset-col) {
+  margin-top: 25px; /* Ajuste cette valeur (ex: 20px à 35px) selon l'alignement souhaité */
+}
 
