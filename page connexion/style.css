@@ -625,4 +625,33 @@ body.dark-theme .mosaic-card span.heart-badge {
 .mosaic-col:not(.offset-col) {
   margin-top: 25px; /* Ajuste cette valeur (ex: 20px à 35px) selon l'alignement souhaité */
 }
+/* 1. Corrige le fond blanc/bleu de l'autocomplétion du navigateur en mode sombre */
+body.dark-theme input:-webkit-autofill,
+body.dark-theme input:-webkit-autofill:hover,
+body.dark-theme input:-webkit-autofill:focus,
+body.dark-theme select:-webkit-autofill {
+  -webkit-text-fill-color: #f3f4f6 !important;
+  -webkit-box-shadow: 0 0 0px 1000px #1b2420 inset !important;
+  border: 1px solid #2d3b34 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* 2. Adapte l'encadré de vérification SMS au mode sombre */
+body.dark-theme #registerOtpBox {
+  background-color: rgba(0, 148, 68, 0.14) !important;
+  border-color: #009444 !important;
+}
+
+body.dark-theme #registerOtpBox p {
+  color: #f3f4f6 !important;
+}
+
+body.dark-theme #registerOtpInput {
+  background-color: #1b2420 !important;
+  color: #f3f4f6 !important;
+  border: 1px solid #009444 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  letter-spacing: 2px !important;
+}
 
