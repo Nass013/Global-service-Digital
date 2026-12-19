@@ -563,16 +563,31 @@ body.dark-theme .btn-primary {
   color: #ffffff !important;
 }
 
-/* Boutons Apple & Google lisibles avec la pomme Apple en blanc */
-body.dark-theme .social-btn {
+/* Boutons Apple & Google en mode sombre (cible toutes leurs classes possibles) */
+body.dark-theme .social-btn,
+body.dark-theme .btn-social,
+body.dark-theme .oauth-btn,
+body.dark-theme .social-buttons button {
   background-color: #1b2420 !important;
   border-color: #2d3b34 !important;
   color: #ffffff !important;
 }
 
-body.dark-theme .social-btn svg path {
+body.dark-theme .social-btn span,
+body.dark-theme .btn-social span,
+body.dark-theme .oauth-btn span,
+body.dark-theme .social-buttons button span {
+  color: #ffffff !important;
+}
+
+/* Garde la pomme Apple en blanc tout en préservant les 4 couleurs du G de Google */
+body.dark-theme .social-btn:first-child svg path,
+body.dark-theme .btn-social:first-child svg path,
+body.dark-theme .oauth-btn:first-child svg path,
+body.dark-theme .social-buttons button:first-child svg path {
   fill: #ffffff !important;
 }
+
 
 /* Barre supérieure (Navbar du logo) en mode sombre sur login.html */
 body.dark-theme header,
