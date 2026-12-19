@@ -208,14 +208,20 @@
       localStorage.removeItem('gsd_user');
       window.location.href = '../index.html';
     });
-  } else {
-    slot.innerHTML = `
-      <a href="../page%20connexion/login.html" class="action-item">
-        <span>Se connecter</span>
-      </a>
-    `;
-  }
-
+      } else {
+      slot.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="gsd-guest-theme" style="display:inline-flex; align-items:center; background:rgba(128,128,128,0.12); border-radius:999px; padding:3px; gap:2px;">
+            <button type="button" data-gsd-theme="light" onclick="gsdSetSiteTheme('light')" title="Mode Clair" style="border:none; background:transparent; border-radius:999px; padding:4px 8px; cursor:pointer; font-size:0.85rem;">☀️</button>
+            <button type="button" data-gsd-theme="dark" onclick="gsdSetSiteTheme('dark')" title="Mode Sombre" style="border:none; background:transparent; border-radius:999px; padding:4px 8px; cursor:pointer; font-size:0.85rem;">🌙</button>
+            <button type="button" data-gsd-theme="system" onclick="gsdSetSiteTheme('system')" title="Mode Appareil" style="border:none; background:transparent; border-radius:999px; padding:4px 8px; cursor:pointer; font-size:0.85rem;">💻</button>
+          </div>
+          <a href="../page%20connexion/login.html" class="action-item">
+            <span>Se connecter</span>
+          </a>
+        </div>
+      `;
+    }
   // Afficher le compteur de messages reçus non lus
   if (user) {
     const key = 'gsd_chats_' + (user.email || user.firstName);
@@ -260,6 +266,25 @@
       } else {
         b.style.display = 'none';
       }
+  window.gsdSetSiteTheme = function (mode) {
+  localStorage.setItem('gsd_theme', mode);
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+  document.body.classList.toggle('dark-theme', isDark);
+
+  document.querySelectorAll('[data-gsd-theme]').forEach(function (btn) {
+    if (btn.dataset.gsdTheme === mode) {
+      btn.style.background = '#009444';
+      btn.style.color = '#ffffff';
+    } else {
+      btn.style.background = 'transparent';
+      btn.style.color = 'inherit';
+    }
+  });
+};
+
+window.gsdSetSiteTheme(localStorage.getItem('gsd_theme') || 'system');
+
     });
 
     if (user) {
