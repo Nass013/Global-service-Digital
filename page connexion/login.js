@@ -267,3 +267,21 @@ if (regBlock && forgotLink) {
     syncForgotVisibility();
     new MutationObserver(syncForgotVisibility).observe(regBlock, { attributes: true, attributeFilter: ['class'] });
 }
+// Affichage dynamique des champs Professionnel sur la page d'inscription
+function updateProRegistrationFields() {
+  const radioPro = document.getElementById('regPro');
+  const box = document.getElementById('regProFields');
+  if (!box || !radioPro) return;
+  box.style.display = radioPro.checked ? 'block' : 'none';
+}
+
+window.toggleRegProFields = updateProRegistrationFields;
+
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.name === 'regAccountType') {
+    updateProRegistrationFields();
+  }
+});
+
+// Vérifie aussi l'état initial au chargement de la page
+updateProRegistrationFields();
