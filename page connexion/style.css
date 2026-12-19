@@ -553,3 +553,14 @@ body.dark-theme button[type="button"]:not(#toggleRegBtn):not(.auth-theme-btn) {
   border-color: #2d3b34 !important;
   color: #ffffff !important;
 }
+/* Barre supérieure (Navbar du logo) en mode sombre sur login.html */
+body.dark-theme header,
+body.dark-theme nav,
+body.dark-theme .navbar,
+body.dark-theme .auth-header,
+body.dark-theme .login-navbar {
+  background-color: #111714 !important;
+  background: #111714 !important;
+  border-bottom: 1px solid #2d3b34 !important;
+  color: #f3f4f6 !important;
+}
