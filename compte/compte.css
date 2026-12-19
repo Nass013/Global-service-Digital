@@ -958,4 +958,64 @@ html body.dark-theme #tab-parametres #logoutBtn:hover {
   border-color: #ef4444 !important;
   color: #ffffff !important;
 }
+/* --- FORMULAIRE PRO & INFOS PERSONNELLES --- */
+.form-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-grid label,
+#proFieldsContainer label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.form-grid input,
+.form-grid select,
+#proFieldsContainer input,
+#proFieldsContainer select {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.92rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+#proFieldsContainer input:focus,
+#proFieldsContainer select:focus {
+  border-color: #009444;
+  box-shadow: 0 0 0 3px rgba(0, 148, 68, 0.15);
+}
+
+/* Mode Sombre */
+body.dark-theme .form-grid input,
+body.dark-theme .form-grid select,
+body.dark-theme #proFieldsContainer input,
+body.dark-theme #proFieldsContainer select {
+  background: #141b18 !important;
+  border-color: #2d3b34 !important;
+  color: #ffffff !important;
+}
+
+body.dark-theme .form-grid input::placeholder,
+body.dark-theme #proFieldsContainer input::placeholder {
+  color: #6b7280 !important;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
 
