@@ -241,15 +241,31 @@
         });
       };
     
-      (function () {
+      function syncHomeThemeOnLoad() {
         const user = JSON.parse(localStorage.getItem('gsd_user'));
         const bar = document.getElementById('guestThemeBar');
-        if (user && bar) {
-          bar.style.display = 'none';
+        if (bar) {
+          bar.style.display = user ? 'none' : 'inline-flex';
         }
         const saved = JSON.parse(localStorage.getItem('gsd_settings')) || {};
-        window.gsdSetHomeTheme(saved.theme || localStorage.getItem('gsd_theme') || 'system');
-      })();
+        const activeMode = saved.theme || localStorage.getItem('gsd_theme') || 'system';
+        window.gsdSetHomeTheme(activeMode);
+      }
+    
+      syncHomeThemeOnLoad();
+      window.addEventListener('pageshow', syncHomeThemeOnLoad);
+      setTimeout(syncHomeThemeOnLoad, 150);
+    
+      new MutationObserver(function () {
+        const saved = JSON.parse(localStorage.getItem('gsd_settings')) || {};
+        const mode = saved.theme || localStorage.getItem('gsd_theme') || 'system';
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const shouldBeDark = mode === 'dark' || (mode === 'system' && prefersDark);
+        if (shouldBeDark && !document.body.classList.contains('dark-theme')) {
+          document.body.classList.add('dark-theme');
+        }
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
 </script>
 </body>
 </html>
