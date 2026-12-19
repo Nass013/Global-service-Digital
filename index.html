@@ -265,6 +265,22 @@
           document.body.classList.add('dark-theme');
         }
       }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      // Redirige tout clic sur les catégories ou liens du site vers la connexion si déconnecté
+      document.addEventListener('click', function (e) {
+        const user = JSON.parse(localStorage.getItem('gsd_user'));
+        if (user) return; // Laisse passer normalement si l'utilisateur est connecté
+    
+        const link = e.target.closest('a, .cat-item, .nav-cat-link, .mega-menu a');
+        if (!link) return;
+    
+        const href = link.getAttribute('href') || '';
+        // Ne bloque pas le lien "Se connecter" lui-même ni les boutons de thème
+        if (href.includes('login.html') || e.target.closest('#guestThemeBar')) return;
+    
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.location.href = 'page connexion/login.html';
+      }, true);
 
 </script>
 </body>
