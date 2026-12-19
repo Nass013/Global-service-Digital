@@ -215,42 +215,42 @@
     }
 
   </style>
-    <script>
-  window.gsdSetHomeTheme = function (mode) {
-    localStorage.setItem('gsd_theme', mode);
-
-    let settings = JSON.parse(localStorage.getItem('gsd_settings')) || {};
-    settings.theme = mode;
-    localStorage.setItem('gsd_settings', JSON.stringify(settings));
-
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
-    document.body.classList.toggle('dark-theme', isDark);
-
-    document.querySelectorAll('[data-gsd-theme]').forEach(function (btn) {
-      if (btn.dataset.gsdTheme === mode) {
-        btn.style.background = '#009444';
-        btn.style.color = '#ffffff';
-      } else {
-        btn.style.background = 'transparent';
-        btn.style.color = 'inherit';
-      }
-    });
-  };
-
-  (function () {
-    const user = JSON.parse(localStorage.getItem('gsd_user'));
-    const bar = document.getElementById('guestThemeBar');
-    if (user && bar) {
-      bar.style.display = 'none';
-    }
-    const saved = JSON.parse(localStorage.getItem('gsd_settings')) || {};
-    window.gsdSetHomeTheme(saved.theme || localStorage.getItem('gsd_theme') || 'system');
-  })();
-</script>
-  <script src="app.js"></script>
+   
   <script src="app.js"></script>
   <script src="categories/mega-menu.js"></script>  
+     <script>
+      window.gsdSetHomeTheme = function (mode) {
+        localStorage.setItem('gsd_theme', mode);
+    
+        let settings = JSON.parse(localStorage.getItem('gsd_settings')) || {};
+        settings.theme = mode;
+        localStorage.setItem('gsd_settings', JSON.stringify(settings));
+    
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+        document.body.classList.toggle('dark-theme', isDark);
+    
+        document.querySelectorAll('[data-gsd-theme]').forEach(function (btn) {
+          if (btn.dataset.gsdTheme === mode) {
+            btn.style.background = '#009444';
+            btn.style.color = '#ffffff';
+          } else {
+            btn.style.background = 'transparent';
+            btn.style.color = 'inherit';
+          }
+        });
+      };
+    
+      (function () {
+        const user = JSON.parse(localStorage.getItem('gsd_user'));
+        const bar = document.getElementById('guestThemeBar');
+        if (user && bar) {
+          bar.style.display = 'none';
+        }
+        const saved = JSON.parse(localStorage.getItem('gsd_settings')) || {};
+        window.gsdSetHomeTheme(saved.theme || localStorage.getItem('gsd_theme') || 'system');
+      })();
+</script>
 </body>
 </html>
 
