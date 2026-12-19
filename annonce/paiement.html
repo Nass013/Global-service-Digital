@@ -286,7 +286,44 @@
                 amount: '-' + total.toLocaleString('fr-FR') + ' GNF',
                 date: new Date().toLocaleDateString('fr-FR')
             });
-                        // Retirer automatiquement l'annonce achetée des publications en ligne
+                    // 1. Marquer l'annonce comme vendue dans la liste globale gsd_ads
+        let globalAds = JSON.parse(localStorage.getItem('gsd_ads')) || [];
+        globalAds = globalAds.map(function (a) {
+          if (String(a.id) === String(adToBuy.id)) {
+            a.sold = true;
+            a.buyerName = user.firstName + ' ' + (user.lastName || '');
+          }
+          return a;
+        });
+        localStorage.setItem('gsd_ads', JSON.stringify(globalAds));
+
+        // 2. Créditer le porte-monnaie du vendeur et marquer son annonce comme vendue dans gsd_users
+        let allUsers = JSON.parse(localStorage.getItem('gsd_users')) || [];
+        allUsers = allUsers.map(function (u) {
+          if (u.email === adToBuy.sellerEmail || (u.firstName && adToBuy.sellerName && adToBuy.sellerName.includes(u.firstName))) {
+            u.balance = (Number(u.balance) || 0) + Number(basePrice);
+            if (!Array.isArray(u.transactions)) u.transactions = [];
+            u.transactions.unshift({
+              ref: 'VTE-' + Math.floor(10000 + Math.random() * 90000),
+              type: 'Vente réalisée : ' + adToBuy.title,
+              detail: 'Acheteur : ' + user.firstName + ' ' + (user.lastName || ''),
+              amount: '+' + Number(basePrice).toLocaleString('fr-FR') + ' GNF',
+              date: new Date().toLocaleDateString('fr-FR')
+            });
+            if (Array.isArray(u.myAds)) {
+              u.myAds = u.myAds.map(function (myAd) {
+                if (String(myAd.id) === String(adToBuy.id) || myAd.title === adToBuy.title) {
+                  myAd.sold = true;
+                }
+                return myAd;
+              });
+            }
+          }
+          return u;
+        });
+        localStorage.setItem('gsd_users', JSON.stringify(allUsers));
+            
+         // Retirer automatiquement l'annonce achetée des publications en ligne
             const allAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
             const remainingAds = allAds.filter(item =>
                 !(String(item.id) === String(adToBuy.id) ||
