@@ -367,79 +367,56 @@ document.getElementById('btnConfirmTxOtp').addEventListener('click', () => {
     txOtpCode = null;
 });
 
+window.toggleProFields = function () {
+  const isPro = document.getElementById('typePro').checked;
+  const box = document.getElementById('proFieldsContainer');
+  if (box) box.style.display = isPro ? 'block' : 'none';
+};
 
-// 6. Mes informations personnelles (voir et modifier Nom, Prénom, Email, Ville)
-function renderPersonalInfos() {
-    document.getElementById('infoFirstName').value = user.firstName || '';
-    document.getElementById('infoLastName').value = user.lastName || '';
-    document.getElementById('infoEmail').value = user.email || user.identifier || '';
-    if (user.city) {
-        document.getElementById('infoCity').value = user.city;
-    }
-    const maskedPhone = user.privatePhone
-        ? user.privatePhone.slice(0, 6) + ' •• •• •• (Masqué aux autres)'
-        : 'Non renseigné';
-    document.getElementById('privatePhoneDisplay').textContent = maskedPhone;
-}
-renderPersonalInfos();
+// Pré-remplissage au chargement de la page compte
+(function initProForm() {
+  if (user.isPro) {
+    const radioPro = document.getElementById('typePro');
+    if (radioPro) radioPro.checked = true;
+    toggleProFields();
+  }
+  if (document.getElementById('proCompanyName')) document.getElementById('proCompanyName').value = user.companyName || '';
+  if (document.getElementById('proRccm')) document.getElementById('proRccm').value = user.rccm || '';
+  if (document.getElementById('proSector') && user.sector) document.getElementById('proSector').value = user.sector;
+  if (document.getElementById('proAddress')) document.getElementById('proAddress').value = user.proAddress || '';
+  if (document.getElementById('proBio')) document.getElementById('proBio').value = user.proBio || '';
+})();
 
-let generatedOtp = null;
-let pendingUserUpdate = null;
+window.saveProAndPersonalInfos = function () {
+  const isPro = document.getElementById('typePro').checked;
+  const companyName = document.getElementById('proCompanyName').value.trim();
 
-document.getElementById('personalInfosForm').addEventListener('submit', (e) => {
-    e.preventDefault();
+  if (isPro && !companyName) {
+    alert('Veuillez renseigner le nom de votre entreprise ou boutique.');
+    return;
+  }
 
-    // Sauvegarde temporaire des nouvelles infos en attendant le code OTP
-    pendingUserUpdate = {
-        firstName: document.getElementById('infoFirstName').value.trim(),
-        lastName: document.getElementById('infoLastName').value.trim(),
-        email: document.getElementById('infoEmail').value.trim(),
-        city: document.getElementById('infoCity').value
-    };
+  user.isPro = isPro;
+  user.companyName = isPro ? companyName : '';
+  user.rccm = isPro ? document.getElementById('proRccm').value.trim() : '';
+  user.sector = isPro ? document.getElementById('proSector').value : '';
+  user.proAddress = isPro ? document.getElementById('proAddress').value.trim() : '';
+  user.proBio = isPro ? document.getElementById('proBio').value.trim() : '';
 
-    // Vérifie qu'un numéro de téléphone est bien associé au compte
-    if (!user.privatePhone) {
-        alert("Aucun numéro de téléphone n'est enregistré sur ce compte pour recevoir le SMS.");
-        return;
-    }
+  user.firstName = document.getElementById('editFirstName').value.trim() || user.firstName;
+  user.lastName = document.getElementById('editLastName').value.trim() || user.lastName;
+  user.email = document.getElementById('editEmail').value.trim() || user.email;
+  user.city = document.getElementById('editCity').value || user.city;
 
-    // Génération d'un code à 6 chiffres envoyé uniquement par SMS
-    generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+  localStorage.setItem('gsd_user', JSON.stringify(user));
 
-    document.getElementById('otpSentInfo').innerHTML =
-        `Un code SMS de confirmation a été envoyé au numéro <strong>${user.privatePhone}</strong>.<br>` +
-        `<span style="color:#009444; font-size:0.8rem;">(Mode test : votre code SMS est <strong>${generatedOtp}</strong>)</span>`;
+  let allUsers = JSON.parse(localStorage.getItem('gsd_users')) || [];
+  allUsers = allUsers.map(u => u.email === user.email ? user : u);
+  localStorage.setItem('gsd_users', JSON.stringify(allUsers));
 
-
-
-    document.getElementById('otpErrorMsg').textContent = '';
-    document.getElementById('otpCodeInput').value = '';
-    document.getElementById('otpVerifyBox').style.display = 'block';
-});
-
-// Vérification du code OTP saisi
-document.getElementById('btnConfirmOtp').addEventListener('click', () => {
-    const enteredCode = document.getElementById('otpCodeInput').value.trim();
-    const errorEl = document.getElementById('otpErrorMsg');
-
-    if (enteredCode !== generatedOtp) {
-        errorEl.textContent = 'Code incorrect. Vérifiez le message reçu et réessayez.';
-        return;
-    }
-
-    // Code valide -> On applique définitivement la mise à jour
-    user.firstName = pendingUserUpdate.firstName;
-    user.lastName = pendingUserUpdate.lastName;
-    user.email = pendingUserUpdate.email;
-    user.city = pendingUserUpdate.city;
-
-    localStorage.setItem('gsd_user', JSON.stringify(user));
-    renderProfileData();
-    renderPersonalInfos();
-
-    document.getElementById('otpVerifyBox').style.display = 'none';
-    document.getElementById('infosFeedback').textContent = '✔️ Identité confirmée ! Vos informations ont été mises à jour.';
-});
+  alert(isPro ? '✅ Votre compte Professionnel (' + companyName + ') est activé !' : '✅ Vos informations personnelles ont été mises à jour.');
+  window.location.reload();
+};
 
 
 // Déconnexion
