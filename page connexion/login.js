@@ -123,6 +123,9 @@ authForm.addEventListener('submit', (e) => {
         const lastName = lastNameInput.value.trim();
         const firstName = firstNameInput.value.trim();
         const city = cityInput.value;
+        const rccmVal = document.getElementById('regRccm') ? document.getElementById('regRccm').value.trim() : '';
+        const proAddressVal = document.getElementById('regProAddress') ? document.getElementById('regProAddress').value.trim() : '';
+
         const userData = {
           publicName: isPro ? companyName : `${firstName} ${lastName.charAt(0).toUpperCase()}.`,
           firstName,
@@ -133,8 +136,11 @@ authForm.addEventListener('submit', (e) => {
           password,
           isPro: isPro,
           companyName: isPro ? companyName : '',
-          sector: isPro ? sector : ''
+          rccm: isPro ? rccmVal : '',
+          sector: isPro ? sector : '',
+          proAddress: isPro ? proAddressVal : ''
         };
+
 
         localStorage.setItem('gsd_user', JSON.stringify(userData));
         window.signupOtpCode = null;
