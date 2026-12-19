@@ -192,26 +192,62 @@ document.getElementById('withdrawForm').addEventListener('submit', (e) => {
 });
 
 
-// 3. Mes Annonces (avec simulation d'achat par un client qui crédite le porte-monnaie)
+// 3. Mes Annonces (Voir, Supprimer ou badge Vendu)
 function renderMyAds() {
-    const list = document.getElementById('myAdsList');
-    list.innerHTML = '';
-    user.myAds.forEach((ad, index) => {
-        const div = document.createElement('div');
-        div.className = 'ad-row-item';
-        div.innerHTML = `
-            <div>
-                <strong>${ad.title}</strong>
-                <div style="font-size:0.84rem; color:#4a4a4a;">${ad.category} · ${ad.city}</div>
-            </div>
-            <div style="text-align:right; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                <strong style="color:#009444;">${Number(ad.price).toLocaleString('fr-FR')} GNF</strong>
-                <button type="button" class="btn-change-photo" onclick="simulateSale(${index})">💰 Simuler vente</button>
-            </div>
-        `;
-        list.appendChild(div);
-    });
+  const list = document.getElementById('myAdsList');
+  list.innerHTML = '';
+
+  if (!user.myAds || user.myAds.length === 0) {
+    list.innerHTML = '<p style="opacity:0.75;">Vous n\'avez pas encore publié d\'annonce.</p>';
+    return;
+  }
+
+  user.myAds.forEach((ad, index) => {
+    const div = document.createElement('div');
+    div.className = 'ad-row-item';
+
+    const actionsHtml = ad.sold
+      ? `<span style="background: rgba(0, 148, 68, 0.15); color: #009444; padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 800;">✅ Vendu</span>`
+      : `<a href="../annonce/detail.html?id=${ad.id}" class="btn-change-photo" style="text-decoration:none; border-color:#009444; color:#009444;">👁️ Voir</a>
+         <button type="button" class="btn-change-photo" style="border-color:#ef4444; color:#ef4444;" onclick="deleteMyAd(${index})">🗑️ Supprimer</button>`;
+
+    div.innerHTML = `
+      <div>
+        <strong>${ad.title}</strong>
+        <div style="font-size:0.84rem; color:#4a4a4a;">${ad.category} • ${ad.city}</div>
+      </div>
+      <div style="text-align:right; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <strong style="color:#009444;">${Number(ad.price).toLocaleString('fr-FR')} GNF</strong>
+        ${actionsHtml}
+      </div>
+    `;
+    list.appendChild(div);
+  });
 }
+
+window.deleteMyAd = function(index) {
+  if (!confirm('Voulez-vous vraiment supprimer cette annonce ?')) return;
+  const removedAd = user.myAds[index];
+
+  // 1. Supprime de user.myAds et met à jour le compte connecté
+  user.myAds.splice(index, 1);
+  localStorage.setItem('gsd_user', JSON.stringify(user));
+
+  // Met aussi à jour la liste globale des utilisateurs gsd_users
+  let allUsers = JSON.parse(localStorage.getItem('gsd_users')) || [];
+  allUsers = allUsers.map(u => u.email === user.email ? user : u);
+  localStorage.setItem('gsd_users', JSON.stringify(allUsers));
+
+  // 2. Supprime de la liste globale des annonces gsd_ads
+  if (removedAd) {
+    let globalAds = JSON.parse(localStorage.getItem('gsd_ads')) || [];
+    globalAds = globalAds.filter(a => String(a.id) !== String(removedAd.id) && a.title !== removedAd.title);
+    localStorage.setItem('gsd_ads', JSON.stringify(globalAds));
+  }
+
+  renderMyAds();
+};
+
 renderMyAds();
 
 // Quand un acheteur achète l'article -> l'argent arrive dans le porte-monnaie !
