@@ -218,62 +218,100 @@
                 </div>
             </div>
 
-            <!-- 6. MES INFOS PERSONNELLES (Nom, Prénom, Email, Ville + Téléphone masqué) -->
-            <div class="tab-panel hidden" id="tab-infos">
-                <div class="card-box">
-                    <h3>Mes informations personnelles</h3>
-                    <p class="privacy-note" style="margin-bottom:16px;">🔒 Votre numéro de téléphone reste strictement privé et invisible pour les autres membres.</p>
-                    <form id="personalInfosForm">
-                        <div class="form-row-2">
-                            <div class="input-block">
-                                <label for="infoFirstName">Prénom</label>
-                                <input type="text" id="infoFirstName" required>
-                            </div>
-                            <div class="input-block">
-                                <label for="infoLastName">Nom</label>
-                                <input type="text" id="infoLastName" required>
-                            </div>
-                        </div>
-                        <div class="form-row-2">
-                                                <div class="input-block">
-                                <label for="infoEmail">Adresse e-mail</label>
-                                <input type="email" id="infoEmail" required>
-                            </div>
-                            <div class="input-block">
-                                <label for="infoCity">Ville / Préfecture</label>
-                                <select id="infoCity">
-                                    <option value="Conakry">Conakry</option>
-                                    <option value="Kindia">Kindia</option>
-                                    <option value="Labé">Labé</option>
-                                    <option value="Kankan">Kankan</option>
-                                    <option value="N'Zérékoré">N'Zérékoré</option>
-                                    <option value="Mamou">Mamou</option>
-                                    <option value="Boké">Boké</option>
-                                    <option value="Faranah">Faranah</option>
-                                    <option value="Coyah">Coyah</option>
-                                    <option value="Dubréka">Dubréka</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="info-line" style="margin-bottom:16px;">
-                            <span>Numéro de téléphone (validation)</span>
-                            <strong id="privatePhoneDisplay" style="color:#009444;"></strong>
-                        </div>
-                        <button type="submit" class="btn-continue">Mettre à jour mes informations</button>
-                                                <!-- Bloc de confirmation par code OTP (caché par défaut) -->
-                        <div id="otpVerifyBox" class="otp-box" style="display: none;">
-                            <p class="otp-title">🔐 Vérification de sécurité</p>
-                            <p id="otpSentInfo" class="otp-desc"></p>
-                            <div class="otp-input-row">
-                                <input type="text" id="otpCodeInput" maxlength="6" placeholder="Code à 6 chiffres">
-                                <button type="button" class="btn-continue" id="btnConfirmOtp" style="width: auto; padding: 11px 20px;">Confirmer</button>
-                            </div>
-                            <small id="otpErrorMsg" style="color: #d93025; font-weight: 700; display: block; margin-top: 6px;"></small>
-                        </div>
-                        <p class="auth-feedback success" id="infosFeedback"></p>
-                    </form>
+                           <h2>Mes informations & Statut Pro</h2>
+                <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 20px;">
+                  🔒 Votre numéro de téléphone personnel reste strictement privé et invisible pour les autres membres.
+                </p>
+                
+                <!-- Choix du type de compte : Particulier vs Pro -->
+                <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+                  <label style="flex: 1; padding: 14px; border: 1.5px solid #009444; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                    <input type="radio" name="accountType" id="typeParticulier" value="particulier" checked onchange="toggleProFields()">
+                    <span>👤 Compte Particulier</span>
+                  </label>
+                  <label style="flex: 1; padding: 14px; border: 1.5px solid #009444; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                    <input type="radio" name="accountType" id="typePro" value="pro" onchange="toggleProFields()">
+                    <span>🏢 Compte Professionnel (PRO)</span>
+                  </label>
                 </div>
-            </div>
+                
+                <!-- Bloc Spécifique Professionnel (affiché si PRO est coché) -->
+                <div id="proFieldsContainer" style="display: none; padding: 20px; border: 1px solid #009444; border-radius: 14px; background: rgba(0, 148, 68, 0.05); margin-bottom: 24px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                    <strong style="color: #009444; font-size: 1.05rem;">🏢 Informations de votre entreprise / boutique</strong>
+                    <span style="background: #009444; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;">BADGE PRO</span>
+                  </div>
+                
+                  <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div>
+                      <label for="proCompanyName">Nom de l'entreprise / Boutique *</label>
+                      <input type="text" id="proCompanyName" placeholder="Ex: Kaloum Digital SARL">
+                    </div>
+                    <div>
+                      <label for="proRccm">Numéro RCCM / NIF</label>
+                      <input type="text" id="proRccm" placeholder="Ex: GN.KAL.2026.B.12345">
+                    </div>
+                    <div>
+                      <label for="proSector">Secteur d'activité</label>
+                      <select id="proSector">
+                        <option value="Commerce & Distribution">Commerce & Distribution</option>
+                        <option value="Immobilier & Agence">Immobilier & Agence</option>
+                        <option value="Automobile & Véhicules">Automobile & Véhicules</option>
+                        <option value="Électronique & Téléphonie">Électronique & Téléphonie</option>
+                        <option value="BTP & Matériel Pro">BTP & Matériel Pro</option>
+                        <option value="Services & Prestations">Services & Prestations</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="proAddress">Adresse du local / magasin</label>
+                      <input type="text" id="proAddress" placeholder="Ex: Kipé, Centre Émetteur">
+                    </div>
+                  </div>
+                
+                  <div style="margin-top: 14px;">
+                    <label for="proBio">Présentation de votre activité & horaires</label>
+                    <input type="text" id="proBio" placeholder="Ex: Vente en gros et détail • Ouvert Lun-Sam 8h-19h">
+                  </div>
+                </div>
+                
+                <!-- Informations du titulaire du compte -->
+                <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                  <div>
+                    <label for="editFirstName">Prénom du responsable</label>
+                    <input type="text" id="editFirstName">
+                  </div>
+                  <div>
+                    <label for="editLastName">Nom du responsable</label>
+                    <input type="text" id="editLastName">
+                  </div>
+                  <div>
+                    <label for="editEmail">Adresse e-mail</label>
+                    <input type="email" id="editEmail">
+                  </div>
+                  <div>
+                    <label for="editCity">Ville / Préfecture</label>
+                    <select id="editCity">
+                      <option value="Conakry">Conakry</option>
+                      <option value="Kindia">Kindia</option>
+                      <option value="Labé">Labé</option>
+                      <option value="Kankan">Kankan</option>
+                      <option value="Nzérékoré">Nzérékoré</option>
+                      <option value="Boké">Boké</option>
+                      <option value="Mamou">Mamou</option>
+                      <option value="Faranah">Faranah</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin: 18px 0; font-weight: 700;">
+                  <span>Numéro de téléphone (validation)</span>
+                  <span id="maskedPhoneDisplay">+224 6•• •• •• (Masqué aux autres)</span>
+                </div>
+                
+                <button type="button" class="btn-deposer" id="btnSaveProfileInfos" onclick="saveProAndPersonalInfos()">
+                  Mettre à jour mes informations
+                </button>
+
                <section id="tab-parametres" class="tab-panel hidden">
             <div class="card-box" style="padding: 24px;">
                 <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:16px;">Mes paramètres</h2>
