@@ -57,6 +57,12 @@
             </a>
 
                 <a href="page connexion/login.html" class="action-item" id="loginNavLink">
+                    <div id="guestThemeBar" style="display:inline-flex; align-items:center; background:rgba(128,128,128,0.12); border-radius:999px; padding:3px; gap:2px; margin-right:6px;">
+                      <button type="button" data-gsd-theme="light" onclick="gsdSetHomeTheme('light')" title="Mode Clair" style="border:none; background:transparent; border-radius:999px; padding:4px 8px; cursor:pointer; font-size:0.85rem;">☀️</button>
+                      <button type="button" data-gsd-theme="dark" onclick="gsdSetHomeTheme('dark')" title="Mode Sombre" style="border:none; background:transparent; border-radius:999px; padding:4px 8px; cursor:pointer; font-size:0.85rem;">🌙</button>
+                      <button type="button" data-gsd-theme="system" onclick="gsdSetHomeTheme('system')" title="Mode Appareil" style="border:none; background:transparent; border-radius:999px; padding:4px 8px; cursor:pointer; font-size:0.85rem;">💻</button>
+                    </div>
+
                     <!-- Icône Se connecter -->
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -211,6 +217,39 @@
     }
 
   </style>
+    <script>
+  window.gsdSetHomeTheme = function (mode) {
+    localStorage.setItem('gsd_theme', mode);
+
+    let settings = JSON.parse(localStorage.getItem('gsd_settings')) || {};
+    settings.theme = mode;
+    localStorage.setItem('gsd_settings', JSON.stringify(settings));
+
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+    document.body.classList.toggle('dark-theme', isDark);
+
+    document.querySelectorAll('[data-gsd-theme]').forEach(function (btn) {
+      if (btn.dataset.gsdTheme === mode) {
+        btn.style.background = '#009444';
+        btn.style.color = '#ffffff';
+      } else {
+        btn.style.background = 'transparent';
+        btn.style.color = 'inherit';
+      }
+    });
+  };
+
+  (function () {
+    const user = JSON.parse(localStorage.getItem('gsd_user'));
+    const bar = document.getElementById('guestThemeBar');
+    if (user && bar) {
+      bar.style.display = 'none';
+    }
+    const saved = JSON.parse(localStorage.getItem('gsd_settings')) || {};
+    window.gsdSetHomeTheme(saved.theme || localStorage.getItem('gsd_theme') || 'system');
+  })();
+</script>
   <script src="app.js"></script>
   <script src="app.js"></script>
   <script src="categories/mega-menu.js"></script>  
