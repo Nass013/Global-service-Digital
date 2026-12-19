@@ -301,24 +301,105 @@
 
   <header class="navbar"></header>
 
-    <main class="bp-container">
-    <!-- SECTION DYNAMIQUE : CODES PROMOS CRÉÉS PAR LES UTILISATEURS -->
-    <div id="userPromosSection">
-      <h2 class="bp-section-title">Codes promos de nos vendeurs & membres</h2>
-      <div class="bp-grid" id="userPromosGrid"></div>
+ <main class="cat-page-container">
+    <!-- Section Vitrine Spéciale Immobilier -->
+    <div id="immoShowcase" style="display: none;">
+      <div class="immo-hero">
+        <h2>Global Service Digital Immo</h2>
+        <p>Avec nos meilleures offres immobilières en Guinée, vous êtes au bon endroit.</p>
+      </div>
+
+      <h3 style="text-align:center; margin-bottom: 8px;">Que souhaitez-vous faire ?</h3>
+      <div class="immo-actions-grid">
+        <a href="categorie.html?cat=Immobilier&sub=Ventes immobilières" class="immo-action-card">
+          <span class="immo-action-icon">🔑</span>
+          Acheter
+        </a>
+        <a href="categorie.html?cat=Immobilier&sub=Locations" class="immo-action-card">
+          <span class="immo-action-icon">📦</span>
+          Louer
+        </a>
+        <a href="../annonce/deposer.html" class="immo-action-card">
+          <span class="immo-action-icon">🧮</span>
+          Estimer / Publier
+        </a>
+      </div>
+       <h3 style="text-align:center;">Trouvez la ville idéale</h3>
+      <div class="cities-row">
+        <a href="categorie.html?cat=Immobilier&loc=Conakry" class="city-card"><div class="city-thumb">🏙️ Conakry</div>Conakry</a>
+        <a href="categorie.html?cat=Immobilier&loc=Kindia" class="city-card"><div class="city-thumb">🌿 Kindia</div>Kindia</a>
+        <a href="categorie.html?cat=Immobilier&loc=Labé" class="city-card"><div class="city-thumb">⛰️ Labé</div>Labé</a>
+        <a href="categorie.html?cat=Immobilier&loc=Kankan" class="city-card"><div class="city-thumb">☀️ Kankan</div>Kankan</a>
+        <a href="categorie.html?cat=Immobilier&loc=Nzérékoré" class="city-card"><div class="city-thumb">🌳 Nzérékoré</div>Nzérékoré</a>
+      </div>
     </div>
 
-    <!-- MESSAGE SI AUCUN CODE PROMO N'EST DISPONIBLE -->
-    <div id="emptyPromosState" style="display: none; text-align: center; padding: 56px 20px; border: 1px dashed rgba(128,128,128,0.3); border-radius: 16px;">
-      <div style="font-size: 2.5rem; margin-bottom: 10px;">🎟️</div>
-      <h3 style="margin-bottom: 8px;">Aucun code promo disponible pour le moment</h3>
-      <p style="opacity: 0.75; margin-bottom: 20px;">Vous êtes vendeur ou membre ? Créez le premier code promo pour attirer des acheteurs !</p>
-      <button type="button" class="btn-create-promo" onclick="ouvrirModalPromo()">
-        <span>+</span> Créer un code promo
+    <!-- Barre de pilules de filtres -->
+    <div class="filter-pills-row">
+      <div class="filter-pill">
+        <span>📍</span>
+        <select id="filterLoc" onchange="renderResults()">
+          <option value="">Choisir une localisation</option>
+          <option value="Conakry">Conakry</option>
+          <option value="Ratoma">Ratoma</option>
+          <option value="Kaloum">Kaloum</option>
+          <option value="Matam">Matam</option>
+          <option value="Dixinn">Dixinn</option>
+          <option value="Matoto">Matoto</option>
+          <option value="Kindia">Kindia</option>
+          <option value="Labé">Labé</option>
+          <option value="Kankan">Kankan</option>
+          <option value="Nzérékoré">Nzérékoré</option>
+        </select>
+      </div>
+       <div class="filter-pill">
+        <select id="filterPrice" onchange="renderResults()">
+          <option value="">Prix</option>
+          <option value="500000">Moins de 500 000 GNF</option>
+          <option value="2000000">Moins de 2 000 000 GNF</option>
+          <option value="10000000">Moins de 10 000 000 GNF</option>
+          <option value="100000000">Moins de 100 000 000 GNF</option>
+        </select>
+      </div>
+
+      <button type="button" class="filter-pill" onclick="toggleDeliveryFilter()">
+        <span>🎛️ Filtres</span>
+        <span id="activeFilterCount" class="filter-badge-count" style="display: none;">1</span>
       </button>
-    </div>
-  </main>
 
+      <div class="filter-pill" id="catPillLabel">Catégorie ›</div>
+
+      <div class="filter-pill">
+        <select id="filterSort" onchange="renderResults()">
+          <option value="default">Tri : Pertinence</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="price-desc">Prix décroissant</option>
+        </select>
+      </div>
+    </div>
+<!-- Titre & Compteur -->
+    <div class="cat-header-info">
+      <h1 id="pageTitle">Toutes les annonces</h1>
+      <p id="resultsCount">0 annonce</p>
+    </div>
+
+    <!-- Encart info livraison -->
+    <div id="deliveryBanner" class="delivery-info-banner" style="display: none;">
+      <div>
+        <strong>Global Service Digital vous aide à trouver votre bonheur avec la livraison</strong>
+        <p style="font-size: 0.86rem; opacity: 0.8; margin-top: 4px;">
+          Nous avons activé le filtre livraison pour vous proposer les annonces disponibles partout en Guinée.
+        </p>
+        <button type="button" class="delivery-chip" onclick="toggleDeliveryFilter()">
+          Livraison acceptée ⊗
+        </button>
+      </div>
+      <div style="font-size: 2.5rem;">📦</div>
+    </div>
+
+    <!-- Liste horizontale des annonces -->
+    <div id="adsResultsList" class="horizontal-ads-list"></div>
+  </main>
   <!-- Bouton flottant Sauvegarder la recherche -->
   <button type="button" id="btnSaveCurrentSearch" class="floating-save-search" onclick="sauvegarderCetteCategorie()">
     🔔 Sauvegarder la recherche
