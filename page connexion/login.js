@@ -94,6 +94,12 @@ authForm.addEventListener('submit', (e) => {
         authFeedback.textContent = "Veuillez indiquer le nom de votre entreprise ou boutique.";
         return;
       }
+      const termsBox = document.getElementById('acceptTerms');
+      if (termsBox && !termsBox.checked) {
+        authFeedback.className = 'auth-feedback error';
+        authFeedback.textContent = "Veuillez accepter les conditions d'utilisation de Global Service Digital.";
+        return;
+      }
 
         const phone = phoneInput.value.trim();
         const otpBox = document.getElementById('registerOtpBox');
