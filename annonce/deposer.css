@@ -204,3 +204,16 @@ body.dark-theme .image-upload-area {
   border: 2px dashed #009444 !important;
   color: #e2e8f0 !important;
 }
+body.dark-theme #photoDropzone,
+body.dark-theme .photo-dropzone {
+  background-color: #141b18 !important;
+  background: #141b18 !important;
+  border: 2px dashed #009444 !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark-theme #photoDropzone p,
+body.dark-theme #photoDropzone strong,
+body.dark-theme #photoDropzone small {
+  color: #e2e8f0 !important;
+}
