@@ -274,92 +274,21 @@
     </button>
   </section>
 
-  <main class="bp-container">
+    <main class="bp-container">
     <!-- SECTION DYNAMIQUE : CODES PROMOS CRÉÉS PAR LES UTILISATEURS -->
-    <div id="userPromosSection" style="display: none;">
+    <div id="userPromosSection">
       <h2 class="bp-section-title">Codes promos de nos vendeurs & membres</h2>
       <div class="bp-grid" id="userPromosGrid"></div>
     </div>
 
-    <!-- SECTION 1 : DES PROMOS EXCLUSIVES -->
-    <h2 class="bp-section-title">Des promos exclusives</h2>
-    <div class="bp-grid">
-      <div class="bp-card" onclick="window.location.href='promo-detail.html?id=myprotein'">
-        <div class="bp-card-img">
-          <img src="../images/accueil/tendance-defis.jpeg" alt="Sport & Nutrition">
-        </div>
-        <div class="bp-card-content bp-bg-green">
-          <span class="bp-expiry">Jusqu'au 25/02/2027</span>
-          <div class="bp-brand">MYPROTEIN</div>
-          <div class="bp-discount">12%</div>
-          <p class="bp-desc">de remise sur la totalité du site sans montant minimum de commande</p>
-          <button type="button" class="bp-code-btn">Voir l'offre</button>
-        </div>
-      </div>
-
-      <div class="bp-card" onclick="window.location.href='promo-detail.html?id=pronutrition'">
-        <div class="bp-card-img">
-          <img src="../images/accueil/tendance-cocon.jpeg" alt="Animaux">
-        </div>
-        <div class="bp-card-content bp-bg-amber">
-          <span class="bp-expiry">Jusqu'au 22/01/2027</span>
-          <div class="bp-brand">PRO-NUTRITION</div>
-          <span class="bp-sub-label">Jusqu'à</span>
-          <div class="bp-discount">30%</div>
-          <p class="bp-desc">de réductions sur l'abonnement de croquettes Chien & Chat</p>
-          <button type="button" class="bp-code-btn">Voir l'offre</button>
-        </div>
-      </div>
-
-      <div class="bp-card" onclick="window.location.href='promo-detail.html?id=trip'">
-        <div class="bp-card-img">
-          <img src="../images/accueil/tendance-vehicules.jpeg" alt="Transport & Voyage">
-        </div>
-        <div class="bp-card-content bp-bg-mint">
-          <span class="bp-expiry">Jusqu'au 01/01/2027</span>
-          <div class="bp-brand">Trip.com</div>
-          <div class="bp-discount">2%</div>
-          <p class="bp-desc">de remise sur les bus, vols et trains partenaires</p>
-          <button type="button" class="bp-code-btn">Voir l'offre</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- SECTION 2 : BONS PLANS GRANDE DISTRIBUTION -->
-    <h2 class="bp-section-title">Bons Plans Grande distribution</h2>
-    <div class="bp-grid">
-      <div class="bp-card bp-card-reverse" onclick="window.location.href='promo-detail.html?id=supermarches'">
-        <div class="bp-card-content">
-          <div class="bp-brand" style="color:#d93025;">Supermarchés</div>
-          <div class="bp-discount" style="font-size:1.7rem;">2,8%<br><span style="font-size:1.1rem;">offerts</span></div>
-          <button type="button" class="bp-code-btn">Activer l'offre</button>
-        </div>
-        <div class="bp-card-img">
-          <img src="../images/accueil/tendance-decor.jpg" alt="Courses">
-        </div>
-      </div>
-
-      <div class="bp-card bp-card-reverse" onclick="window.location.href='promo-detail.html?id=marche'">
-        <div class="bp-card-content">
-          <div class="bp-brand" style="color:#0055a5;">Marché Frais</div>
-          <div class="bp-discount" style="font-size:1.7rem;">4%<br><span style="font-size:1.1rem;">offerts</span></div>
-          <button type="button" class="bp-code-btn">Activer l'offre</button>
-        </div>
-        <div class="bp-card-img">
-          <img src="../images/accueil/tendance-cocon.jpeg" alt="Fruits et légumes">
-        </div>
-      </div>
-
-      <div class="bp-card bp-card-reverse" onclick="window.location.href='promo-detail.html?id=grossistes'">
-        <div class="bp-card-content">
-          <div class="bp-brand" style="color:#e11d48;">Grossistes & Pro</div>
-          <div class="bp-discount" style="font-size:1.7rem;">2,6%<br><span style="font-size:1.1rem;">offerts</span></div>
-          <button type="button" class="bp-code-btn">Activer l'offre</button>
-        </div>
-        <div class="bp-card-img">
-          <img src="../images/accueil/tendance-tech.jpeg" alt="Shopping">
-        </div>
-      </div>
+    <!-- MESSAGE SI AUCUN CODE PROMO N'EST DISPONIBLE -->
+    <div id="emptyPromosState" style="display: none; text-align: center; padding: 56px 20px; border: 1px dashed rgba(128,128,128,0.3); border-radius: 16px;">
+      <div style="font-size: 2.5rem; margin-bottom: 10px;">🎟️</div>
+      <h3 style="margin-bottom: 8px;">Aucun code promo disponible pour le moment</h3>
+      <p style="opacity: 0.75; margin-bottom: 20px;">Vous êtes vendeur ou membre ? Créez le premier code promo pour attirer des acheteurs !</p>
+      <button type="button" class="btn-create-promo" onclick="ouvrirModalPromo()">
+        <span>+</span> Créer un code promo
+      </button>
     </div>
   </main>
 
@@ -495,12 +424,17 @@
       const user = getCurrentUser();
       const currentAuthor = user ? (user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName) : '';
 
+      const emptyState = document.getElementById('emptyPromosState');
+
       if (promos.length === 0) {
         section.style.display = 'none';
+        if (emptyState) emptyState.style.display = 'block';
         return;
       }
 
       section.style.display = 'block';
+      if (emptyState) emptyState.style.display = 'none';
+
       grid.innerHTML = promos.map(function (p) {
         const canDelete = currentAuthor && p.author === currentAuthor;
         return (
