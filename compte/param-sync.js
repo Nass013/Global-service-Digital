@@ -337,5 +337,12 @@
       if (e.target === legalBackdrop) legalBackdrop.classList.remove('open');
     });
   }
+  const savedSettings = JSON.parse(localStorage.getItem('gsd_settings')) || {};
+  const currentTheme = savedSettings.theme || localStorage.getItem('gsd_theme') || 'system';
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const shouldBeDark = currentTheme === 'dark' || (currentTheme === 'system' && prefersDark);
+
+  document.body.classList.toggle('dark-theme', shouldBeDark);
+
 
 })();
