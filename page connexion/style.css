@@ -612,4 +612,12 @@ body.dark-theme img[alt*="Global"] {
   filter: invert(1) hue-rotate(180deg) brightness(1.1) contrast(1.1) !important;
   mix-blend-mode: screen !important;
 }
+/* Garde les cœurs des cartes décoratives bien visibles en mode sombre */
+body.dark-theme .fav-badge,
+body.dark-theme .heart-badge,
+body.dark-theme [class*="heart"],
+body.dark-theme [class*="fav"] {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
 
