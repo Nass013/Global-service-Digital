@@ -1,10 +1,14 @@
 (function () {
   function blockSubpageIfGuest(e) {
     if (localStorage.getItem('gsd_user')) return;
+    if (window.location.pathname.includes('login.html')) return;
 
     if (e.target.closest('.gsd-guest-theme')) return;
     const anchor = e.target.closest('a');
-    if (anchor && (anchor.getAttribute('href') || '').includes('login.html')) return;
+    if (anchor) {
+      const href = anchor.getAttribute('href') || '';
+      if (href.includes('login.html') || href.includes('index.html')) return;
+    }
 
     const interactive = e.target.closest('a, button, .cat-item, .nav-cat-link, [onclick], [data-cat], .mega-menu li');
     if (!interactive) return;
@@ -18,6 +22,7 @@
   document.addEventListener('pointerdown', blockSubpageIfGuest, true);
   document.addEventListener('click', blockSubpageIfGuest, true);
 })();
+
 
 (function injectGlobalNavbar() {
   const headerEl = document.querySelector('header.navbar');
