@@ -625,36 +625,4 @@ body.dark-theme .mosaic-card span.heart-badge {
 .mosaic-col:not(.offset-col) {
   margin-top: 25px; /* Ajuste cette valeur (ex: 20px à 35px) selon l'alignement souhaité */
 }
-.otp-box {
-  background: rgba(0, 148, 68, 0.12);
-  border: 1.5px solid #009444;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 14px;
-}
-
-.otp-title {
-  font-weight: 800;
-  color: #009444;
-  font-size: 0.9rem;
-  margin-bottom: 6px;
-}
-
-.otp-text {
-  font-size: 0.85rem;
-  margin-bottom: 12px;
-  color: inherit; /* S'adapte automatiquement au texte blanc en mode sombre */
-}
-
-.otp-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #009444;
-  text-align: center;
-  font-weight: 800;
-  font-size: 1rem;
-  letter-spacing: 2px; /* Réduit pour éviter de couper le placeholder */
-}
 
