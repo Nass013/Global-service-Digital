@@ -573,3 +573,14 @@ body.dark-theme a img[src*="logo"] {
   padding: 4px 8px;
   background-color: #ffffff;
 }
+/* Efface le fond blanc du logo sur fond sombre et passe le texte noir en blanc */
+body.dark-theme header img,
+body.dark-theme .navbar img,
+body.dark-theme .auth-header img,
+body.dark-theme a img[src*="logo"],
+body.dark-theme img[alt*="Global"] {
+  background: transparent !important;
+  padding: 0 !important;
+  filter: invert(1) hue-rotate(180deg) brightness(1.1) contrast(1.1) !important;
+  mix-blend-mode: screen !important;
+}
