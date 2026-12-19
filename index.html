@@ -6,6 +6,31 @@
     <title>Global Service Digital - Petites annonces en Guinée</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://googleapis.com" rel="stylesheet">
+    <script>
+  (function () {
+    function blockIfGuest(e) {
+      if (localStorage.getItem('gsd_user')) return;
+
+      // Autorise uniquement la pilule de thème et le lien vers la connexion
+      if (e.target.closest('#guestThemeBar')) return;
+      const anchor = e.target.closest('a');
+      if (anchor && (anchor.getAttribute('href') || '').includes('login.html')) return;
+
+      // Intercepte tout autre bouton, catégorie, lien ou carte
+      const interactive = e.target.closest('a, button, .cat-item, .nav-cat-link, [onclick], [data-cat], .mega-menu li');
+      if (!interactive) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.location.replace('page connexion/login.html');
+    }
+
+    document.addEventListener('pointerdown', blockIfGuest, true);
+    document.addEventListener('click', blockIfGuest, true);
+  })();
+</script>
+
 </head>
 <body>
 
