@@ -612,12 +612,10 @@ body.dark-theme img[alt*="Global"] {
   filter: invert(1) hue-rotate(180deg) brightness(1.1) contrast(1.1) !important;
   mix-blend-mode: screen !important;
 }
-/* Garde les cœurs des cartes décoratives bien visibles en mode sombre */
-body.dark-theme .fav-badge,
-body.dark-theme .heart-badge,
-body.dark-theme [class*="heart"],
-body.dark-theme [class*="fav"] {
+/* Force le contour gris foncé sur le cœur de .heart-badge en mode sombre */
+body.dark-theme .mosaic-card span.heart-badge {
   background-color: #ffffff !important;
-  color: #111827 !important;
+  color: #374151 !important;
 }
+
 
