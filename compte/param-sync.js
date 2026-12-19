@@ -48,9 +48,10 @@
 
   document.querySelectorAll('input[name="gsdTheme"]').forEach(radio => {
     if ((u.settings.theme || 'light') === radio.value) radio.checked = true;
-    radio.addEventListener('change', () => {
+      radio.addEventListener('change', () => {
       u.settings.theme = radio.value;
       localStorage.setItem('gsd_user', JSON.stringify(u));
+      localStorage.setItem('gsd_theme', radio.value);
       const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const shouldBeDark = radio.value === 'dark' || (radio.value === 'system' && sysDark);
       document.body.classList.toggle('dark-theme', shouldBeDark);
@@ -337,12 +338,6 @@
       if (e.target === legalBackdrop) legalBackdrop.classList.remove('open');
     });
   }
-  const savedSettings = JSON.parse(localStorage.getItem('gsd_settings')) || {};
-  const currentTheme = savedSettings.theme || localStorage.getItem('gsd_theme') || 'system';
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const shouldBeDark = currentTheme === 'dark' || (currentTheme === 'system' && prefersDark);
-
-  document.body.classList.toggle('dark-theme', shouldBeDark);
 
 
 })();
