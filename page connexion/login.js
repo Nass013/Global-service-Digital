@@ -285,3 +285,21 @@ document.addEventListener('change', function (e) {
 
 // Vérifie aussi l'état initial au chargement de la page
 updateProRegistrationFields();
+window.ouvrirModaleCGU = function (e) {
+  if (e) e.preventDefault();
+  const modal = document.getElementById('cguModal');
+  if (modal) modal.style.display = 'flex';
+};
+
+window.fermerModaleCGU = function () {
+  const modal = document.getElementById('cguModal');
+  if (modal) modal.style.display = 'none';
+};
+
+window.accepterEtFermerCGU = function () {
+  const checkbox = document.getElementById('acceptTerms');
+  if (checkbox) checkbox.checked = true;
+  fermerModaleCGU();
+};
+
+
