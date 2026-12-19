@@ -547,12 +547,33 @@ body.dark-theme .divider span {
   color: #9ca3af !important;
 }
 
-body.dark-theme .social-btn,
-body.dark-theme button[type="button"]:not(#toggleRegBtn):not(.auth-theme-btn) {
+/* Garde le bouton jaune "S'inscrire" et le bouton vert "Continuer" identiques au mode clair */
+body.dark-theme #toggleRegBtn,
+body.dark-theme .btn-register,
+body.dark-theme button.secondary-btn {
+  background-color: #f5b800 !important;
+  border-color: #f5b800 !important;
+  color: #111827 !important;
+}
+
+body.dark-theme #submitAuthBtn,
+body.dark-theme .btn-primary {
+  background-color: #009444 !important;
+  border-color: #009444 !important;
+  color: #ffffff !important;
+}
+
+/* Boutons Apple & Google lisibles avec la pomme Apple en blanc */
+body.dark-theme .social-btn {
   background-color: #1b2420 !important;
   border-color: #2d3b34 !important;
   color: #ffffff !important;
 }
+
+body.dark-theme .social-btn svg path {
+  fill: #ffffff !important;
+}
+
 /* Barre supérieure (Navbar du logo) en mode sombre sur login.html */
 body.dark-theme header,
 body.dark-theme nav,
@@ -564,15 +585,7 @@ body.dark-theme .login-navbar {
   border-bottom: 1px solid #2d3b34 !important;
   color: #f3f4f6 !important;
 }
-/* Adaptation propre du logo en mode sombre */
-body.dark-theme header img,
-body.dark-theme .navbar img,
-body.dark-theme .auth-header img,
-body.dark-theme a img[src*="logo"] {
-  border-radius: 10px;
-  padding: 4px 8px;
-  background-color: #ffffff;
-}
+
 /* Efface le fond blanc du logo sur fond sombre et passe le texte noir en blanc */
 body.dark-theme header img,
 body.dark-theme .navbar img,
