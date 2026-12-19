@@ -617,5 +617,8 @@ body.dark-theme .mosaic-card span.heart-badge {
   background-color: #ffffff !important;
   color: #374151 !important;
 }
-
+.mosaic-col.offset-col {
+  margin-top: 45px; /* Augmente ou réduis cette valeur (ex: 40px à 60px) selon le décalage souhaité */
+  transform: none;
+}
 
