@@ -85,6 +85,15 @@ authForm.addEventListener('submit', (e) => {
             authFeedback.textContent = 'Les deux mots de passe ne correspondent pas !';
             return;
         }
+      const isPro = document.getElementById('regPro') ? document.getElementById('regPro').checked : false;
+      const companyName = document.getElementById('regCompanyName') ? document.getElementById('regCompanyName').value.trim() : '';
+      const sector = document.getElementById('regSector') ? document.getElementById('regSector').value : '';
+
+      if (isPro && !companyName) {
+        authFeedback.className = 'auth-feedback error';
+        authFeedback.textContent = "Veuillez indiquer le nom de votre entreprise ou boutique.";
+        return;
+      }
 
         const phone = phoneInput.value.trim();
         const otpBox = document.getElementById('registerOtpBox');
@@ -114,15 +123,17 @@ authForm.addEventListener('submit', (e) => {
         const lastName = lastNameInput.value.trim();
         const firstName = firstNameInput.value.trim();
         const city = cityInput.value;
-
         const userData = {
-            publicName: `${firstName} ${lastName.charAt(0).toUpperCase()}.`,
-            firstName,
-            lastName,
-            privatePhone: phone,
-            city,
-            email,
-            password
+          publicName: isPro ? companyName : `${firstName} ${lastName.charAt(0).toUpperCase()}.`,
+          firstName,
+          lastName,
+          privatePhone: phone,
+          city,
+          email,
+          password,
+          isPro: isPro,
+          companyName: isPro ? companyName : '',
+          sector: isPro ? sector : ''
         };
 
         localStorage.setItem('gsd_user', JSON.stringify(userData));
