@@ -727,15 +727,24 @@ window.gsdSetSiteTheme(localStorage.getItem('gsd_theme') || 'system');
     e.stopImmediatePropagation();
     window.location.href = '../page%20connexion/login.html';
   }, true);
-
-  // Synchroniser le thème (clair, sombre ou appareil) y compris au retour arrière (pageshow)
-  function applyGlobalTheme() {
-    const u = JSON.parse(localStorage.getItem('gsd_user'));
-    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const t = u && u.settings && u.settings.theme;
-    const isDark = t === 'dark' || (t === 'system' && sysDark);
+function applyGlobalTheme() {
+  let u = null;
+  try { u = JSON.parse(localStorage.getItem('gsd_user')); } catch (e) {}
+  
+  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  
+  // Récupère le thème connecté OU le thème invité/global
+  const t = (u && u.settings && u.settings.theme) 
+            || localStorage.getItem('gsd_guest_theme') 
+            || localStorage.getItem('gsd_theme') 
+            || 'light';
+            
+  const isDark = t === 'dark' || (t === 'system' && sysDark);
+  if (document.body) {
     document.body.classList.toggle('dark-theme', !!isDark);
   }
+}
+
   applyGlobalTheme();
   window.addEventListener('pageshow', applyGlobalTheme);
   if (window.matchMedia) {
