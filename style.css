@@ -1291,15 +1291,16 @@ body.dark-theme .gsd-footer {
   background: #009444;
   transform: translateY(-2px);
 }
-/* Supprime tout contour ou fond parasite autour de l'avatar et des badges */
-.gsd-app-badges,
-#globalAccountSlot,
-#globalAccountSlot > *,
-#globalAccountSlot button,
-#globalAccountSlot .profile-trigger {
-  border: none !important;
-  outline: none !important;
+/* Force la suppression du cadre et du fond sur l'avatar et les badges */
+.gsd-footer .gsd-app-badges,
+header .navbar-top #globalAccountSlot,
+header .navbar-top #globalAccountSlot > button,
+header .navbar-top #globalAccountSlot > div:first-child,
+header .navbar-top #globalAccountSlot .profile-btn,
+header .navbar-top #globalAccountSlot .avatar-btn {
+  border: 0 !important;
+  outline: 0 !important;
   background: transparent !important;
+  background-color: transparent !important;
   box-shadow: none !important;
 }
-
