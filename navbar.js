@@ -763,10 +763,33 @@ function injectGlobalFooter() {
             <li><a href="${basePath}index.html" class="gsd-internal-link">Espace presse</a></li>
           </ul>
           <h4 class="gsd-footer-subtitle">NOS APPLICATIONS</h4>
-          <div class="gsd-app-badges">
-            <a href="#" class="gsd-badge-btn gsd-internal-link">🍎 App Store</a>
-            <a href="#" class="gsd-badge-btn gsd-internal-link">▶️ Google Play</a>
+                   <div class="gsd-app-badges">
+            <!-- Bouton App Store -->
+            <a href="#" class="gsd-store-btn gsd-internal-link" aria-label="Télécharger dans l'App Store">
+              <svg width="22" height="22" viewBox="0 0 384 512" fill="currentColor">
+                <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/>
+              </svg>
+              <div class="gsd-store-text">
+                <span>Télécharger dans</span>
+                <strong>l'App Store</strong>
+              </div>
+            </a>
+
+            <!-- Bouton Google Play -->
+            <a href="#" class="gsd-store-btn gsd-internal-link" aria-label="Disponible sur Google Play">
+              <svg width="20" height="20" viewBox="0 0 512 512">
+                <path fill="#4CAF50" d="M48 59.49v393a14.16 14.16 0 0 0 4.39 10.37L260.16 255 52.39 49.12A14.16 14.16 0 0 0 48 59.49z"/>
+                <path fill="#2196F3" d="M345.8 174.88L89.22 32.64l-.16-.09c-14.62-8.11-28.56-5.22-36.67 16.57L260.16 255z"/>
+                <path fill="#FFEB3B" d="M460.29 238.42l-114.49-63.54L260.16 255l85.64 80.12 114.49-63.54c15.61-8.66 15.61-24.5 0-33.16z"/>
+                <path fill="#F44336" d="M52.39 462.88c8.11 21.79 22.05 24.68 36.67 16.57l.16-.09L345.8 335.12 260.16 255z"/>
+              </svg>
+              <div class="gsd-store-text">
+                <span>DISPONIBLE SUR</span>
+                <strong>Google Play</strong>
+              </div>
+            </a>
           </div>
+
         </div>
 
         <div class="gsd-footer-col">
