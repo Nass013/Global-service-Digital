@@ -57,20 +57,20 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
  
 
   // Injecter le HTML complet de la barre (adapté aux sous-dossiers ../)
-  headerEl.innerHTML = `
+   headerEl.innerHTML = `
     <div class="navbar-top">
-      <a href="../index.html" class="logo" title="Accueil Global Service Digital">
-        <img src="../images/logo.png" alt="Logo Global Service Digital">
+      <a href="${SITE_ROOT}index.html" class="logo" title="Accueil Global Service Digital">
+        <img src="${SITE_ROOT}images/logo.png" alt="Logo Global Service Digital">
       </a>
 
-      <a href="../annonce/deposer.html" class="btn-deposer" id="globalBtnDeposer">
+      <a href="${SITE_ROOT}annonce/deposer.html" class="btn-deposer" id="globalBtnDeposer">
         <span class="gsd-plus-square">+</span> Déposer une annonce
       </a>
 
       <form class="search-bar" id="globalSearchForm">
         <input type="text" id="globalSearchInput" placeholder="Rechercher sur Global Service Digital" aria-label="Rechercher">
         <button type="submit" class="search-btn" aria-label="Lancer la recherche">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
@@ -78,24 +78,24 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
       </form>
 
       <nav class="user-actions">
-        <a href="../recherche/recherche.html" class="action-item global-protected">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <a href="${SITE_ROOT}recherche/recherche.html" class="action-item global-protected">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
           </svg>
           <span>Mes recherches</span>
         </a>
 
-        <a href="../favoris/favoris.html" class="action-item global-protected">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <a href="${SITE_ROOT}favoris/favoris.html" class="action-item global-protected">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
           <span>Favoris</span>
           <span class="fav-count-badge"></span>
         </a>
 
-        <a href="../message/message.html" class="action-item global-protected">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <a href="${SITE_ROOT}message/message.html" class="action-item global-protected">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
           <span>Messages</span><span class="msg-unread-badge"></span>
