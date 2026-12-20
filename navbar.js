@@ -1,3 +1,28 @@
+// Applique immédiatement le thème sauvegardé sur toutes les pages
+(function initTheme() {
+  let theme = localStorage.getItem('gsd_theme');
+
+  // Compatibilité si le thème était enregistré dans gsd_user
+  if (!theme) {
+    try {
+      const user = JSON.parse(localStorage.getItem('gsd_user'));
+      if (user && user.theme) theme = user.theme;
+    } catch (e) {}
+  }
+
+  const apply = () => {
+    if (document.body) {
+      document.body.classList.toggle('dark-theme', theme === 'dark');
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', apply);
+  } else {
+    apply();
+  }
+})();
+
 (function () {
   function blockSubpageIfGuest(e) {
     if (localStorage.getItem('gsd_user')) return;
