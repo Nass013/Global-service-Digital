@@ -1291,13 +1291,15 @@ body.dark-theme .gsd-footer {
   background: #009444;
   transform: translateY(-2px);
 }
-/* Supprime tout contour ou fond parasite autour des conteneurs */
+/* Supprime tout contour ou fond parasite autour de l'avatar et des badges */
 .gsd-app-badges,
 #globalAccountSlot,
+#globalAccountSlot > *,
 #globalAccountSlot button,
-#globalAccountSlot a {
+#globalAccountSlot .profile-trigger {
   border: none !important;
   outline: none !important;
   background: transparent !important;
   box-shadow: none !important;
 }
+
