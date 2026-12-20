@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Informations — Guinée Sans Doute</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .info-wrapper {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 32px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      line-height: 1.7;
+    }
+    body.dark-theme .info-wrapper {
+      background: #1b2420;
+      border: 1px solid #2d3b34;
+      color: #f3f4f6;
+    }
+    .info-wrapper h1 { color: #009444; margin-bottom: 16px; }
+    .info-wrapper h3 { margin-top: 24px; margin-bottom: 8px; }
+    .info-back { display: inline-block; margin-bottom: 20px; color: #009444; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="info-wrapper">
+    <a href="../index.html" class="info-back">← Retour à l'accueil</a>
+    <h1 id="infoTitle">Chargement...</h1>
+    <div id="infoContent"></div>
+  </main>
+
+  <script src="../navbar.js"></script>
+  <script>
+    const pagesData = {
+      "qui-sommes-nous": {
+        title: "Qui sommes-nous ?",
+        content: "<p>Bienvenue sur notre plateforme de petites annonces en Guinée. Notre mission est de faciliter l'achat, la vente et les services entre particuliers et professionnels à Conakry et dans toutes les régions du pays.</p>"
+      },
+      "engagements": {
+        title: "Nos engagements",
+        content: "<p>Nous nous engageons à offrir une plateforme simple, rapide et sécurisée pour valoriser le commerce local guinéen.</p>"
+      },
+      "rejoindre": {
+        title: "Nous rejoindre",
+        content: "<p>Vous souhaitez rejoindre notre équipe ou devenir partenaire ? Contactez-nous via la messagerie ou nos réseaux sociaux.</p>"
+      },
+      "presse": {
+        title: "Espace presse",
+        content: "<p>Retrouvez ici nos communiqués de presse, chiffres clés et ressources officielles.</p>"
+      },
+      "cgu": {
+        title: "Conditions générales d'utilisation (CGU)",
+        content: "<p>Toute publication d'annonce doit respecter la législation en vigueur en République de Guinée. Les contenus frauduleux ou illicites sont strictement interdits.</p>"
+      },
+      "cgv": {
+        title: "Conditions générales de vente (CGV)",
+        content: "<p>Les transactions s'effectuent directement entre l'acheteur et le vendeur. Vérifiez toujours le produit avant tout paiement.</p>"
+      },
+      "confidentialite": {
+        title: "Politique de confidentialité",
+        content: "<p>Vos données personnelles (nom, téléphone, e-mail) sont protégées et utilisées uniquement pour le fonctionnement de votre compte et de vos annonces.</p>"
+      },
+      "cookies": {
+        title: "Gestion des cookies",
+        content: "<p>Nous utilisons uniquement le stockage local essentiel pour mémoriser votre session et votre préférence de thème (mode clair / mode sombre).</p>"
+      },
+      "securite": {
+        title: "Confiance et sécurité",
+        content: "<h3>Conseils pour acheter en toute sécurité :</h3><ul><li>Privilégiez la remise en main propre dans un lieu public.</li><li>N'envoyez jamais d'argent à l'avance sans avoir vu l'article.</li><li>Signalez immédiatement tout comportement suspect.</li></ul>"
+      },
+      "aide": {
+        title: "Centre d'aide",
+        content: "<p>Besoin d'aide pour publier une annonce, modifier votre profil ou contacter un vendeur ? Notre équipe est à votre écoute.</p>"
+      },
+      "apps": {
+        title: "Nos applications mobiles",
+        content: "<p>Notre application mobile arrive bientôt sur <strong>App Store</strong> et <strong>Google Play</strong> pour publier et suivre vos annonces encore plus rapidement depuis votre téléphone.</p>"
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get("page") || "qui-sommes-nous";
+    const data = pagesData[key] || pagesData["qui-sommes-nous"];
+
+    document.title = data.title;
+    document.getElementById("infoTitle").textContent = data.title;
+    document.getElementById("infoContent").innerHTML = data.content;
+  </script>
+</body>
+</html>
