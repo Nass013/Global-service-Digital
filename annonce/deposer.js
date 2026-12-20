@@ -38,7 +38,7 @@ function compressImage(file) {
 }
 
 adPhotoInput.addEventListener('change', async (e) => {
-    const files = Array.from(e.target.files).slice(0, 3); // Maximum 3 photos
+    const files = Array.from(e.target.files).slice(0, 10); // Maximum 10 photos
     if (files.length === 0) return;
 
     uploadedPhotos = [];
