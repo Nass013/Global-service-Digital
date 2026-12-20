@@ -1291,13 +1291,13 @@ body.dark-theme .gsd-footer {
   background: #009444;
   transform: translateY(-2px);
 }
-/* Force la suppression du cadre et du fond sur l'avatar et les badges */
-.gsd-footer .gsd-app-badges,
-header .navbar-top #globalAccountSlot,
-header .navbar-top #globalAccountSlot > button,
-header .navbar-top #globalAccountSlot > div:first-child,
-header .navbar-top #globalAccountSlot .profile-btn,
-header .navbar-top #globalAccountSlot .avatar-btn {
+/* Supprime le contour sur l'avatar de index.html également */
+body.dark-theme header .user-actions > div,
+body.dark-theme header .user-actions > a:last-child,
+body.dark-theme #accountSlot,
+body.dark-theme #accountSlot > div,
+body.dark-theme #accountSlot .profile-dropdown-wrapper,
+body.dark-theme #accountSlot .profile-trigger {
   border: 0 !important;
   outline: 0 !important;
   background: transparent !important;
