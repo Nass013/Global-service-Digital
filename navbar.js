@@ -1,3 +1,4 @@
+const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.src).href : './';
 // Applique immédiatement le thème sauvegardé sur toutes les pages
 (function initTheme() {
   let u = null;
@@ -24,12 +25,11 @@
   function blockSubpageIfGuest(e) {
     if (localStorage.getItem('gsd_user')) return;
     if (window.location.pathname.includes('login.html')) return;
-
     if (e.target.closest('.gsd-guest-theme')) return;
     const anchor = e.target.closest('a');
     if (anchor) {
       const href = anchor.getAttribute('href') || '';
-      if (href.includes('login.html') || href.includes('index.html')) return;
+      if (href.includes('login.html') || href.includes('index.html') || anchor.target === '_blank') return;
     }
 
     const interactive = e.target.closest('a, button, .cat-item, .nav-cat-link, [onclick], [data-cat], .mega-menu li');
@@ -38,8 +38,9 @@
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
-    window.location.replace('../page%20connexion/login.html');
+    window.location.replace(SITE_ROOT + 'page%20connexion/login.html');
   }
+
 
   document.addEventListener('pointerdown', blockSubpageIfGuest, true);
   document.addEventListener('click', blockSubpageIfGuest, true);
@@ -708,16 +709,15 @@ window.gsdSetSiteTheme(localStorage.getItem('gsd_theme') || 'system');
   document.addEventListener('click', function (e) {
     const currentUser = JSON.parse(localStorage.getItem('gsd_user'));
     if (currentUser) return;
-
     const link = e.target.closest('a, .cat-item, .nav-cat-link, .mega-menu a');
     if (!link) return;
 
     const href = link.getAttribute('href') || '';
-    if (href.includes('login.html') || e.target.closest('.gsd-guest-theme')) return;
+    if (href.includes('login.html') || link.target === '_blank' || e.target.closest('.gsd-guest-theme')) return;
 
     e.preventDefault();
     e.stopImmediatePropagation();
-    window.location.href = '../page%20connexion/login.html';
+   window.location.href = SITE_ROOT + 'page%20connexion/login.html';
   }, true);
 function applyGlobalTheme() {
   let u = null;
@@ -747,9 +747,9 @@ function injectGlobalFooter() {
 
   // Détecte si on est dans un sous-dossier (compte, annonce, etc.) ou à la racine
   const inSubfolder = /\/(annonce|categories|compte|favoris|infos|message|page connexion|recherche)\//i.test(window.location.pathname);
-  const basePath = inSubfolder ? '../' : './';
-  const loginUrl = basePath + 'page connexion/login.html';
-  const infoUrl = basePath + 'infos/info.html';
+  const basePath = SITE_ROOT;
+  const loginUrl = SITE_ROOT + 'page%20connexion/login.html';
+  const infoUrl = SITE_ROOT + 'infos/info.html';
 
   const footerHTML = `
   <footer class="gsd-footer">
