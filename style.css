@@ -1221,15 +1221,41 @@ body.dark-theme .gsd-footer {
   flex-wrap: wrap;
 }
 
-.gsd-badge-btn {
-  background: #111417;
+.gsd-store-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #0b0d0f;
   color: #ffffff;
   border: 1px solid #4b5563;
-  padding: 8px 12px;
   border-radius: 8px;
+  padding: 7px 13px;
   text-decoration: none;
-  font-size: 0.8rem;
-  font-weight: 600;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.gsd-store-btn:hover {
+  border-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.gsd-store-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.gsd-store-text span {
+  font-size: 0.62rem;
+  color: #d1d5db;
+  letter-spacing: 0.2px;
+}
+
+.gsd-store-text strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .gsd-footer-bottom {
