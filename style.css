@@ -883,7 +883,7 @@ body.dark-theme [class*="card"],
 body.dark-theme [class*="box"],
 body.dark-theme [class*="sidebar"],
 body.dark-theme [class*="panel"],
-body.dark-theme [class*="wrapper"] > div {
+body.dark-theme [class*="wrapper"]:not(.profile-dropdown-wrapper):not(.gsd-footer-container) > div {
     background-color: #1b2420 !important;
     border-color: #2d3b34 !important;
     color: #ffffff !important;
