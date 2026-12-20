@@ -246,68 +246,74 @@
   <script src="app.js"></script>
   <script src="categories/mega-menu.js"></script>  
      <script>
-      window.gsdSetHomeTheme = function (mode) {
-        localStorage.setItem('gsd_theme', mode);
-    
-        let settings = JSON.parse(localStorage.getItem('gsd_settings')) || {};
-        settings.theme = mode;
-        localStorage.setItem('gsd_settings', JSON.stringify(settings));
-    
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
-        document.body.classList.toggle('dark-theme', isDark);
-    
-        document.querySelectorAll('[data-gsd-theme]').forEach(function (btn) {
-          if (btn.dataset.gsdTheme === mode) {
-            btn.style.background = '#009444';
-            btn.style.color = '#ffffff';
-          } else {
-            btn.style.background = 'transparent';
-            btn.style.color = 'inherit';
-          }
-        });
-      };
-    
-      function syncHomeThemeOnLoad() {
-        const user = JSON.parse(localStorage.getItem('gsd_user'));
-        const bar = document.getElementById('guestThemeBar');
-        if (bar) {
-          bar.style.display = user ? 'none' : 'inline-flex';
-        }
-        const saved = JSON.parse(localStorage.getItem('gsd_settings')) || {};
-        const activeMode = saved.theme || localStorage.getItem('gsd_theme') || 'system';
-        window.gsdSetHomeTheme(activeMode);
-      }
-    
-      syncHomeThemeOnLoad();
-      window.addEventListener('pageshow', syncHomeThemeOnLoad);
-      setTimeout(syncHomeThemeOnLoad, 150);
-    
-      new MutationObserver(function () {
-        const saved = JSON.parse(localStorage.getItem('gsd_settings')) || {};
-        const mode = saved.theme || localStorage.getItem('gsd_theme') || 'system';
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const shouldBeDark = mode === 'dark' || (mode === 'system' && prefersDark);
-        if (shouldBeDark && !document.body.classList.contains('dark-theme')) {
-          document.body.classList.add('dark-theme');
-        }
-      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-      // Redirige tout clic sur les catégories ou liens du site vers la connexion si déconnecté
-      document.addEventListener('click', function (e) {
-        const user = JSON.parse(localStorage.getItem('gsd_user'));
-        if (user) return; // Laisse passer normalement si l'utilisateur est connecté
-    
-        const link = e.target.closest('a, .cat-item, .nav-cat-link, .mega-menu a');
-        if (!link) return;
-    
-        const href = link.getAttribute('href') || '';
-        // Ne bloque pas le lien "Se connecter" lui-même ni les boutons de thème
-        if (href.includes('login.html') || e.target.closest('#guestThemeBar')) return;
-    
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        window.location.href = 'page connexion/login.html';
-      }, true);
+     window.gsdSetHomeTheme = function (mode) {
+  localStorage.setItem('gsd_theme', mode);
+
+  let settings = {};
+  try { settings = JSON.parse(localStorage.getItem('gsd_settings')) || {}; } catch (e) {}
+  settings.theme = mode;
+  localStorage.setItem('gsd_settings', JSON.stringify(settings));
+
+  // Met aussi à jour gsd_user s'il est connecté
+  try {
+    let user = JSON.parse(localStorage.getItem('gsd_user'));
+    if (user) {
+      user.settings = user.settings || {};
+      user.settings.theme = mode;
+      localStorage.setItem('gsd_user', JSON.stringify(user));
+    }
+  } catch (e) {}
+
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+  document.body.classList.toggle('dark-theme', isDark);
+
+  document.querySelectorAll('[data-gsd-theme]').forEach(function (btn) {
+    if (btn.dataset.gsdTheme === mode) {
+      btn.style.background = '#009444';
+      btn.style.color = '#ffffff';
+    } else {
+      btn.style.background = 'transparent';
+      btn.style.color = 'inherit';
+    }
+  });
+};
+
+function getUnifiedTheme() {
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('gsd_user')); } catch (e) {}
+  // Priorité à gsd_user s'il est connecté
+  if (user && user.settings && user.settings.theme) {
+    return user.settings.theme;
+  }
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('gsd_settings')) || {}; } catch (e) {}
+  return saved.theme || localStorage.getItem('gsd_theme') || 'system';
+}
+
+function syncHomeThemeOnLoad() {
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('gsd_user')); } catch (e) {}
+  const bar = document.getElementById('guestThemeBar');
+  if (bar) {
+    bar.style.display = user ? 'none' : 'inline-flex';
+  }
+  const activeMode = getUnifiedTheme();
+  window.gsdSetHomeTheme(activeMode);
+}
+
+syncHomeThemeOnLoad();
+window.addEventListener('pageshow', syncHomeThemeOnLoad);
+setTimeout(syncHomeThemeOnLoad, 150);
+
+new MutationObserver(function () {
+  const mode = getUnifiedTheme();
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const shouldBeDark = mode === 'dark' || (mode === 'system' && prefersDark);
+  if (shouldBeDark !== document.body.classList.contains('dark-theme')) {
+    document.body.classList.toggle('dark-theme', shouldBeDark);
+  }
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 </script>
 </body>
