@@ -1,18 +1,14 @@
 // Applique immédiatement le thème sauvegardé sur toutes les pages
 (function initTheme() {
-  let theme = localStorage.getItem('gsd_theme');
-
-  // Compatibilité si le thème était enregistré dans gsd_user
-  if (!theme) {
-    try {
-      const user = JSON.parse(localStorage.getItem('gsd_user'));
-      if (user && user.theme) theme = user.theme;
-    } catch (e) {}
-  }
+  let u = null;
+  try { u = JSON.parse(localStorage.getItem('gsd_user')); } catch (e) {}
+  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const t = (u && u.settings && u.settings.theme) || localStorage.getItem('gsd_theme') || 'light';
+  const isDark = t === 'dark' || (t === 'system' && sysDark);
 
   const apply = () => {
     if (document.body) {
-      document.body.classList.toggle('dark-theme', theme === 'dark');
+      document.body.classList.toggle('dark-theme', !!isDark);
     }
   };
 
@@ -22,6 +18,7 @@
     apply();
   }
 })();
+
 
 (function () {
   function blockSubpageIfGuest(e) {
@@ -56,12 +53,7 @@
   const userRaw = localStorage.getItem('gsd_user');
   let user = null;
   try { user = userRaw ? JSON.parse(userRaw) : null; } catch (e) { user = null; }
-  const savedUserTheme = JSON.parse(localStorage.getItem('gsd_user'));
-  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const chosenTheme = savedUserTheme && savedUserTheme.settings && savedUserTheme.settings.theme;
-  if (chosenTheme === 'dark' || (chosenTheme === 'system' && sysDark)) {
-    document.body.classList.add('dark-theme');
-  }
+ 
 
   // Injecter le HTML complet de la barre (adapté aux sous-dossiers ../)
   headerEl.innerHTML = `
