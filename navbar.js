@@ -178,7 +178,7 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
     const avatar = user.avatarUrl ? '<img src="' + user.avatarUrl + '">' : first.charAt(0).toUpperCase();
 
         slot.innerHTML = `
-      <div class="profile-dropdown-wrapper">
+<div class="profile-dropdown-wrapper" style="border: none !important; outline: none !important; background: transparent !important; box-shadow: none !important; padding: 0 !important;">
           <a href="#" class="action-item profile-trigger" style="border: none !important; outline: none !important; background: transparent !important; box-shadow: none !important; padding: 0 !important;">
           <span class="online-dot"></span>
           <div class="nav-avatar-circle">${avatar}</div>
