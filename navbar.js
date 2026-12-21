@@ -878,6 +878,114 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(SITE_ROOT + 'sw.js').catch(() => {});
   });
 }
+// --- MENU HAMBURGER MOBILE (TYPE LEBONCOIN) ---
+function initMobileDrawer() {
+  const navbarTop = document.querySelector('.navbar-top');
+  if (!navbarTop || document.getElementById('gsdMobileMenuBtn')) return;
+
+  // 1. Bouton Hamburger 3 barres (visible uniquement sur mobile ≤ 768px)
+  const burgerBtn = document.createElement('button');
+  burgerBtn.id = 'gsdMobileMenuBtn';
+  burgerBtn.type = 'button';
+  burgerBtn.setAttribute('aria-label', 'Ouvrir le menu');
+  burgerBtn.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>`;
+  navbarTop.insertBefore(burgerBtn, navbarTop.firstChild);
+
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('gsd_user')); } catch (e) {}
+  const root = typeof SITE_ROOT !== 'undefined' ? SITE_ROOT : './';
+  const loginUrl = root + 'page%20connexion/login.html';
+  const infoUrl = root + 'infos/info.html';
+  const catUrl = root + 'categories/categorie.html';
+
+  const accountSection = user
+    ? `<a href="${root}compte/compte.html?tab=profil" class="gsd-drawer-item gsd-drawer-bold">Mon compte (${user.pseudo || user.name || 'Profil'})</a>
+       <button type="button" id="gsdDrawerLogout" class="gsd-drawer-item gsd-drawer-logout">Me déconnecter</button>`
+    : `<a href="${loginUrl}" class="gsd-drawer-item gsd-drawer-bold">Se connecter</a>`;
+
+  const categories = [
+    'Immobilier', 'Véhicules', 'Matériel pro', 'Emploi',
+    'Mode', 'Maison & Jardin', 'Famille', 'Électronique', 'Loisirs', 'Autres'
+  ];
+  const catLinks = categories
+    .map(c => `<a href="${catUrl}?cat=${encodeURIComponent(c)}" class="gsd-drawer-item gsd-internal-link">${c}</a>`)
+    .join('');
+
+  const icons = {
+    plus: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>`,
+    search: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>`,
+    msg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`,
+    heart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`,
+    bell: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>`,
+    promo: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>`
+  };
+
+  const drawer = document.createElement('div');
+  drawer.id = 'gsdMobileDrawer';
+  drawer.innerHTML = `
+    <div class="gsd-drawer-header">
+      <span style="width:28px;"></span>
+      <a href="${root}index.html" class="gsd-drawer-logo">
+        <img src="${root}images/logo.png" alt="Global Service Digital">
+      </a>
+      <button type="button" id="gsdDrawerClose" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="gsd-drawer-body">
+      <a href="${root}annonce/deposer.html" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.plus}<span>Déposer une annonce</span></a>
+      <a href="${root}recherche/recherche.html" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.search}<span>Rechercher</span></a>
+      <hr class="gsd-drawer-sep">
+      <a href="${root}message/message.html" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.msg}<span>Messages</span></a>
+      <a href="${root}favoris/favoris.html" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.heart}<span>Favoris</span></a>
+      <a href="${root}recherche/recherche.html" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.bell}<span>Recherches sauvegardées</span></a>
+      <hr class="gsd-drawer-sep">
+      <a href="${catUrl}" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.promo}<span>Bons plans !</span></a>
+      <hr class="gsd-drawer-sep">
+      <div class="gsd-drawer-label">Catégories</div>
+      ${catLinks}
+      <hr class="gsd-drawer-sep">
+      ${accountSection}
+      <hr class="gsd-drawer-sep">
+      <a href="${infoUrl}?page=aide" class="gsd-drawer-item gsd-drawer-bold gsd-internal-link"><span>Informations pratiques</span><span>›</span></a>
+      <a href="${infoUrl}?page=cgu" class="gsd-drawer-item gsd-drawer-bold gsd-internal-link"><span>Informations légales</span><span>›</span></a>
+      <a href="${infoUrl}?page=qui-sommes-nous" class="gsd-drawer-item gsd-drawer-bold gsd-internal-link"><span>Global Service Digital</span><span>›</span></a>
+    </div>
+  `;
+  document.body.appendChild(drawer);
+
+  burgerBtn.addEventListener('click', () => {
+    drawer.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+
+  document.getElementById('gsdDrawerClose').addEventListener('click', () => {
+    drawer.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+
+  drawer.querySelectorAll('.gsd-internal-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      if (!localStorage.getItem('gsd_user')) {
+        e.preventDefault();
+        window.location.href = loginUrl;
+      }
+    });
+  });
+
+  const logoutBtn = document.getElementById('gsdDrawerLogout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('gsd_user');
+      window.location.href = root + 'index.html';
+    });
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initMobileDrawer);
+} else {
+  initMobileDrawer();
+}
 
   window.addEventListener('storage', window.refreshFavBadge);
 })();
