@@ -6,12 +6,7 @@ if (!user) {
 // Initialisation des valeurs par défaut si absentes
 if (typeof user.balance === 'undefined') user.balance = 0;
 if (!user.transactions) user.transactions = [];
-if (!user.myAds) {
-    user.myAds = [
-        { id: 1, title: 'Toyota RAV4 2019', price: 145000000, city: 'Conakry', category: 'Véhicules' },
-        { id: 2, title: 'iPhone 14 Pro Max 256Go', price: 9200000, city: 'Conakry', category: 'Électronique' }
-    ];
-}
+if (!user.myAds) user.myAds = [];
 
 // Navigation par onglets (et détection de ?tab= dans l'URL)
 const tabs = document.querySelectorAll('.side-tab');
