@@ -872,6 +872,11 @@ if (document.readyState === 'loading') {
 } else {
   injectGlobalFooter();
 }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(SITE_ROOT + 'sw.js').catch(() => {});
+  });
+}
 
   window.addEventListener('storage', window.refreshFavBadge);
 })();
