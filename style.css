@@ -1519,35 +1519,46 @@ body.dark-theme #gsdMobileDrawer {
     margin: 2px 0 0 0 !important;
   }
 
-  /* Catégories sur UNE SEULE ligne défilable horizontalement */
+  /* Catégories sur UNE SEULE ligne glissable (Accueil + Toutes pages) */
   .navbar-categories,
-  .navbar-categories > *,
-  .navbar-categories ul,
   .categories-nav {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100vw !important;
     overflow-x: auto !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    gap: 10px !important;
-    padding: 8px 14px !important;
-    scrollbar-width: none;
+    overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 8px 14px !important;
   }
 
   .navbar-categories::-webkit-scrollbar,
-  .navbar-categories > *::-webkit-scrollbar,
-  .navbar-categories ul::-webkit-scrollbar {
+  .categories-nav::-webkit-scrollbar {
     display: none;
   }
 
+  .navbar-categories ul,
+  .categories-nav ul {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    width: max-content !important;
+    gap: 12px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+  }
+
   .navbar-categories li,
+  .categories-nav li,
   .navbar-categories a,
-  .navbar-categories span {
+  .categories-nav a {
+    display: inline-flex !important;
+    align-items: center !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
-    display: inline-block !important;
   }
 
   /* Menu déroulant profil adapté au mobile */
@@ -1617,30 +1628,5 @@ body.dark-theme #gsdMobileDrawer {
   .gsd-footer-bottom {
     flex-direction: column;
     text-align: center;
-  }
-  /* Force TOUTE la barre des catégories sur UNE SEULE ligne glissable */
-  header nav,
-  header .navbar-categories,
-  header .navbar-categories * {
-    flex-wrap: nowrap !important;
-  }
-
-  header .navbar-categories,
-  header nav:not(.user-actions) {
-    display: flex !important;
-    flex-direction: row !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  header .navbar-categories::-webkit-scrollbar,
-  header nav:not(.user-actions)::-webkit-scrollbar {
-    display: none;
   }
 }
