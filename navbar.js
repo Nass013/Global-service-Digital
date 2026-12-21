@@ -179,7 +179,7 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
 
         slot.innerHTML = `
       <div class="profile-dropdown-wrapper">
-        <a href="#" class="action-item profile-trigger">
+          <a href="#" class="action-item profile-trigger" style="border: none !important; outline: none !important; background: transparent !important; box-shadow: none !important; padding: 0 !important;">
           <span class="online-dot"></span>
           <div class="nav-avatar-circle">${avatar}</div>
         </a>
