@@ -177,14 +177,14 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
     const pseudo = last ? first + '_' + last.charAt(0).toUpperCase() : first;
     const avatar = user.avatarUrl ? '<img src="' + user.avatarUrl + '">' : first.charAt(0).toUpperCase();
 
-    slot.innerHTML = `
+        slot.innerHTML = `
       <div class="profile-dropdown-wrapper">
         <a href="#" class="action-item profile-trigger">
           <span class="online-dot"></span>
           <div class="nav-avatar-circle">${avatar}</div>
         </a>
         <div class="profile-dropdown-menu">
-          <a href="../compte/compte.html?tab=profil" class="dd-user-card" style="text-decoration:none; color:inherit;">
+          <a href="${SITE_ROOT}compte/compte.html?tab=profil" class="dd-user-card" style="text-decoration:none; color:inherit;">
             <div class="dd-user-left">
               <div class="dd-avatar">${avatar}</div>
               <div>
@@ -195,7 +195,7 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
             <span>›</span>
           </a>
 
-          <a href="../compte/compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none; color:inherit;">
+          <a href="${SITE_ROOT}compte/compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none; color:inherit;">
             <div>
               <span>Porte-monnaie</span><br>
               <strong>${Number(user.balance || 0).toLocaleString('fr-FR')} GNF</strong><br>
@@ -205,42 +205,42 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
           </a>
 
           <div class="dd-activities-grid">
-            <a href="../compte/compte.html?tab=annonces" class="dd-activity-btn">
+            <a href="${SITE_ROOT}compte/compte.html?tab=annonces" class="dd-activity-btn">
               <span>📋</span>
               <span>Annonces</span>
             </a>
-            <a href="../compte/compte.html?tab=transactions" class="dd-activity-btn">
+            <a href="${SITE_ROOT}compte/compte.html?tab=transactions" class="dd-activity-btn">
               <span>🪙</span>
               <span>Transactions</span>
             </a>
           </div>
 
           <div class="dd-section-title">Mes projets</div>
-          <a href="../compte/compte.html?tab=projets" class="dd-link">
+          <a href="${SITE_ROOT}compte/compte.html?tab=projets" class="dd-link">
             <div>🚗 Véhicules & Pièces <small>Alertes auto/moto</small></div>
             <span>›</span>
           </a>
-          <a href="../compte/compte.html?tab=projets" class="dd-link">
+          <a href="${SITE_ROOT}compte/compte.html?tab=projets" class="dd-link">
             <div>📱 Électronique & Tech <small>Recherches tech</small></div>
             <span>›</span>
           </a>
-          <a href="../compte/compte.html?tab=projets" class="dd-link">
+          <a href="${SITE_ROOT}compte/compte.html?tab=projets" class="dd-link">
             <div>🏪 Boutique & Grossistes <small>Espace pro</small></div>
             <span>›</span>
           </a>
 
           <div class="dd-section-title">Mon compte</div>
-          <a href="../compte/compte.html?tab=infos" class="dd-link">
+          <a href="${SITE_ROOT}compte/compte.html?tab=infos" class="dd-link">
             <span>🛡️ Mes informations personnelles</span>
             <span>›</span>
           </a>
-          <a href="../compte/compte.html?tab=parametres" class="dd-link">
+          <a href="${SITE_ROOT}compte/compte.html?tab=parametres" class="dd-link">
             <span>⚙️ Mes paramètres</span>
             <span>›</span>
           </a>
 
           <div class="dd-footer-btns">
-            <button type="button" class="dd-btn-help" onclick="window.location.href='../compte/compte.html?tab=parametres'">💬 Besoin d'aide ?</button>
+            <button type="button" class="dd-btn-help" onclick="window.location.href='${SITE_ROOT}compte/compte.html?tab=parametres'">💬 Besoin d'aide ?</button>
             <button type="button" class="dd-btn-logout" id="globalLogoutBtn">Me déconnecter</button>
           </div>
         </div>
@@ -250,22 +250,23 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
     slot.querySelector('.profile-trigger').addEventListener('click', e => e.preventDefault());
     document.getElementById('globalLogoutBtn').addEventListener('click', () => {
       localStorage.removeItem('gsd_user');
-      window.location.href = '../index.html';
+      window.location.href = SITE_ROOT + 'index.html';
     });
-      } else {
-      slot.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div class="gsd-guest-theme" style="display:inline-flex; align-items:center; background:rgba(128,128,128,0.12); border-radius:999px; padding:3px; gap:2px;">
-            <button type="button" data-gsd-theme="light" onclick="gsdSetSiteTheme('light')" title="Mode Clair" style="border:none; background:transparent; border-radius:999px; padding:4px 8px; cursor:pointer; font-size:0.85rem;">☀️</button>
-            <button type="button" data-gsd-theme="dark" onclick="gsdSetSiteTheme('dark')" title="Mode Sombre" style="border:none; background:transparent; border-radius:999px; padding:4px 8px; cursor:pointer; font-size:0.85rem;">🌙</button>
-            <button type="button" data-gsd-theme="system" onclick="gsdSetSiteTheme('system')" title="Mode Appareil" style="border:none; background:transparent; border-radius:999px; padding:4px 8px; cursor:pointer; font-size:0.85rem;">💻</button>
-          </div>
-          <a href="../page%20connexion/login.html" class="action-item">
-            <span>Se connecter</span>
-          </a>
+  } else {
+    slot.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="gsd-guest-theme" style="display:inline-flex; align-items:center; background:rgba(128,128,128,0.12); border-radius:20px; padding:3px; gap:2px;">
+          <button type="button" data-gsd-theme="light" onclick="gsdSetSiteTheme('light')" title="Mode Clair" style="border:none; background:transparent; cursor:pointer; padding:4px 8px; border-radius:16px; font-size:14px;">☀️</button>
+          <button type="button" data-gsd-theme="dark" onclick="gsdSetSiteTheme('dark')" title="Mode Sombre" style="border:none; background:transparent; cursor:pointer; padding:4px 8px; border-radius:16px; font-size:14px;">🌙</button>
+          <button type="button" data-gsd-theme="system" onclick="gsdSetSiteTheme('system')" title="Mode Appareil" style="border:none; background:transparent; cursor:pointer; padding:4px 8px; border-radius:16px; font-size:14px;">💻</button>
         </div>
-      `;
-    }
+        <a href="${SITE_ROOT}page%20connexion/login.html" class="action-item">
+          <span>Se connecter</span>
+        </a>
+      </div>
+    `;
+  }
+
   // Afficher le compteur de messages reçus non lus
   if (user) {
     const key = 'gsd_chats_' + (user.email || user.firstName);
