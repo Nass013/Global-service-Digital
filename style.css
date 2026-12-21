@@ -1291,17 +1291,7 @@ body.dark-theme .gsd-footer {
   background: #009444;
   transform: translateY(-2px);
 }
-/* Suppression définitive du contour sur l'avatar de l'accueil (#loginNavLink) */
-body.dark-theme #loginNavLink,
-body.dark-theme #loginNavLink > *,
-body.dark-theme header .user-actions #loginNavLink,
-body.dark-theme header .user-actions .action-item:last-of-type {
-  border: none !important;
-  outline: none !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
+
 
 /* Suppression définitive du contour autour des badges App Store / Google Play */
 body.dark-theme .gsd-footer .gsd-footer-col .gsd-app-badges,
@@ -1312,4 +1302,12 @@ body.dark-theme .gsd-footer .gsd-footer-col .gsd-app-badges,
   background-color: transparent !important;
   box-shadow: none !important;
   padding: 0 !important;
+}
+/* Garde l'avatar de l'accueil visible sans contour parasite */
+body.dark-theme #loginNavLink,
+body.dark-theme #loginNavLink > * {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
