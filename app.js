@@ -56,6 +56,7 @@ if (currentUser) {
         const trigger = document.createElement('a');
         trigger.href = '#';
         trigger.className = 'action-item profile-trigger';
+        trigger.style.cssText = 'border: none !important; outline: none !important; background: transparent !important; box-shadow: none !important; padding: 0 !important;';
         trigger.innerHTML = '<span class="online-dot"></span><div class="nav-avatar-circle">' + avatarHtml + '</div>';
         trigger.addEventListener('click', (e) => e.preventDefault());
 
