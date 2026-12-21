@@ -1310,13 +1310,14 @@ body.dark-theme #loginNavLink > * {
   background: transparent !important;
   box-shadow: none !important;
 }
-/* Supprime définitivement le carré autour de l'avatar généré par app.js */
-body.dark-theme .profile-dropdown-wrapper,
-body.dark-theme .profile-trigger,
-body.dark-theme a.action-item.profile-trigger {
+/* Supprime le cadre et le fond de .action-item uniquement sur le bouton de l'avatar */
+header .user-actions .action-item.profile-trigger,
+body.dark-theme header .user-actions .action-item.profile-trigger,
+header .user-actions .profile-dropdown-wrapper {
   border: none !important;
   outline: none !important;
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
 }
+
