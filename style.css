@@ -1618,7 +1618,6 @@ body.dark-theme #gsdMobileDrawer {
     flex-direction: column;
     text-align: center;
   }
-}
   /* Force TOUTE la barre des catégories sur UNE SEULE ligne glissable */
   header nav,
   header .navbar-categories,
@@ -1644,4 +1643,4 @@ body.dark-theme #gsdMobileDrawer {
   header nav:not(.user-actions)::-webkit-scrollbar {
     display: none;
   }
-
+}
