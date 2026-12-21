@@ -1,3 +1,4 @@
+const APP_ROOT = document.currentScript ? new URL('.', document.currentScript.src).href : './';
 // 1. GESTION DE LA CONNEXION
 function getConnectedUser() {
     const data = localStorage.getItem('gsd_user');
@@ -61,25 +62,26 @@ if (currentUser) {
         const menu = document.createElement('div');
         menu.className = 'profile-dropdown-menu';
         menu.innerHTML = [
-            '<a href="compte/compte.html?tab=profil" class="dd-user-card" style="text-decoration:none;">',
-            '<div class="dd-user-left"><div class="dd-avatar">' + avatarHtml + '</div>',
-            '<div><span class="dd-username">' + pseudo + '</span><span class="dd-privacy">🔒 Numéro masqué · Voir profil</span></div></div><span>›</span></a>',
-            '<a href="compte/compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none;">',
-            '<div><span>Porte-monnaie</span><strong>' + Number(currentUser.balance || 0).toLocaleString('fr-FR') + ' GNF</strong><span>Solde disponible</span></div><span>›</span></a>',
-            '<div class="dd-activities-grid">',
-            '<a href="compte/compte.html?tab=annonces" class="dd-activity-btn">📋 <span>Annonces</span></a>',
-            '<a href="compte/compte.html?tab=transactions" class="dd-activity-btn">🪙 <span>Transactions</span></a></div>',
-            '<div class="dd-section-title">Mes projets</div>',
-            '<a href="compte/compte.html?tab=projets" class="dd-link"><div>🚗 Véhicules & Pièces <small>Alertes auto/moto</small></div><span>›</span></a>',
-            '<a href="compte/compte.html?tab=projets" class="dd-link"><div>📱 Électronique & Tech <small>Recherches tech</small></div><span>›</span></a>',
-            '<a href="compte/compte.html?tab=projets" class="dd-link"><div>🏪 Boutique & Grossistes <small>Espace pro</small></div><span>›</span></a>',
-            '<div class="dd-section-title">Mon compte</div>',
-            '<a href="compte/compte.html?tab=infos" class="dd-link">🛡️ Mes informations personnelles <span>›</span></a>',
-            '<a href="compte/compte.html?tab=parametres" class="dd-link">⚙️ Mes paramètres <span>›</span></a>',
-            '<div class="dd-footer-btns">',
-            '<button type="button" class="dd-btn-help" id="ddHelpBtn">💬 Besoin d\'aide ?</button>',
-            '<button type="button" class="dd-btn-logout" id="logoutBtn">Me déconnecter</button></div>'
+          '<a href="' + APP_ROOT + 'compte/compte.html?tab=profil" class="dd-user-card" style="text-decoration:none;">',
+          '<div class="dd-user-left"><div class="dd-avatar">' + avatarHtml + '</div>',
+          '<div><span class="dd-username">' + pseudo + '</span><span class="dd-privacy">🔒 Numéro masqué • Voir profil</span></div></div><span>›</span></a>',
+          '<a href="' + APP_ROOT + 'compte/compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none;">',
+          '<div><span>Porte-monnaie</span><strong>' + Number(currentUser.balance || 0).toLocaleString('fr-FR') + ' GNF</strong><small>Solde disponible</small></div><span>›</span></a>',
+          '<div class="dd-activities-grid">',
+          '<a href="' + APP_ROOT + 'compte/compte.html?tab=annonces" class="dd-activity-btn">📋 <span>Annonces</span></a>',
+          '<a href="' + APP_ROOT + 'compte/compte.html?tab=transactions" class="dd-activity-btn">🪙 <span>Transactions</span></a></div>',
+          '<div class="dd-section-title">Mes projets</div>',
+          '<a href="' + APP_ROOT + 'compte/compte.html?tab=projets" class="dd-link"><div>🚗 Véhicules & Pièces <small>Alertes auto/moto</small></div><span>›</span></a>',
+          '<a href="' + APP_ROOT + 'compte/compte.html?tab=projets" class="dd-link"><div>📱 Électronique & Tech <small>Recherches tech</small></div><span>›</span></a>',
+          '<a href="' + APP_ROOT + 'compte/compte.html?tab=projets" class="dd-link"><div>🏪 Boutique & Grossistes <small>Espace pro</small></div><span>›</span></a>',
+          '<div class="dd-section-title">Mon compte</div>',
+          '<a href="' + APP_ROOT + 'compte/compte.html?tab=infos" class="dd-link"><div>🛡️ Mes informations personnelles</div><span>›</span></a>',
+          '<a href="' + APP_ROOT + 'compte/compte.html?tab=parametres" class="dd-link"><div>⚙️ Mes paramètres</div><span>›</span></a>',
+          '<div class="dd-footer-btns">',
+          '<button type="button" class="dd-btn-help" id="ddHelpBtn">💬 Besoin d\'aide ?</button>',
+          '<button type="button" class="dd-btn-logout" id="logoutBtn">Me déconnecter</button></div>'
         ].join('');
+
 
         wrapper.appendChild(trigger);
         wrapper.appendChild(menu);
