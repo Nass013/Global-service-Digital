@@ -1292,7 +1292,6 @@ body.dark-theme .gsd-footer {
   transform: translateY(-2px);
 }
 
-
 /* Suppression définitive du contour autour des badges App Store / Google Play */
 body.dark-theme .gsd-footer .gsd-footer-col .gsd-app-badges,
 .gsd-footer .gsd-footer-col .gsd-app-badges {
@@ -1309,5 +1308,15 @@ body.dark-theme #loginNavLink > * {
   border: none !important;
   outline: none !important;
   background: transparent !important;
+  box-shadow: none !important;
+}
+/* Supprime définitivement le carré autour de l'avatar généré par app.js */
+body.dark-theme .profile-dropdown-wrapper,
+body.dark-theme .profile-trigger,
+body.dark-theme a.action-item.profile-trigger {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
   box-shadow: none !important;
 }
