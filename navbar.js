@@ -898,10 +898,10 @@ function initMobileDrawer() {
   const infoUrl = root + 'infos/info.html';
   const catUrl = root + 'categories/categorie.html';
 
+  // Si connecté : rien ici (géré par l'avatar en haut à droite) ; si déconnecté : "Se connecter"
   const accountSection = user
-    ? `<a href="${root}compte/compte.html?tab=profil" class="gsd-drawer-item gsd-drawer-bold">Mon compte (${user.pseudo || user.name || 'Profil'})</a>
-       <button type="button" id="gsdDrawerLogout" class="gsd-drawer-item gsd-drawer-logout">Me déconnecter</button>`
-    : `<a href="${loginUrl}" class="gsd-drawer-item gsd-drawer-bold">Se connecter</a>`;
+    ? ''
+    : `<hr class="gsd-drawer-sep"><a href="${loginUrl}" class="gsd-drawer-item gsd-drawer-bold">Se connecter</a>`;
 
   const categories = [
     'Immobilier', 'Véhicules', 'Matériel pro', 'Emploi',
@@ -943,7 +943,6 @@ function initMobileDrawer() {
       <hr class="gsd-drawer-sep">
       <div class="gsd-drawer-label">Catégories</div>
       ${catLinks}
-      <hr class="gsd-drawer-sep">
       ${accountSection}
       <hr class="gsd-drawer-sep">
       <a href="${infoUrl}?page=aide" class="gsd-drawer-item gsd-drawer-bold gsd-internal-link"><span>Informations pratiques</span><span>›</span></a>
@@ -971,14 +970,6 @@ function initMobileDrawer() {
       }
     });
   });
-
-  const logoutBtn = document.getElementById('gsdDrawerLogout');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      localStorage.removeItem('gsd_user');
-      window.location.href = root + 'index.html';
-    });
-  }
 }
 
 if (document.readyState === 'loading') {
@@ -986,6 +977,7 @@ if (document.readyState === 'loading') {
 } else {
   initMobileDrawer();
 }
+
 
   window.addEventListener('storage', window.refreshFavBadge);
 })();
