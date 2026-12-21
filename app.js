@@ -52,7 +52,7 @@ if (currentUser) {
 
         const wrapper = document.createElement('div');
         wrapper.className = 'profile-dropdown-wrapper';
-
+        wrapper.style.cssText = 'border: none !important; outline: none !important; background: transparent !important; box-shadow: none !important; padding: 0 !important;';
         const trigger = document.createElement('a');
         trigger.href = '#';
         trigger.className = 'action-item profile-trigger';
