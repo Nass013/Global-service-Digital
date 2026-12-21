@@ -263,12 +263,14 @@ document.querySelectorAll('.trend-card').forEach(card => {
 });
 
 document.querySelectorAll('.categories-nav a').forEach(link => {
-    link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const txt = link.textContent.trim();
-        filterByCategory(txt === 'Bons plans !' ? 'ALL' : txt);
-    });
+  link.addEventListener('click', (e) => {
+    if (link.classList.contains('bons-plans')) return;
+    e.preventDefault();
+    const txt = link.textContent.trim();
+    filterByCategory(txt === 'Bons plans !' ? 'ALL' : txt);
+  });
 });
+
 
 const searchForm = document.getElementById('searchForm');
 const searchInput = document.getElementById('searchInput');
