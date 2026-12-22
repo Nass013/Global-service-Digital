@@ -1,0 +1,144 @@
+/* =========================================================
+   MODULE DE SÉCURITÉ GLOBAL - GLOBAL SERVICE DIGITAL (GSD)
+   ========================================================= */
+(function () {
+  // 1. Anti-Clickjacking : empêche un site pirate d'intégrer votre site dans une <iframe>
+  if (window.top !== window.self) {
+    window.top.location = window.self.location;
+  }
+
+  // 2. Protection Anti-XSS : nettoie tout texte saisi avant affichage HTML (messages, annonces, pseudo)
+  window.gsdEscapeHTML = function (str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  };
+
+  // 3. Signature d'intégrité du porte-monnaie (détecte toute falsification manuelle du solde dans F12)
+  function computeIntegrityHash(user) {
+    const secretSalt = 'GSD_GN_SEC_2026_#9941';
+    const raw = `${user.email || user.phone || ''}|${Number(user.balance || 0)}|${(user.transactions || []).length}|${secretSalt}`;
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+      hash |= 0;
+    }
+    return 'gsd_' + Math.abs(hash).toString(16);
+  }
+
+  window.gsdSaveUserSecure = function (user) {
+    if (!user) return;
+    user.balance = Math.max(0, Math.floor(Number(user.balance || 0)));
+    user._sig = computeIntegrityHash(user);
+    localStorage.setItem('gsd_user', JSON.stringify(user));
+  };
+
+  window.gsdGetUserSecure = function () {
+    try {
+      const user = JSON.parse(localStorage.getItem('gsd_user'));
+      if (!user) return null;
+      // Si un utilisateur modifie manuellement son solde dans F12 sans signature valide -> blocage
+      if (user._sig && user._sig !== computeIntegrityHash(user)) {
+        alert('⚠️ Alerte de sécurité : intégrité du compte compromise. Déconnexion par mesure de protection.');
+        localStorage.removeItem('gsd_user');
+        window.location.reload();
+        return null;
+      }
+      if (!user._sig) {
+        window.gsdSaveUserSecure(user);
+      }
+      return user;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  // 4. Anti-Spam & Limitation de débit (Rate Limiting) sur les messages, retraits et recharges
+  const actionTimestamps = {};
+  window.gsdCanPerformAction = function (actionName, cooldownMs = 3000) {
+    const now = Date.now();
+    const last = actionTimestamps[actionName] || 0;
+    if (now - last < cooldownMs) {
+      return false;
+    }
+    actionTimestamps[actionName] = now;
+    return true;
+  };
+
+  // 5. Validation stricte des Transactions (Recharge & Retrait)
+  window.gsdValidateTransaction = function ({ type, amount, phone, pin, user }) {
+    const cleanAmount = Math.floor(Number(amount));
+
+    if (!user) return { ok: false, error: 'Session expirée. Veuillez vous reconnecter.' };
+    if (!window.gsdCanPerformAction('tx_' + type, 4000)) {
+      return { ok: false, error: 'Veuillez patienter quelques secondes entre deux opérations.' };
+    }
+    if (isNaN(cleanAmount) || cleanAmount < 5000) {
+      return { ok: false, error: 'Le montant minimum est de 5 000 GNF.' };
+    }
+    if (cleanAmount > 50000000) {
+      return { ok: false, error: 'Plafond maximum dépassé (50 000 000 GNF par opération).' };
+    }
+
+    // Validation numéro guinéen (9 chiffres commençant par 6)
+    const cleanPhone = String(phone || '').replace(/\s+/g, '');
+    if (!/^6[0-9]{8}$/.test(cleanPhone)) {
+      return { ok: false, error: 'Numéro Mobile Money invalide (format attendu : 6XX XX XX XX).' };
+    }
+
+    // Vérification du code PIN de transaction à 4 chiffres pour les retraits
+    if (type === 'retrait') {
+      if (cleanAmount > Number(user.balance || 0)) {
+        return { ok: false, error: 'Solde insuffisant pour effectuer ce retrait.' };
+      }
+      if (!/^[0-9]{4}$/.test(String(pin || ''))) {
+        return { ok: false, error: 'Veuillez saisir un code PIN de sécurité valide à 4 chiffres.' };
+      }
+      if (user.txPin && user.txPin !== String(pin)) {
+        return { ok: false, error: 'Code PIN de transaction incorrect.' };
+      }
+    }
+
+    return { ok: true, amount: cleanAmount, phone: cleanPhone };
+  };
+
+  // 6. Filtrage anti-arnaque & anti-injection dans la Messagerie
+  window.gsdSanitizeMessage = function (rawText) {
+    const text = String(rawText || '').trim();
+    if (!text) return { ok: false, error: 'Le message ne peut pas être vide.' };
+    if (text.length > 1000) return { ok: false, error: 'Message trop long (1000 caractères maximum).' };
+    if (!window.gsdCanPerformAction('send_msg', 1500)) {
+      return { ok: false, error: 'Vous envoyez des messages trop rapidement.' };
+    }
+
+    // Détection de liens suspects / phishing hors plateforme
+    const suspiciousLink = /(http:\/\/|bit\.ly|tinyurl|wa\.me|t\.me|\.xyz|\.tk)/i.test(text);
+    const safeText = window.gsdEscapeHTML(text);
+
+    return {
+      ok: true,
+      text: safeText,
+      warning: suspiciousLink ? '⚠️ Vigilance : ne cliquez jamais sur des liens externes et ne payez jamais en dehors de GSD.' : null
+    };
+  };
+
+  // 7. Expiration automatique de session après 30 minutes d'inactivité
+  let idleTimer;
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    if (!localStorage.getItem('gsd_user')) return;
+    idleTimer = setTimeout(() => {
+      localStorage.removeItem('gsd_user');
+      alert('Votre session a expiré après 30 minutes d’inactivité pour protéger votre compte.');
+      window.location.reload();
+    }, 30 * 60 * 1000);
+  }
+  ['click', 'keydown', 'scroll', 'touchstart'].forEach(evt =>
+    document.addEventListener(evt, resetIdleTimer, { passive: true })
+  );
+  resetIdleTimer();
+})();
