@@ -25,7 +25,8 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
   function blockSubpageIfGuest(e) {
     if (localStorage.getItem('gsd_user')) return;
     if (window.location.pathname.includes('login.html')) return;
-    if (e.target.closest('.gsd-guest-theme')) return;
+      const targetEl = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+      if (targetEl && (targetEl.closest('.gsd-guest-theme') || targetEl.closest('[data-gsd-theme]') || targetEl.closest('[onclick*="Theme"]'))) return;
     const anchor = e.target.closest('a');
     if (anchor) {
       const href = anchor.getAttribute('href') || '';
@@ -41,8 +42,6 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
     window.location.replace(SITE_ROOT + 'page%20connexion/login.html');
   }
 
-
-  document.addEventListener('pointerdown', blockSubpageIfGuest, true);
   document.addEventListener('click', blockSubpageIfGuest, true);
 })();
 
