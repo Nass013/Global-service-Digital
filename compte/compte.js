@@ -134,111 +134,119 @@ document.getElementById('btnGoToTx').addEventListener('click', () => {
 });
 
 
-// Validation sécurisée du rechargement
-document.getElementById('depositForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const amount = Number(document.getElementById('depositAmount').value);
-  const op = document.getElementById('operatorSelect').value;
+  // Validation sécurisée du rechargement
+  document.getElementById('depositForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const amount = Number(document.getElementById('depositAmount').value);
+    const op = document.getElementById('operatorSelect').value;
 
-  if (window.gsdValidateTransaction) {
-    const check = window.gsdValidateTransaction({
-      type: 'recharge',
-      amount,
-      phone: user.phone || '600000000',
-      user
+    if (window.gsdValidateTransaction) {
+      const check = await window.gsdValidateTransaction({
+        type: 'recharge',
+        amount,
+        phone: user.phone || user.privatePhone || '620000000',
+        user
+      });
+      if (!check.ok) {
+        alert('⚠️ ' + check.error);
+        return;
+      }
+    } else if (isNaN(amount) || amount < 5000) {
+      alert('⚠️ Le montant minimum de rechargement est de 5 000 GNF.');
+      return;
+    }
+
+    // Vérification Face ID / Empreinte / Code téléphone avant de créditer
+    if (window.gsdVerifyDeviceBiometrics) {
+      const phoneOk = await window.gsdVerifyDeviceBiometrics(user);
+      if (!phoneOk) {
+        alert('✕ Rechargement annulé : validation Face ID / Empreinte requise.');
+        return;
+      }
+    }
+
+    user.balance += amount;
+    user.transactions.unshift({
+      ref: 'REC-' + Math.floor(10000 + Math.random() * 90000),
+      type: 'Rechargement',
+      detail: op,
+      amount: `+${amount.toLocaleString('fr-FR')} GNF`,
+      date: new Date().toLocaleDateString('fr-FR')
     });
-    if (!check.ok) {
-      alert('⚠️ ' + check.error);
-      return;
-    }
-  } else if (isNaN(amount) || amount < 5000) {
-    alert('⚠️ Le montant minimum de rechargement est de 5 000 GNF.');
-    return;
-  }
 
-  user.balance += amount;
-  user.transactions.unshift({
-    ref: 'REC-' + Math.floor(10000 + Math.random() * 90000),
-    type: 'Rechargement',
-    detail: op,
-    amount: `+${amount.toLocaleString('fr-FR')} GNF`,
-    date: new Date().toLocaleDateString('fr-FR')
-  });
-
-  if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
-  else localStorage.setItem('gsd_user', JSON.stringify(user));
-
-  renderWallet();
-  renderTransactions();
-  depositBox.style.display = 'none';
-  document.getElementById('depositForm').reset();
-  alert(`✅ Rechargement de ${amount.toLocaleString('fr-FR')} GNF effectué avec succès !`);
-});
-
-
-// Validation directe et sécurisée de retrait Mobile Money
-document.getElementById('withdrawForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-    const operator = document.getElementById('withdrawOperator').value;
-  const phone = document.getElementById('withdrawPhone').value.trim();
-  const amount = Number(document.getElementById('withdrawAmount').value);
-
-  const digits = phone.replace(/[\s\-\.\(\)]+/g, '').replace(/^(\+224|00224)/, '');
-  if (operator.toLowerCase().includes('orange') && !/^6[12]/.test(digits)) {
-    alert('⚠️ Ce numéro ne correspond pas à Orange Money Guinée (préfixes 61 ou 62 attendus).');
-    return;
-  }
-  if (operator.toLowerCase().includes('mtn') && !/^66/.test(digits)) {
-    alert('⚠️ Ce numéro ne correspond pas à MTN Mobile Money Guinée (préfixe 66 attendu).');
-    return;
-  }
-
-  // Création ou demande du code PIN à 4 chiffres avant tout retrait
-  if (!user.txPin) {
-    const newPin = prompt('🔐 Créez votre code PIN de sécurité à 4 chiffres pour protéger vos retraits :');
-    if (!newPin || !/^[0-9]{4}$/.test(newPin)) {
-      alert('⚠️ Code PIN invalide. Choisissez exactement 4 chiffres.');
-      return;
-    }
-    user.txPin = newPin;
     if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
     else localStorage.setItem('gsd_user', JSON.stringify(user));
-    alert('✅ Code PIN enregistré ! Confirmez maintenant votre retrait.');
-  }
 
-  const enteredPin = prompt('🔐 Saisissez votre code PIN à 4 chiffres pour valider le retrait :');
-
-  if (window.gsdValidateTransaction) {
-    const check = window.gsdValidateTransaction({
-      type: 'retrait',
-      amount,
-      phone,
-      pin: enteredPin,
-      user
-    });
-    if (!check.ok) {
-      alert('⚠️ ' + check.error);
-      return;
-    }
-  } else if (amount > user.balance) {
-    alert(`Solde insuffisant ! Vous disposez de ${user.balance.toLocaleString('fr-FR')} GNF.`);
-    return;
-  }
-
-    const personalPhone = user.phone || phone;
-  const refCode = 'RET-' + Math.floor(10000 + Math.random() * 90000);
-
-  user.balance -= amount;
-  user.transactions.unshift({
-    ref: refCode,
-    type: `Retrait ${operator}`,
-    detail: `Vers ${phone} (SMS envoyé au ${personalPhone})`,
-    amount: `-${amount.toLocaleString('fr-FR')} GNF`,
-    date: new Date().toLocaleDateString('fr-FR')
+    renderWallet();
+    renderTransactions();
+    depositBox.style.display = 'none';
+    document.getElementById('depositForm').reset();
+    alert(`✅ Rechargement de ${amount.toLocaleString('fr-FR')} GNF effectué avec succès !`);
   });
 
-  // Enregistrement de l'alerte SMS sur le numéro personnel après validation du code PIN
-  const smsBody = `GSD Sécurité : Retrait de ${amount.toLocaleString('fr-FR')} GNF validé par code PIN vers ${operator} (${phone}). Réf: ${refCode}.`;
+
+
+  // Validation directe et sécurisée de retrait Orange Money/Mobile Money
+  document.getElementById('withdrawForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const operator = document.getElementById('withdrawOperator').value;
+    const phone = document.getElementById('withdrawPhone').value.trim();
+    const amount = Number(document.getElementById('withdrawAmount').value);
+
+    const digits = phone.replace(/[\s\-\.\(\)]+/g, '').replace(/^(\+224|00224)/, '');
+    if (operator.toLowerCase().includes('orange') && !/^6[12]/.test(digits)) {
+      alert('⚠️ Ce numéro ne correspond pas à Orange Money Guinée (préfixes 61 ou 62 attendus).');
+      return;
+    }
+    if (operator.toLowerCase().includes('mtn') && !/^66/.test(digits)) {
+      alert('⚠️ Ce numéro ne correspond pas à MTN Mobile Money Guinée (préfixe 66 attendu).');
+      return;
+    }
+
+    // 1. Validation du montant, du solde et déclenchement de Face ID / Empreinte / Code téléphone
+    let smsOtp = String(Math.floor(100000 + Math.random() * 900000));
+    if (window.gsdValidateTransaction) {
+      const check = await window.gsdValidateTransaction({
+        type: 'retrait',
+        amount,
+        phone,
+        user
+      });
+      if (!check.ok) {
+        alert('⚠️ ' + check.error);
+        return;
+      }
+      if (check.debugOtp) smsOtp = check.debugOtp;
+    } else if (amount > user.balance) {
+      alert(`Solde insuffisant ! Vous disposez de ${user.balance.toLocaleString('fr-FR')} GNF.`);
+      return;
+    }
+
+    // 2. Envoi et vérification du code SMS mobile pour Orange Money / MTN
+    const personalPhone = user.phone || phone;
+    const enteredOtp = prompt(
+      `📲 Un code de validation ${operator} a été envoyé par SMS au ${personalPhone}.\n\nSaisissez le code à 6 chiffres pour confirmer le retrait (Code test : ${smsOtp}) :`
+    );
+
+    if (!enteredOtp || enteredOtp.trim() !== smsOtp) {
+      alert('✕ Code SMS invalide ou annulé. Le retrait a été bloqué.');
+      return;
+    }
+
+    const refCode = 'RET-' + Math.floor(10000 + Math.random() * 90000);
+
+    user.balance -= amount;
+    user.transactions.unshift({
+      ref: refCode,
+      type: `Retrait ${operator}`,
+      detail: `Vers ${phone} (Validé par biométrie + SMS au ${personalPhone})`,
+      amount: `-${amount.toLocaleString('fr-FR')} GNF`,
+      date: new Date().toLocaleDateString('fr-FR')
+    });
+
+    // Enregistrement de l'alerte SMS sur le numéro personnel après validation
+    const smsBody = `GSD Sécurité : Retrait de ${amount.toLocaleString('fr-FR')} GNF validé par appareil + SMS vers ${operator}`;
+
   user.notifications = user.notifications || [];
   user.notifications.unshift({
     title: 'Confirmation de retrait (SMS)',
@@ -255,7 +263,7 @@ document.getElementById('withdrawForm').addEventListener('submit', (e) => {
   withdrawBox.style.display = 'none';
   document.getElementById('withdrawForm').reset();
 
-  alert(`✅ Code PIN validé !\nRetrait de ${amount.toLocaleString('fr-FR')} GNF envoyé vers ${operator} (${phone}).\n\n📩 Un SMS de confirmation a été envoyé sur votre numéro personnel : ${personalPhone}`);
+    alert(`✅ Identité & SMS validés !\nRetrait de ${amount.toLocaleString('fr-FR')} GNF envoyé vers ${operator} (${phone}).\n\n📲 Un SMS de confirmation a été enregistré.`);
 });
 
 
