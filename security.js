@@ -84,10 +84,11 @@
       return { ok: false, error: 'Plafond maximum dépassé (50 000 000 GNF par opération).' };
     }
 
-    // Validation numéro guinéen (9 chiffres commençant par 6)
-    const cleanPhone = String(phone || '').replace(/\s+/g, '');
+    // Accepte les formats guinéens : 6XXXXXXXX, +224 6XXXXXXXX, 00224 6XXXXXXXX
+    const rawDigits = String(phone || '').replace(/[\s\-\.\(\)]+/g, '');
+    const cleanPhone = rawDigits.replace(/^(\+224|00224)/, '');
     if (!/^6[0-9]{8}$/.test(cleanPhone)) {
-      return { ok: false, error: 'Numéro Mobile Money invalide (format attendu : 6XX XX XX XX).' };
+      return { ok: false, error: 'Numéro Orange Money / MTN invalide (ex: 624 18 84 84 ou +224 624 18 84 84).' };
     }
 
     // Vérification du code PIN de transaction à 4 chiffres pour les retraits
