@@ -457,7 +457,8 @@
     const params = new URLSearchParams(window.location.search);
     const cat = params.get('cat') || 'Toutes les catégories';
     const sub = params.get('sub') || '';
-    const locParam = params.get('loc') || '';
+       const locParam = params.get('loc') || '';
+    const qParam = (params.get('q') || '').trim();
     let onlyDelivery = false;
 
     if (locParam) {
@@ -469,7 +470,9 @@
     }
 
     const baseTitle = (sub && !sub.startsWith('Tout ')) ? sub : cat;
-    const displayTitle = locParam ? `${baseTitle} à ${locParam}` : baseTitle;
+    const displayTitle = qParam
+      ? `Résultats pour "${qParam}"`
+      : (locParam ? `${baseTitle} à ${locParam}` : baseTitle);
     document.getElementById('pageTitle').textContent = displayTitle;
     document.getElementById('catPillLabel').textContent = displayTitle + ' ›';
 
@@ -491,6 +494,11 @@
       const sortMode = document.getElementById('filterSort').value;
 
       let ads = getAllAds().filter(function (ad) {
+          if (qParam) {
+          const q = qParam.toLowerCase();
+          const text = [ad.title, ad.titre, ad.category, ad.categorie, ad.subCategory, ad.sousCategorie, ad.description, ad.desc, ad.city, ad.location].join(' ').toLowerCase();
+          if (!text.includes(q)) return false;
+        }
         const adCat = (ad.category || ad.categorie || '').toLowerCase();
         const adSub = (ad.subCategory || ad.sousCategorie || ad.title || ad.titre || '').toLowerCase();
         const adLoc = (ad.city || ad.location || ad.lieu || '').toLowerCase();
