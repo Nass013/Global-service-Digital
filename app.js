@@ -461,21 +461,25 @@ window.addEventListener('DOMContentLoaded', () => {
   conteneurRecentes.style.border = 'none';
   conteneurRecentes.style.padding = '0';
 
-  conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => `
-    <a href="index.html?q=${encodeURIComponent(r.titre)}" class="recent-search-card" style="
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 18px;
-      text-decoration: none;
-      color: inherit;
-      margin: 0;
-      cursor: pointer;
-    ">
-      <span style="color: #19a956; font-size: 1.1rem;">🕒</span>
-      <strong>${r.titre}</strong>
-    </a>
-  `).join('');
+     conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
+      const targetUrl = APP_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(r.titre);
+      return `
+      <a href="${targetUrl}" class="recent-search-card" style="
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 18px;
+        text-decoration: none;
+        color: inherit;
+        margin: 0;
+        cursor: pointer;
+      ">
+        <span style="color: #19a956; font-size: 1.1rem;">🕒</span>
+        <strong>${r.titre}</strong>
+      </a>
+    `;
+    }).join('');
+
 });
   
 })();
