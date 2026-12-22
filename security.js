@@ -142,4 +142,69 @@
     document.addEventListener(evt, resetIdleTimer, { passive: true })
   );
   resetIdleTimer();
+     // 8. Écran de verrouillage mobile (Code PIN à 4 chiffres à l'ouverture / retour sur l'app)
+  function initMobileAppLock() {
+    const isMobileDevice = window.innerWidth <= 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!isMobileDevice) return;
+
+    const user = window.gsdGetUserSecure ? window.gsdGetUserSecure() : JSON.parse(localStorage.getItem('gsd_user') || 'null');
+    if (!user || !user.appLockEnabled || !user.appLockPin) return;
+    if (sessionStorage.getItem('gsd_app_unlocked') === '1') return;
+    if (document.getElementById('gsdLockScreen')) return;
+
+    const lockOverlay = document.createElement('div');
+    lockOverlay.id = 'gsdLockScreen';
+    lockOverlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0f1713;color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;';
+    lockOverlay.innerHTML = `
+      <div style="font-size:2.4rem;margin-bottom:10px;">🔒</div>
+      <h2 style="margin:0 0 6px;font-size:1.3rem;">Application verrouillée</h2>
+      <p style="margin:0 0 20px;font-size:0.9rem;color:#9ca3af;">Entrez votre code PIN à 4 chiffres pour accéder à Global Service Digital</p>
+      <input type="password" id="gsdUnlockInput" inputmode="numeric" maxlength="4" placeholder="••••"
+        style="width:160px;text-align:center;font-size:1.8rem;letter-spacing:10px;padding:12px;border-radius:12px;border:1px solid #374151;background:#1f2937;color:#fff;margin-bottom:14px;">
+      <button type="button" id="gsdUnlockBtn"
+        style="background:#009444;color:#fff;border:none;padding:12px 28px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;">
+        Déverrouiller
+      </button>
+      <p id="gsdUnlockError" style="color:#ef4444;font-size:0.85rem;margin-top:10px;min-height:20px;"></p>
+    `;
+    document.body.appendChild(lockOverlay);
+    document.body.style.overflow = 'hidden';
+
+    const input = document.getElementById('gsdUnlockInput');
+    const errEl = document.getElementById('gsdUnlockError');
+
+    function tryUnlock() {
+      if (input.value === String(user.appLockPin)) {
+        sessionStorage.setItem('gsd_app_unlocked', '1');
+        lockOverlay.remove();
+        document.body.style.overflow = '';
+      } else {
+        errEl.textContent = 'Code PIN incorrect. Réessayez.';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    document.getElementById('gsdUnlockBtn').addEventListener('click', tryUnlock);
+    input.addEventListener('input', () => {
+      if (input.value.length === 4) tryUnlock();
+    });
+    setTimeout(() => input.focus(), 100);
+  }
+
+  // Reverrouille automatiquement si l'utilisateur quitte/minimise l'app mobile
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      sessionStorage.removeItem('gsd_app_unlocked');
+    } else {
+      initMobileAppLock();
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileAppLock);
+  } else {
+    initMobileAppLock();
+  }
+
 })();
