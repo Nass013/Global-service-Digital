@@ -145,81 +145,154 @@
   <script src="../navbar.js"></script>
   <script src="param-sync.js"></script>
   <script src="../categories/mega-menu.js"></script>
-    <script>
+      <script>
     (function () {
       const toggle = document.getElementById('toggleAppLock');
       const slider = document.getElementById('appLockSlider');
       const options = document.getElementById('appLockOptions');
       const statusEl = document.getElementById('appLockStatus');
+      const bioBadge = document.getElementById('bioActiveBadge');
+    
+      function getUser() {
+        return JSON.parse(localStorage.getItem('gsd_user') || 'null');
+      }
+    
+      function saveUser(user) {
+        if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+        else localStorage.setItem('gsd_user', JSON.stringify(user));
+      }
     
       function refreshLockUI() {
-        const user = JSON.parse(localStorage.getItem('gsd_user') || 'null');
-        const enabled = !!(user && user.appLockEnabled && user.appLockPin);
+        const user = getUser();
+        const enabled = !!(user && user.appLockEnabled && user.appLockCredId);
         toggle.checked = enabled;
         slider.style.backgroundColor = enabled ? '#009444' : '#4b5563';
         options.style.display = enabled ? 'block' : 'none';
-        statusEl.textContent = enabled ? '✅ Protection active sur appareil mobile (Code PIN défini).' : '';
+        if (bioBadge) bioBadge.style.display = enabled ? 'inline-block' : 'none';
+        statusEl.textContent = enabled
+          ? '✓ Protection biométrique active sur cet appareil (Face ID / Empreinte / Code).'
+          : '';
       }
     
-      toggle.addEventListener('change', () => {
-        const user = JSON.parse(localStorage.getItem('gsd_user') || 'null');
+      // Enregistrement Face ID / Empreinte / Code appareil
+      async function registerBiometrics(user) {
+        if (!window.PublicKeyCredential) {
+          alert('⚠️ Votre navigateur ne supporte pas le déverrouillage biométrique.');
+          return null;
+        }
+        try {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const userId = new TextEncoder().encode(user.id || user.email || 'gsd-user');
+    
+          const credential = await navigator.credentials.create({
+            publicKey: {
+              challenge: challenge,
+              rp: { name: 'GSD Application' },
+              user: {
+                id: userId,
+                name: user.email || 'utilisateur@gsd',
+                displayName: user.nom || user.name || 'Utilisateur'
+              },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+              authenticatorSelection: {
+                authenticatorAttachment: 'platform', // Face ID / Empreinte / Code téléphone
+                userVerification: 'required'       // Oblige l'authentification de l'appareil
+              },
+              timeout: 60000
+            }
+          });
+    
+          return btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
+        } catch (err) {
+          console.error('Erreur activation biométrie :', err);
+          return null;
+        }
+      }
+    
+      // Vérification Face ID / Empreinte / Code appareil
+      async function verifyBiometrics(credIdBase64) {
+        try {
+          const rawId = Uint8Array.from(atob(credIdBase64), c => c.charCodeAt(0));
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+    
+          await navigator.credentials.get({
+            publicKey: {
+              challenge: challenge,
+              allowCredentials: [{ type: 'public-key', id: rawId }],
+              userVerification: 'required',
+              timeout: 60000
+            }
+          });
+          return true;
+        } catch (err) {
+          console.error('Vérification annulée ou échouée :', err);
+          return false;
+        }
+      }
+    
+      // Activation / Désactivation via le switch
+      toggle.addEventListener('change', async () => {
+        const user = getUser();
         if (!user) return;
     
         if (toggle.checked) {
-          const pin = prompt('🔐 Choisissez un code PIN à 4 chiffres pour verrouiller l’application sur mobile :');
-          if (!pin || !/^[0-9]{4}$/.test(pin)) {
-            alert('⚠️ Code PIN invalide. Vous devez entrer exactement 4 chiffres.');
+          const credId = await registerBiometrics(user);
+          if (!credId) {
             toggle.checked = false;
+            refreshLockUI();
             return;
           }
           user.appLockEnabled = true;
-          user.appLockPin = pin;
+          user.appLockCredId = credId;
+          delete user.appLockPin; // Nettoyage de l'ancien code PIN
           sessionStorage.setItem('gsd_app_unlocked', '1');
-          if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
-          else localStorage.setItem('gsd_user', JSON.stringify(user));
-          alert('✅ Verrouillage mobile activé !');
+          saveUser(user);
+          alert('✓ Verrouillage biométrique activé sur cet appareil !');
         } else {
-          const checkPin = prompt('🔐 Entrez votre code PIN actuel pour désactiver le verrouillage :');
-          if (checkPin !== user.appLockPin) {
-            alert('❌ Code PIN incorrect.');
-            toggle.checked = true;
-            return;
+          // Vérifie l'identité avant d'autoriser la désactivation
+          if (user.appLockCredId) {
+            const verified = await verifyBiometrics(user.appLockCredId);
+            if (!verified) {
+              alert('✕ Authentification requise pour désactiver le verrouillage.');
+              toggle.checked = true;
+              return;
+            }
           }
           user.appLockEnabled = false;
-          if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
-          else localStorage.setItem('gsd_user', JSON.stringify(user));
+          delete user.appLockCredId;
+          saveUser(user);
           alert('🔓 Verrouillage mobile désactivé.');
         }
         refreshLockUI();
       });
     
-      document.getElementById('btnChangeAppPin').addEventListener('click', () => {
-        const user = JSON.parse(localStorage.getItem('gsd_user') || 'null');
-        if (!user) return;
-        const oldPin = prompt('🔐 Entrez votre ancien code PIN à 4 chiffres :');
-        if (oldPin !== user.appLockPin) {
-          alert('❌ Ancien code PIN incorrect.');
-          return;
-        }
-        const newPin = prompt('🔢 Entrez votre nouveau code PIN à 4 chiffres :');
-        if (!newPin || !/^[0-9]{4}$/.test(newPin)) {
-          alert('⚠️ Le code PIN doit contenir exactement 4 chiffres.');
-          return;
-        }
-        user.appLockPin = newPin;
-        if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
-        else localStorage.setItem('gsd_user', JSON.stringify(user));
-        alert('✅ Nouveau code PIN mobile enregistré !');
-      });
-    
+      // Bouton : Verrouiller maintenant (même comportement que votre ancien bouton)
       document.getElementById('btnTestAppLock').addEventListener('click', () => {
         sessionStorage.removeItem('gsd_app_unlocked');
         window.location.reload();
       });
     
+      // Bouton : Dissocier cet appareil
+      const btnReset = document.getElementById('btnResetBio');
+      if (btnReset) {
+        btnReset.addEventListener('click', async () => {
+          const user = getUser();
+          if (!user) return;
+          if (user.appLockCredId) {
+            const verified = await verifyBiometrics(user.appLockCredId);
+            if (!verified) return;
+          }
+          user.appLockEnabled = false;
+          delete user.appLockCredId;
+          saveUser(user);
+          refreshLockUI();
+        });
+      }
+    
       refreshLockUI();
     })();
     </script>
+
 
 </body>
 </html>
