@@ -68,29 +68,58 @@
     actionTimestamps[actionName] = now;
     return true;
   };
-
-  // 5. Validation stricte des Transactions (Recharge & Retrait)
-   // 5. Validation sécurisée des transactions (Biométrie + SMS OTP)
+  // 5. Validation sécurisée des transactions (Biométrie téléphone + SMS OTP)
   window.gsdVerifyDeviceBiometrics = async function (user) {
-    if (!user || !user.appLockCredId) return false;
+    if (!window.PublicKeyCredential) return true; // Repli si navigateur PC non compatible
+
     try {
-      const rawId = Uint8Array.from(atob(user.appLockCredId), c => c.charCodeAt(0));
       const challenge = crypto.getRandomValues(new Uint8Array(32));
 
-      await navigator.credentials.get({
+      // Cas 1 : Appareil déjà enregistré -> vérification directe (Face ID / Empreinte / Code téléphone)
+      if (user && user.appLockCredId) {
+        const rawId = Uint8Array.from(atob(user.appLockCredId), c => c.charCodeAt(0));
+        await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: [{ type: 'public-key', id: rawId }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+        return true;
+      }
+
+      // Cas 2 : Première fois -> demande au téléphone de vérifier l'identité du propriétaire
+      const userId = new TextEncoder().encode((user && (user.id || user.email)) || 'gsd-pay');
+      const credential = await navigator.credentials.create({
         publicKey: {
           challenge: challenge,
-          allowCredentials: [{ type: 'public-key', id: rawId }],
-          userVerification: 'required',
+          rp: { name: 'GSD Paiement' },
+          user: {
+            id: userId,
+            name: (user && user.email) || 'client@gsd',
+            displayName: (user && (user.firstName || user.nom)) || 'Client GSD'
+          },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform', // Force Face ID / Empreinte / Code téléphone
+            userVerification: 'required'       // Exige la validation de l'appareil
+          },
           timeout: 60000
         }
       });
+
+      if (user && credential) {
+        user.appLockCredId = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
+        localStorage.setItem('gsd_user', JSON.stringify(user));
+      }
       return true;
     } catch (err) {
       console.error('Échec vérification biométrique transaction :', err);
       return false;
     }
   };
+
 
   window.gsdValidateTransaction = async function ({ type, amount, phone, pin, user }) {
     const cleanAmount = Math.floor(Number(amount));
@@ -117,19 +146,19 @@
     const isOrange = /^6(2[0-9]|1[0-9])/.test(cleanPhone);
     const operator = isOrange ? 'Orange Money' : 'MTN MoMo';
 
-    // Vérification de sécurité pour les retraits (Biométrie en priorité, sinon PIN)
+    // Vérification de sécurité pour les retraits (Biométrie téléphone en priorité)
     if (type === 'retrait') {
       if (cleanAmount > Number(user.balance || 0)) {
         return { ok: false, error: 'Solde insuffisant pour effectuer ce retrait.' };
       }
 
-      if (user.appLockEnabled && user.appLockCredId) {
+      if (window.PublicKeyCredential) {
         const bioOk = await window.gsdVerifyDeviceBiometrics(user);
         if (!bioOk) {
           return { ok: false, error: 'Authentification Face ID / Empreinte annulée ou échouée.' };
         }
       } else {
-        // Repli sur l'ancien code PIN si l'utilisateur n'a pas activé Face ID / Empreinte
+        // Repli sur l'ancien code PIN uniquement si le navigateur ne supporte pas la biométrie
         if (!/^[0-9]{4}$/.test(String(pin || ''))) {
           return { ok: false, error: 'Veuillez saisir un code PIN de sécurité valide à 4 chiffres.' };
         }
@@ -138,6 +167,7 @@
         }
       }
     }
+
 
     // Génération d'un code de validation SMS à 6 chiffres pour OM / MTN
     const smsOtp = String(Math.floor(100000 + Math.random() * 900000));
