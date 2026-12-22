@@ -19,6 +19,31 @@ const SITE_ROOT = document.currentScript ? new URL('.', document.currentScript.s
     apply();
   }
 })();
+window.gsdSetSiteTheme = function (mode) {
+  localStorage.setItem('gsd_theme', mode);
+  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = mode === 'dark' || (mode === 'system' && sysDark);
+  if (document.body) {
+    document.body.classList.toggle('dark-theme', isDark);
+  }
+  document.querySelectorAll('[data-gsd-theme], #guestThemeBar button').forEach(btn => {
+    const btnMode = btn.getAttribute('data-gsd-theme') || btn.dataset.theme;
+    if (btnMode) {
+      const active = btnMode === mode;
+      btn.style.background = active ? '#009444' : 'transparent';
+      btn.style.color = active ? '#ffffff' : 'inherit';
+    }
+  });
+};
+
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest('#guestThemeBar button, [data-gsd-theme]');
+  if (!btn) return;
+  const txt = btn.textContent || '';
+  const mode = btn.getAttribute('data-gsd-theme') || btn.dataset.theme ||
+    (txt.includes('🌙') ? 'dark' : txt.includes('💻') ? 'system' : 'light');
+  window.gsdSetSiteTheme(mode);
+});
 
 
 (function () {
