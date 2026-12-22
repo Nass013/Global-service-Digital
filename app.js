@@ -380,7 +380,7 @@ refreshHomeBadges();
   function applyGlobalTheme() {
     const u = JSON.parse(localStorage.getItem('gsd_user'));
     const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const t = u && u.settings && u.settings.theme;
+    const t = (u && u.settings && u.settings.theme) || localStorage.getItem('gsd_theme') || 'light';
     const isDark = t === 'dark' || (t === 'system' && sysDark);
     document.body.classList.toggle('dark-theme', !!isDark);
   }
