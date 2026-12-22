@@ -70,7 +70,29 @@
   };
 
   // 5. Validation stricte des Transactions (Recharge & Retrait)
-  window.gsdValidateTransaction = function ({ type, amount, phone, pin, user }) {
+   // 5. Validation sécurisée des transactions (Biométrie + SMS OTP)
+  window.gsdVerifyDeviceBiometrics = async function (user) {
+    if (!user || !user.appLockCredId) return false;
+    try {
+      const rawId = Uint8Array.from(atob(user.appLockCredId), c => c.charCodeAt(0));
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+
+      await navigator.credentials.get({
+        publicKey: {
+          challenge: challenge,
+          allowCredentials: [{ type: 'public-key', id: rawId }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      return true;
+    } catch (err) {
+      console.error('Échec vérification biométrique transaction :', err);
+      return false;
+    }
+  };
+
+  window.gsdValidateTransaction = async function ({ type, amount, phone, pin, user }) {
     const cleanAmount = Math.floor(Number(amount));
 
     if (!user) return { ok: false, error: 'Session expirée. Veuillez vous reconnecter.' };
@@ -91,20 +113,49 @@
       return { ok: false, error: 'Numéro Orange Money / MTN invalide (ex: 624 18 84 84 ou +224 624 18 84 84).' };
     }
 
-    // Vérification du code PIN de transaction à 4 chiffres pour les retraits
+    // Détection automatique de l'opérateur (Orange Money ou MTN MoMo)
+    const isOrange = /^6(2[0-9]|1[0-9])/.test(cleanPhone);
+    const operator = isOrange ? 'Orange Money' : 'MTN MoMo';
+
+    // Vérification de sécurité pour les retraits (Biométrie en priorité, sinon PIN)
     if (type === 'retrait') {
       if (cleanAmount > Number(user.balance || 0)) {
         return { ok: false, error: 'Solde insuffisant pour effectuer ce retrait.' };
       }
-      if (!/^[0-9]{4}$/.test(String(pin || ''))) {
-        return { ok: false, error: 'Veuillez saisir un code PIN de sécurité valide à 4 chiffres.' };
-      }
-      if (user.txPin && user.txPin !== String(pin)) {
-        return { ok: false, error: 'Code PIN de transaction incorrect.' };
+
+      if (user.appLockEnabled && user.appLockCredId) {
+        const bioOk = await window.gsdVerifyDeviceBiometrics(user);
+        if (!bioOk) {
+          return { ok: false, error: 'Authentification Face ID / Empreinte annulée ou échouée.' };
+        }
+      } else {
+        // Repli sur l'ancien code PIN si l'utilisateur n'a pas activé Face ID / Empreinte
+        if (!/^[0-9]{4}$/.test(String(pin || ''))) {
+          return { ok: false, error: 'Veuillez saisir un code PIN de sécurité valide à 4 chiffres.' };
+        }
+        if (user.txPin && user.txPin !== String(pin)) {
+          return { ok: false, error: 'Code PIN de transaction incorrect.' };
+        }
       }
     }
 
-    return { ok: true, amount: cleanAmount, phone: cleanPhone };
+    // Génération d'un code de validation SMS à 6 chiffres pour OM / MTN
+    const smsOtp = String(Math.floor(100000 + Math.random() * 900000));
+    sessionStorage.setItem('gsd_pending_tx_otp', JSON.stringify({
+      code: smsOtp,
+      phone: '+224' + cleanPhone,
+      operator: operator,
+      expiresAt: Date.now() + 5 * 60 * 1000 // Valide 5 minutes
+    }));
+
+    return {
+      ok: true,
+      requiresOtp: true,
+      amount: cleanAmount,
+      phone: '+224' + cleanPhone,
+      operator: operator,
+      debugOtp: smsOtp // À envoyer via votre API SMS (Orange SMS API / Twilio / Nimba SMS)
+    };
   };
 
   // 6. Filtrage anti-arnaque & anti-injection dans la Messagerie
