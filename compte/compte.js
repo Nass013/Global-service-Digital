@@ -134,57 +134,106 @@ document.getElementById('btnGoToTx').addEventListener('click', () => {
 });
 
 
-// Validation du rechargement
+// Validation sécurisée du rechargement
 document.getElementById('depositForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const amount = Number(document.getElementById('depositAmount').value);
-    const op = document.getElementById('operatorSelect').value;
+  e.preventDefault();
+  const amount = Number(document.getElementById('depositAmount').value);
+  const op = document.getElementById('operatorSelect').value;
 
-    user.balance += amount;
-    user.transactions.unshift({
-        ref: 'REC-' + Math.floor(10000 + Math.random() * 90000),
-        type: 'Rechargement',
-        detail: op,
-        amount: `+${amount.toLocaleString('fr-FR')} GNF`,
-        date: new Date().toLocaleDateString('fr-FR')
+  if (window.gsdValidateTransaction) {
+    const check = window.gsdValidateTransaction({
+      type: 'recharge',
+      amount,
+      phone: user.phone || '600000000',
+      user
     });
-
-    localStorage.setItem('gsd_user', JSON.stringify(user));
-    renderWallet();
-    renderTransactions();
-    depositBox.style.display = 'none';
-    document.getElementById('depositForm').reset();
-    alert(`✔️ Rechargement de ${amount.toLocaleString('fr-FR')} GNF effectué avec succès !`);
-});
-
-// Validation directe du retrait Mobile Money
-document.getElementById('withdrawForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const operator = document.getElementById('withdrawOperator').value;
-    const phone = document.getElementById('withdrawPhone').value.trim();
-    const amount = Number(document.getElementById('withdrawAmount').value);
-
-    if (amount > user.balance) {
-        alert(`Solde insuffisant ! Vous disposez de ${user.balance.toLocaleString('fr-FR')} GNF.`);
-        return;
+    if (!check.ok) {
+      alert('⚠️ ' + check.error);
+      return;
     }
+  } else if (isNaN(amount) || amount < 5000) {
+    alert('⚠️ Le montant minimum de rechargement est de 5 000 GNF.');
+    return;
+  }
 
-    user.balance -= amount;
-    user.transactions.unshift({
-        ref: 'RET-' + Math.floor(10000 + Math.random() * 90000),
-        type: `Retrait ${operator}`,
-        detail: `Vers ${phone}`,
-        amount: `-${amount.toLocaleString('fr-FR')} GNF`,
-        date: new Date().toLocaleDateString('fr-FR')
-    });
+  user.balance += amount;
+  user.transactions.unshift({
+    ref: 'REC-' + Math.floor(10000 + Math.random() * 90000),
+    type: 'Rechargement',
+    detail: op,
+    amount: `+${amount.toLocaleString('fr-FR')} GNF`,
+    date: new Date().toLocaleDateString('fr-FR')
+  });
 
-    localStorage.setItem('gsd_user', JSON.stringify(user));
-    renderWallet();
-    renderTransactions();
-    withdrawBox.style.display = 'none';
-    document.getElementById('withdrawForm').reset();
-    alert(`✔️ Retrait de ${amount.toLocaleString('fr-FR')} GNF envoyé vers ${operator} (${phone}) !`);
+  if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+  else localStorage.setItem('gsd_user', JSON.stringify(user));
+
+  renderWallet();
+  renderTransactions();
+  depositBox.style.display = 'none';
+  document.getElementById('depositForm').reset();
+  alert(`✅ Rechargement de ${amount.toLocaleString('fr-FR')} GNF effectué avec succès !`);
 });
+
+
+// Validation directe et sécurisée de retrait Mobile Money
+document.getElementById('withdrawForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const operator = document.getElementById('withdrawOperator').value;
+  const phone = document.getElementById('withdrawPhone').value.trim();
+  const amount = Number(document.getElementById('withdrawAmount').value);
+
+  // Création ou demande du code PIN à 4 chiffres avant tout retrait
+  if (!user.txPin) {
+    const newPin = prompt('🔐 Créez votre code PIN de sécurité à 4 chiffres pour protéger vos retraits :');
+    if (!newPin || !/^[0-9]{4}$/.test(newPin)) {
+      alert('⚠️ Code PIN invalide. Choisissez exactement 4 chiffres.');
+      return;
+    }
+    user.txPin = newPin;
+    if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+    else localStorage.setItem('gsd_user', JSON.stringify(user));
+    alert('✅ Code PIN enregistré ! Confirmez maintenant votre retrait.');
+  }
+
+  const enteredPin = prompt('🔐 Saisissez votre code PIN à 4 chiffres pour valider le retrait :');
+
+  if (window.gsdValidateTransaction) {
+    const check = window.gsdValidateTransaction({
+      type: 'retrait',
+      amount,
+      phone,
+      pin: enteredPin,
+      user
+    });
+    if (!check.ok) {
+      alert('⚠️ ' + check.error);
+      return;
+    }
+  } else if (amount > user.balance) {
+    alert(`Solde insuffisant ! Vous disposez de ${user.balance.toLocaleString('fr-FR')} GNF.`);
+    return;
+  }
+
+  user.balance -= amount;
+  user.transactions.unshift({
+    ref: 'RET-' + Math.floor(10000 + Math.random() * 90000),
+    type: `Retrait ${operator}`,
+    detail: `Vers ${phone}`,
+    amount: `-${amount.toLocaleString('fr-FR')} GNF`,
+    date: new Date().toLocaleDateString('fr-FR')
+  });
+
+  if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+  else localStorage.setItem('gsd_user', JSON.stringify(user));
+
+  renderWallet();
+  renderTransactions();
+  withdrawBox.style.display = 'none';
+  document.getElementById('withdrawForm').reset();
+  alert(`✅ Retrait de ${amount.toLocaleString('fr-FR')} GNF envoyé vers ${operator} (${phone}) !`);
+});
+
 
 
 // 3. Mes Annonces (Voir, Supprimer ou badge Vendu)
