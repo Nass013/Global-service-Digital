@@ -1,6 +1,6 @@
-/* =========================================================
+/* ==========================================================
    MODULE DE SÉCURITÉ GLOBAL - GLOBAL SERVICE DIGITAL (GSD)
-   ========================================================= */
+   ========================================================== */
 (function () {
   // 1. Anti-Clickjacking : empêche un site pirate d'intégrer votre site dans une <iframe>
   if (window.top !== window.self) {
@@ -41,7 +41,6 @@
     try {
       const user = JSON.parse(localStorage.getItem('gsd_user'));
       if (!user) return null;
-      // Si un utilisateur modifie manuellement son solde dans F12 sans signature valide -> blocage
       if (user._sig && user._sig !== computeIntegrityHash(user)) {
         alert('⚠️ Alerte de sécurité : intégrité du compte compromise. Déconnexion par mesure de protection.');
         localStorage.removeItem('gsd_user');
@@ -68,59 +67,99 @@
     actionTimestamps[actionName] = now;
     return true;
   };
-  // 5. Validation sécurisée des transactions (Biométrie téléphone + SMS OTP)
+
+  // Détection appareil mobile vs ordinateur
+  window.gsdIsMobileDevice = function () {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  };
+
+  // 5. Vérification universelle : Biométrie sur Mobile (Face ID / Empreinte / Code appareil), Code PIN sur Ordinateur
   window.gsdVerifyDeviceBiometrics = async function (user) {
-    if (!window.PublicKeyCredential) return true; // Repli si navigateur PC non compatible
+    const isMobile = window.gsdIsMobileDevice();
 
-    try {
-      const challenge = crypto.getRandomValues(new Uint8Array(32));
+    let hasPlatformBio = false;
+    if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+      try {
+        hasPlatformBio = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      } catch (e) {
+        hasPlatformBio = false;
+      }
+    }
 
-      // Cas 1 : Appareil déjà enregistré -> vérification directe (Face ID / Empreinte / Code téléphone)
-      if (user && user.appLockCredId) {
-        const rawId = Uint8Array.from(atob(user.appLockCredId), c => c.charCodeAt(0));
-        await navigator.credentials.get({
+    // Sur MOBILE (ou ordinateur avec capteur biométrique) -> Face ID / Empreinte / Code appareil
+    if (hasPlatformBio && (isMobile || (user && user.appLockCredId))) {
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+
+        if (user && user.appLockCredId) {
+          const rawId = Uint8Array.from(atob(user.appLockCredId), c => c.charCodeAt(0));
+          await navigator.credentials.get({
+            publicKey: {
+              challenge: challenge,
+              allowCredentials: [{ type: 'public-key', id: rawId }],
+              userVerification: 'required',
+              timeout: 60000
+            }
+          });
+          return true;
+        }
+
+        const userId = new TextEncoder().encode((user && (user.id || user.email)) || 'gsd-device');
+        const credential = await navigator.credentials.create({
           publicKey: {
             challenge: challenge,
-            allowCredentials: [{ type: 'public-key', id: rawId }],
-            userVerification: 'required',
+            rp: { name: 'GSD Sécurité' },
+            user: {
+              id: userId,
+              name: (user && user.email) || 'utilisateur@gsd',
+              displayName: (user && (user.firstName || user.nom)) || 'Utilisateur GSD'
+            },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+            authenticatorSelection: {
+              authenticatorAttachment: 'platform',
+              userVerification: 'required'
+            },
             timeout: 60000
           }
         });
-        return true;
-      }
 
-      // Cas 2 : Première fois -> demande au téléphone de vérifier l'identité du propriétaire
-      const userId = new TextEncoder().encode((user && (user.id || user.email)) || 'gsd-pay');
-      const credential = await navigator.credentials.create({
-        publicKey: {
-          challenge: challenge,
-          rp: { name: 'GSD Paiement' },
-          user: {
-            id: userId,
-            name: (user && user.email) || 'client@gsd',
-            displayName: (user && (user.firstName || user.nom)) || 'Client GSD'
-          },
-          pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
-          authenticatorSelection: {
-            authenticatorAttachment: 'platform', // Force Face ID / Empreinte / Code téléphone
-            userVerification: 'required'       // Exige la validation de l'appareil
-          },
-          timeout: 60000
+        if (user && credential) {
+          user.appLockCredId = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
+          window.gsdSaveUserSecure(user);
         }
-      });
-
-      if (user && credential) {
-        user.appLockCredId = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
-        localStorage.setItem('gsd_user', JSON.stringify(user));
+        return true;
+      } catch (err) {
+        console.error('Biométrie annulée ou indisponible :', err);
+        if (isMobile) return false;
       }
+    }
+
+    // Sur ORDINATEUR (ou téléphone sans biométrie) -> Sécurité par Code PIN à 4 chiffres
+    if (!user) return false;
+
+    if (!user.txPin) {
+      const newPin = prompt('💻 Sécurité Ordinateur : Créez un code PIN à 4 chiffres pour protéger votre compte et vos transactions :');
+      if (!newPin || !/^[0-9]{4}$/.test(newPin.trim())) {
+        alert('⚠️ Code PIN invalide. Vous devez saisir exactement 4 chiffres.');
+        return false;
+      }
+      user.txPin = newPin.trim();
+      window.gsdSaveUserSecure(user);
+      alert('✅ Code PIN ordinateur enregistré !');
       return true;
-    } catch (err) {
-      console.error('Échec vérification biométrique transaction :', err);
+    }
+
+    const enteredPin = prompt('💻 Sécurité Ordinateur : Saisissez votre code PIN à 4 chiffres pour continuer :');
+    if (!enteredPin || enteredPin.trim() !== String(user.txPin)) {
+      alert('✕ Code PIN incorrect.');
       return false;
     }
+
+    return true;
   };
 
-
+  // Validation sécurisée des transactions (Biométrie / PIN + génération OTP SMS)
   window.gsdValidateTransaction = async function ({ type, amount, phone, pin, user }) {
     const cleanAmount = Math.floor(Number(amount));
 
@@ -146,28 +185,17 @@
     const isOrange = /^6(2[0-9]|1[0-9])/.test(cleanPhone);
     const operator = isOrange ? 'Orange Money' : 'MTN MoMo';
 
-    // Vérification de sécurité pour les retraits (Biométrie téléphone en priorité)
+    // Vérification de sécurité pour les retraits (Biométrie sur mobile, PIN sur ordinateur)
     if (type === 'retrait') {
       if (cleanAmount > Number(user.balance || 0)) {
         return { ok: false, error: 'Solde insuffisant pour effectuer ce retrait.' };
       }
 
-      if (window.PublicKeyCredential) {
-        const bioOk = await window.gsdVerifyDeviceBiometrics(user);
-        if (!bioOk) {
-          return { ok: false, error: 'Authentification Face ID / Empreinte annulée ou échouée.' };
-        }
-      } else {
-        // Repli sur l'ancien code PIN uniquement si le navigateur ne supporte pas la biométrie
-        if (!/^[0-9]{4}$/.test(String(pin || ''))) {
-          return { ok: false, error: 'Veuillez saisir un code PIN de sécurité valide à 4 chiffres.' };
-        }
-        if (user.txPin && user.txPin !== String(pin)) {
-          return { ok: false, error: 'Code PIN de transaction incorrect.' };
-        }
+      const authOk = await window.gsdVerifyDeviceBiometrics(user);
+      if (!authOk) {
+        return { ok: false, error: 'Authentification annulée ou incorrecte.' };
       }
     }
-
 
     // Génération d'un code de validation SMS à 6 chiffres pour OM / MTN
     const smsOtp = String(Math.floor(100000 + Math.random() * 900000));
@@ -175,7 +203,7 @@
       code: smsOtp,
       phone: '+224' + cleanPhone,
       operator: operator,
-      expiresAt: Date.now() + 5 * 60 * 1000 // Valide 5 minutes
+      expiresAt: Date.now() + 5 * 60 * 1000
     }));
 
     return {
@@ -184,7 +212,7 @@
       amount: cleanAmount,
       phone: '+224' + cleanPhone,
       operator: operator,
-      debugOtp: smsOtp // À envoyer via votre API SMS (Orange SMS API / Twilio / Nimba SMS)
+      debugOtp: smsOtp
     };
   };
 
@@ -197,7 +225,6 @@
       return { ok: false, error: 'Vous envoyez des messages trop rapidement.' };
     }
 
-    // Détection de liens suspects / phishing hors plateforme
     const suspiciousLink = /(http:\/\/|bit\.ly|tinyurl|wa\.me|t\.me|\.xyz|\.tk)/i.test(text);
     const safeText = window.gsdEscapeHTML(text);
 
@@ -215,7 +242,7 @@
     if (!localStorage.getItem('gsd_user')) return;
     idleTimer = setTimeout(() => {
       localStorage.removeItem('gsd_user');
-      alert('Votre session a expiré après 30 minutes d’inactivité pour protéger votre compte.');
+      alert('Votre session a expiré après 30 minutes d\'inactivité pour protéger votre compte.');
       window.location.reload();
     }, 30 * 60 * 1000);
   }
@@ -223,13 +250,16 @@
     document.addEventListener(evt, resetIdleTimer, { passive: true })
   );
   resetIdleTimer();
-     // 8. Écran de verrouillage mobile (Code PIN à 4 chiffres à l'ouverture / retour sur l'app)
+
+  // 8. Écran de verrouillage (Biométrie sur Mobile, Code PIN sur Ordinateur)
   function initMobileAppLock() {
     const user = JSON.parse(localStorage.getItem('gsd_user') || 'null');
-    if (!user || !user.appLockEnabled || !user.appLockCredId) return;
+    if (!user || !user.appLockEnabled) return;
+    if (!user.appLockCredId && !user.txPin) return;
     if (sessionStorage.getItem('gsd_app_unlocked') === '1') return;
     if (document.getElementById('gsdLockScreen')) return;
 
+    const isMobile = window.gsdIsMobileDevice();
     const lockOverlay = document.createElement('div');
     lockOverlay.id = 'gsdLockScreen';
     lockOverlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0f1713;color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;';
@@ -237,11 +267,13 @@
       <div style="font-size:2.6rem;margin-bottom:12px;">🔒</div>
       <h2 style="margin:0 0 8px;font-size:1.35rem;">Application verrouillée</h2>
       <p style="margin:0 0 24px;font-size:0.9rem;color:#9ca3af;max-width:300px;">
-        Utilisez Face ID, votre empreinte digitale ou le code de votre appareil pour accéder à l'application.
+        ${isMobile
+          ? 'Utilisez Face ID, votre empreinte digitale ou le code de votre téléphone pour déverrouiller.'
+          : 'Saisissez votre code PIN de sécurité à 4 chiffres pour déverrouiller sur ordinateur.'}
       </p>
       <button type="button" id="gsdUnlockBtn"
         style="background:#009444;color:#fff;border:none;padding:14px 28px;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,148,68,0.35);">
-        Déverrouiller l'appareil
+        ${isMobile ? 'Déverrouiller avec le téléphone' : 'Saisir mon code PIN'}
       </button>
       <p id="gsdUnlockError" style="color:#ef4444;font-size:0.85rem;margin-top:14px;min-height:20px;"></p>
     `;
@@ -256,38 +288,25 @@
       unlockBtn.disabled = true;
       unlockBtn.style.opacity = '0.7';
 
-      try {
-        const rawId = Uint8Array.from(atob(user.appLockCredId), c => c.charCodeAt(0));
-        const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const ok = await window.gsdVerifyDeviceBiometrics(user);
 
-        await navigator.credentials.get({
-          publicKey: {
-            challenge: challenge,
-            allowCredentials: [{ type: 'public-key', id: rawId }],
-            userVerification: 'required',
-            timeout: 60000
-          }
-        });
+      unlockBtn.disabled = false;
+      unlockBtn.style.opacity = '1';
 
+      if (ok) {
         sessionStorage.setItem('gsd_app_unlocked', '1');
         lockOverlay.remove();
         document.body.style.overflow = '';
-      } catch (err) {
-        console.error('Échec du déverrouillage :', err);
-        errEl.textContent = 'Authentification annulée ou échouée. Appuyez sur le bouton pour réessayer.';
-      } finally {
-        unlockBtn.disabled = false;
-        unlockBtn.style.opacity = '1';
+      } else {
+        errEl.textContent = 'Authentification annulée ou code incorrect. Réessayez.';
       }
     }
 
     unlockBtn.addEventListener('click', tryUnlock);
-
-    // Lance automatiquement Face ID / Empreinte dès l'affichage de l'écran
-    setTimeout(tryUnlock, 150);
+    if (isMobile) setTimeout(tryUnlock, 150);
   }
 
-  // Reverrouille automatiquement si l'utilisateur quitte/minimise l'app mobile
+  // Reverrouille automatiquement si l'utilisateur quitte/minimise l'app
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       sessionStorage.removeItem('gsd_app_unlocked');
@@ -301,5 +320,4 @@
   } else {
     initMobileAppLock();
   }
-
 })();
