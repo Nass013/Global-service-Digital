@@ -194,7 +194,15 @@ document.getElementById('withdrawForm').addEventListener('submit', (e) => {
   }
 
   // Création ou demande du code PIN à 4 chiffres avant tout retrait
-
+  if (!user.txPin) {
+    const newPin = prompt('🔐 Créez votre code PIN de sécurité à 4 chiffres pour protéger vos retraits :');
+    if (!newPin || !/^[0-9]{4}$/.test(newPin)) {
+      alert('⚠️ Code PIN invalide. Choisissez exactement 4 chiffres.');
+      return;
+    }
+    user.txPin = newPin;
+    if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+    else localStorage.setItem('gsd_user', JSON.stringify(user));
     alert('✅ Code PIN enregistré ! Confirmez maintenant votre retrait.');
   }
 
