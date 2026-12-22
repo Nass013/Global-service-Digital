@@ -114,7 +114,7 @@ document.getElementById('btnDeposit')?.addEventListener('click', () => {
   }
 });
 
-// Clic sur "Retirer vers Mobile Money" -> ouvre uniquement le formulaire Retirer et scrolle dessus
+// Clic sur "Retirer vers Orange Money/Mobile Money" -> ouvre uniquement le formulaire Retirer et scrolle dessus
 document.getElementById('btnWithdraw').addEventListener('click', () => {
     depositBox.style.display = 'none';
     withdrawBox.style.display = 'block';
