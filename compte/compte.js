@@ -35,10 +35,10 @@ activateTab(initialTab);
 
 // 1. Remplir Profil, Photo & Bio
 function renderProfileData() {
-    const first = user.firstName || 'Membre';
-    const last = user.lastName || '';
-    const pseudo = last ? `${first}_${last.charAt(0).toUpperCase()}` : first;
-    const bigAvatar = document.getElementById('bigAvatar');
+      const first = user.firstName || user.pseudo || user.name || 'Membre';
+      const last = user.lastName || '';
+      const pseudo = last ? `${first}_${last.charAt(0).toUpperCase()}` : first;
+      const bigAvatar = document.getElementById('bigAvatar');
 
     if (user.avatarUrl) {
         bigAvatar.innerHTML = `<img src="${user.avatarUrl}" alt="Photo de profil">`;
