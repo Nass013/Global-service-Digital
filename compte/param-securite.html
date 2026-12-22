@@ -33,33 +33,39 @@
           </div>
         </label>
       </div>
-      <!-- VERROUILLAGE DE L'APPLICATION SUR MOBILE -->
-      <div class="sec-card" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(128,128,128,0.2); border-radius: 14px; padding: 18px; margin-bottom: 18px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-          <div>
-            <h3 style="margin: 0 0 4px; font-size: 1.05rem;">📱 Verrouillage de l'application (Mobile)</h3>
-            <p style="margin: 0; font-size: 0.85rem; opacity: 0.75;">
-              Demande un code PIN à 4 chiffres ou Face ID / Empreinte dès que vous ouvrez le site sur téléphone.
-            </p>
-          </div>
-          <label class="switch" style="position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0;">
-            <input type="checkbox" id="toggleAppLock" style="opacity: 0; width: 0; height: 0;">
-            <span id="appLockSlider" style="position: absolute; cursor: pointer; inset: 0; background-color: #4b5563; transition: .3s; border-radius: 26px;"></span>
-          </label>
-        </div>
-      
-        <div id="appLockOptions" style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(128,128,128,0.18);">
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
-            <button type="button" id="btnChangeAppPin" style="background: #009444; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;">
-              🔢 Définir / Modifier le code PIN mobile
-            </button>
-            <button type="button" id="btnTestAppLock" style="background: rgba(128,128,128,0.18); color: inherit; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;">
-              🔒 Verrouiller maintenant
-            </button>
-          </div>
-          <p id="appLockStatus" style="margin: 10px 0 0; font-size: 0.82rem; color: #10b981;"></p>
-        </div>
+     <!-- VERROUILLAGE DE L'APPLICATION SUR MOBILE -->
+<div class="sec-card" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(128,128,128,0.2); border-radius: 14px; padding: 18px; margin-bottom: 18px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
+        <h3 style="margin: 0; font-size: 1.05rem;">Déverrouillage biométrique</h3>
+        <span id="bioActiveBadge" style="display: none; font-size: 0.72rem; background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 2px 8px; border-radius: 12px; font-weight: 600;">
+          Activé sur cet appareil
+        </span>
       </div>
+      <p style="margin: 0; font-size: 0.85rem; opacity: 0.75;">
+        Utilisez Face ID, votre empreinte digitale ou le code de votre appareil dès que vous ouvrez l'application.
+      </p>
+    </div>
+
+    <label class="switch" style="position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0;">
+      <input type="checkbox" id="toggleAppLock" style="opacity: 0; width: 0; height: 0;">
+      <span id="appLockSlider" style="position: absolute; cursor: pointer; inset: 0; background-color: #4b5563; transition: .3s; border-radius: 26px;"></span>
+    </label>
+  </div>
+
+  <div id="appLockOptions" style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(128,128,128,0.18);">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
+      <button type="button" id="btnTestAppLock" style="background: #10b981; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+        Tester Face ID / Empreinte
+      </button>
+      <button type="button" id="btnResetBio" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+        Dissocier cet appareil
+      </button>
+    </div>
+    <p id="appLockStatus" style="margin: 10px 0 0; font-size: 0.82rem; color: #10b981;"></p>
+  </div>
+</div>
 
       <!-- 2. Modifier mon mot de passe (Design Pro) -->
       <div class="settings-group-card">
