@@ -144,11 +144,8 @@
   resetIdleTimer();
      // 8. Écran de verrouillage mobile (Code PIN à 4 chiffres à l'ouverture / retour sur l'app)
   function initMobileAppLock() {
-    const isMobileDevice = window.innerWidth <= 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (!isMobileDevice) return;
-
-    const user = window.gsdGetUserSecure ? window.gsdGetUserSecure() : JSON.parse(localStorage.getItem('gsd_user') || 'null');
-    if (!user || !user.appLockEnabled || !user.appLockPin) return;
+    const user = JSON.parse(localStorage.getItem('gsd_user') || 'null');
+    if (!user || !user.appLockEnabled || !user.appLockCredId) return;
     if (sessionStorage.getItem('gsd_app_unlocked') === '1') return;
     if (document.getElementById('gsdLockScreen')) return;
 
@@ -156,40 +153,57 @@
     lockOverlay.id = 'gsdLockScreen';
     lockOverlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0f1713;color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;';
     lockOverlay.innerHTML = `
-      <div style="font-size:2.4rem;margin-bottom:10px;">🔒</div>
-      <h2 style="margin:0 0 6px;font-size:1.3rem;">Application verrouillée</h2>
-      <p style="margin:0 0 20px;font-size:0.9rem;color:#9ca3af;">Entrez votre code PIN à 4 chiffres pour accéder à Global Service Digital</p>
-      <input type="password" id="gsdUnlockInput" inputmode="numeric" maxlength="4" placeholder="••••"
-        style="width:160px;text-align:center;font-size:1.8rem;letter-spacing:10px;padding:12px;border-radius:12px;border:1px solid #374151;background:#1f2937;color:#fff;margin-bottom:14px;">
+      <div style="font-size:2.6rem;margin-bottom:12px;">🔒</div>
+      <h2 style="margin:0 0 8px;font-size:1.35rem;">Application verrouillée</h2>
+      <p style="margin:0 0 24px;font-size:0.9rem;color:#9ca3af;max-width:300px;">
+        Utilisez Face ID, votre empreinte digitale ou le code de votre appareil pour accéder à l'application.
+      </p>
       <button type="button" id="gsdUnlockBtn"
-        style="background:#009444;color:#fff;border:none;padding:12px 28px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;">
-        Déverrouiller
+        style="background:#009444;color:#fff;border:none;padding:14px 28px;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,148,68,0.35);">
+        Déverrouiller l'appareil
       </button>
-      <p id="gsdUnlockError" style="color:#ef4444;font-size:0.85rem;margin-top:10px;min-height:20px;"></p>
+      <p id="gsdUnlockError" style="color:#ef4444;font-size:0.85rem;margin-top:14px;min-height:20px;"></p>
     `;
     document.body.appendChild(lockOverlay);
     document.body.style.overflow = 'hidden';
 
-    const input = document.getElementById('gsdUnlockInput');
     const errEl = document.getElementById('gsdUnlockError');
+    const unlockBtn = document.getElementById('gsdUnlockBtn');
 
-    function tryUnlock() {
-      if (input.value === String(user.appLockPin)) {
+    async function tryUnlock() {
+      errEl.textContent = '';
+      unlockBtn.disabled = true;
+      unlockBtn.style.opacity = '0.7';
+
+      try {
+        const rawId = Uint8Array.from(atob(user.appLockCredId), c => c.charCodeAt(0));
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+
+        await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: [{ type: 'public-key', id: rawId }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+
         sessionStorage.setItem('gsd_app_unlocked', '1');
         lockOverlay.remove();
         document.body.style.overflow = '';
-      } else {
-        errEl.textContent = 'Code PIN incorrect. Réessayez.';
-        input.value = '';
-        input.focus();
+      } catch (err) {
+        console.error('Échec du déverrouillage :', err);
+        errEl.textContent = 'Authentification annulée ou échouée. Appuyez sur le bouton pour réessayer.';
+      } finally {
+        unlockBtn.disabled = false;
+        unlockBtn.style.opacity = '1';
       }
     }
 
-    document.getElementById('gsdUnlockBtn').addEventListener('click', tryUnlock);
-    input.addEventListener('input', () => {
-      if (input.value.length === 4) tryUnlock();
-    });
-    setTimeout(() => input.focus(), 100);
+    unlockBtn.addEventListener('click', tryUnlock);
+
+    // Lance automatiquement Face ID / Empreinte dès l'affichage de l'écran
+    setTimeout(tryUnlock, 150);
   }
 
   // Reverrouille automatiquement si l'utilisateur quitte/minimise l'app mobile
