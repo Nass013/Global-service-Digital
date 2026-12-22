@@ -298,6 +298,8 @@
   try {
     let user = JSON.parse(localStorage.getItem('gsd_user'));
     if (user) {
+      localStorage.setItem('gsd_theme', mode);
+      localStorage.setItem('gsd_settings', JSON.stringify({ theme: mode }));
       user.settings = user.settings || {};
       user.settings.theme = mode;
       localStorage.setItem('gsd_user', JSON.stringify(user));
@@ -318,7 +320,7 @@
     }
   });
 };
-
+ window.gsdSetSiteTheme = window.gsdSetHomeTheme;
 function getUnifiedTheme() {
   let user = null;
   try { user = JSON.parse(localStorage.getItem('gsd_user')); } catch (e) {}
@@ -328,7 +330,7 @@ function getUnifiedTheme() {
   }
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('gsd_settings')) || {}; } catch (e) {}
-  return saved.theme || localStorage.getItem('gsd_theme') || 'system';
+return localStorage.getItem('gsd_theme') || saved.theme || 'system';
 }
 
 function syncHomeThemeOnLoad() {
