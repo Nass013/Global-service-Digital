@@ -196,6 +196,7 @@
     </main>
 
     <script src="../navbar.js"></script>
+    <script src="../security.js"></script>
     
     <script>
         const user = JSON.parse(localStorage.getItem('gsd_user'));
@@ -242,38 +243,62 @@
             });
         });
 
-        // Envoi du code SMS de validation
-        let generatedOtp = null;
-        document.getElementById('btnSendSmsCode').addEventListener('click', () => {
-            const phone = phoneInput.value.trim();
-            if (phone.length < 8) {
-                alert('Veuillez saisir un numéro de téléphone valide pour recevoir le code SMS.');
-                return;
-            }
+  // Envoi du code SMS de validation (après vérification Face ID / Empreinte / Code téléphone)
+  let generatedOtp = null;
+  document.getElementById('btnSendSmsCode').addEventListener('click', async () => {
+    const phone = phoneInput.value.trim();
 
-            if (selectedMethod === 'Porte-monnaie GSD' && Number(user.balance || 0) < total) {
-                alert('Solde insuffisant dans votre porte-monnaie (' + Number(user.balance || 0).toLocaleString('fr-FR') + ' GNF). Choisissez Orange Money ou MTN MoMo.');
-                return;
-            }
+    // 1. Validation du numéro et du montant via security.js
+    if (window.gsdValidateTransaction) {
+      const check = await window.gsdValidateTransaction({
+        type: 'paiement',
+        amount: total,
+        phone: phone,
+        user: user
+      });
+      if (!check.ok) {
+        alert(check.error);
+        return;
+      }
+    } else if (phone.length < 8) {
+      alert('Veuillez saisir un numéro de téléphone valide pour recevoir le code SMS.');
+      return;
+    }
 
-            generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-            document.getElementById('smsValidationBox').style.display = 'block';
-            document.getElementById('smsSentInfo').textContent =
-                '📲 SMS envoyé au ' + phone + ' via ' + selectedMethod + ' ! Code de confirmation : ' + generatedOtp;
-        });
+    if (selectedMethod === 'Porte-monnaie GSD' && Number(user.balance || 0) < total) {
+      alert('Solde insuffisant dans votre porte-monnaie (' + Number(user.balance || 0).toLocaleString('fr-FR') + ' GNF). Choisissez Orange Money ou MTN.');
+      return;
+    }
 
-        // Validation obligatoire du code SMS pour que l'achat marche
-        document.getElementById('btnConfirmSmsPay').addEventListener('click', () => {
-            const enteredCode = document.getElementById('smsCodeInput').value.trim();
-            const errEl = document.getElementById('smsErrorMsg');
+    // 2. Vérification biométrique native (Face ID / Empreinte / Code appareil) si activée
+    if (user.appLockEnabled && user.appLockCredId && window.gsdVerifyDeviceBiometrics) {
+      const bioOk = await window.gsdVerifyDeviceBiometrics(user);
+      if (!bioOk) {
+        alert('✕ Authentification Face ID / Empreinte requise pour lancer la transaction.');
+        return;
+      }
+    }
 
-            if (!generatedOtp || enteredCode !== generatedOtp) {
-                errEl.textContent = '❌ Code SMS invalide ou manquant. L\'achat ne peut pas être validé sans le bon code.';
-                errEl.style.display = 'block';
-                return;
-            }
+    // 3. Génération et affichage du code SMS de validation (Orange Money / MTN MoMo)
+    generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+    document.getElementById('smsValidationBox').style.display = 'block';
+    document.getElementById('smsSentInfo').textContent =
+      '📲 SMS envoyé au ' + phone + ' via ' + selectedMethod + ' ! Code de confirmation : ' + generatedOtp;
+  });
 
-            errEl.style.display = 'none';
+  // Validation obligatoire du code SMS pour que l'achat marche
+  document.getElementById('btnConfirmSmsPay').addEventListener('click', () => {
+    const enteredCode = document.getElementById('smsCodeInput').value.trim();
+    const errEl = document.getElementById('smsErrorMsg');
+
+    if (!generatedOtp || enteredCode !== generatedOtp) {
+      errEl.textContent = '✕ Code SMS invalide ou manquant. L\'achat ne peut pas être validé sans le bon code.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    errEl.style.display = 'none';
+
 
             if (selectedMethod === 'Porte-monnaie GSD') {
                 user.balance = Math.max(0, Number(user.balance || 0) - total);
