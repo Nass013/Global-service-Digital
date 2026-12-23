@@ -334,26 +334,7 @@ if (searchForm) {
             card.style.color = "#ffffff";
         }
     });
-    // Afficher les compteurs Favoris et Messages sur la page d'accueil
-function refreshHomeBadges() {
-    const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
-    document.querySelectorAll('.fav-count-badge').forEach(b => {
-        b.textContent = favs.length;
-        b.style.display = favs.length > 0 ? 'flex' : 'none';
-    });
 
-    const u = JSON.parse(localStorage.getItem('gsd_user'));
-    if (u) {
-        const chatKey = 'gsd_chats_' + (u.email || u.firstName);
-        const chats = JSON.parse(localStorage.getItem(chatKey)) || [];
-        const unreadTotal = chats.reduce((sum, c) => sum + (c.unread || 0), 0);
-        document.querySelectorAll('.msg-unread-badge').forEach(b => {
-            b.textContent = unreadTotal;
-            b.style.display = unreadTotal > 0 ? 'flex' : 'none';
-        });
-    }
-}
-refreshHomeBadges();
    // Synchronisation instantanée en temps réel dès que gsd_favorites est modifié
   function syncFromStorage() {
     const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
