@@ -141,30 +141,53 @@ function createLbcCard(ad) {
         if (!currentUser) { goToLogin(e); return; }
         const isLiked = favBtn.dataset.liked === 'true';
         favBtn.dataset.liked = isLiked ? 'false' : 'true';
-        favBtn.innerHTML = isLiked ? heartOutline : heartFilled;
-        let favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
-        const adId = ad.id || ad.title;
-        if (!isLiked) {
-            if (!favs.some(f => String(f.id || f.title) === String(adId))) {
-                favs.unshift({ ...ad, id: adId });
-            }
-        } else {
-            favs = favs.filter(f => String(f.id || f.title) !== String(adId));
-        }
-        try {
-            localStorage.setItem('gsd_favorites', JSON.stringify(favs));
-        } catch (err) {
-            // Si la photo est trop lourde pour le cache, sauvegarder sans la photo
-            const lightFavs = favs.map(item => ({ ...item, photo: '' }));
-            localStorage.setItem('gsd_favorites', JSON.stringify(lightFavs));
-        }
+      favBtn.innerHTML = isLiked ? heartOutline : heartFilled;
+      let favs = [];
+      try {
+        favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+      } catch (e) {
+        favs = [];
+      }
 
-        // Mise à jour immédiate de la pastille compteur en haut
+      const adId = ad.id || ad.title;
+      if (!isLiked) {
+        if (!favs.some(f => String(f.id || f.title) === String(adId))) {
+          // On exclut la lourde image Base64 (si > 50 Ko) pour ne jamais saturer le localStorage
+          const safePhoto = (ad.photo && ad.photo.length > 50000) ? '' : (ad.photo || '');
+          favs.unshift({
+            id: adId,
+            title: ad.title,
+            price: ad.price,
+            city: ad.city,
+            district: ad.district,
+            category: ad.category,
+            sellerName: ad.sellerName,
+            photo: safePhoto
+          });
+        }
+      } else {
+        favs = favs.filter(f => String(f.id || f.title) !== String(adId));
+      }
+
+      try {
+        localStorage.setItem('gsd_favorites', JSON.stringify(favs));
+      } catch (err) {
+        // En dernier recours, on vide les anciennes photos et on sauvegarde uniquement les infos texte
+        const minimalFavs = favs.map(item => ({ ...item, photo: '' }));
+        localStorage.setItem('gsd_favorites', JSON.stringify(minimalFavs));
+      }
+
+      // Mise à jour immédiate et garantie du compteur rouge dans la barre de navigation
+      if (typeof window.refreshFavBadge === 'function') {
+        window.refreshFavBadge();
+      } else {
         document.querySelectorAll('.fav-count-badge').forEach(b => {
-            b.textContent = favs.length;
-            b.style.display = favs.length > 0 ? 'flex' : 'none';
+          b.textContent = favs.length;
+          b.style.setProperty('display', favs.length > 0 ? 'flex' : 'none', 'important');
         });
+      }
     });
+
     card.addEventListener('click', () => {
         localStorage.setItem('gsd_selected_ad', JSON.stringify(ad));
         window.location.href = 'annonce/detail.html';
