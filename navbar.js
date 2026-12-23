@@ -151,7 +151,7 @@ document.addEventListener('click', function (e) {
         <li class="dot">•</li>
         <li><a href="../index.html?cat=Autres">Autres</a></li>
         <li class="dot">•</li>
-        <a href="${SITE_ROOT}categories/categorie.html?cat=Bons%20plans" class="bons-plans">Bons plans !</a>
+        <a href="${root}categories/bons-plans.html" class="bons-plans">Bons plans !</a>
       </ul>
     </nav>
   `;
@@ -963,7 +963,7 @@ function initMobileDrawer() {
       <a href="${root}favoris/favoris.html" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.heart}<span>Favoris</span></a>
       <a href="${root}recherche/recherche.html" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.bell}<span>Recherches sauvegardées</span></a>
       <hr class="gsd-drawer-sep">
-      <a href="${catUrl}?cat=Bons%20plans" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.promo}<span>Bons plans !</span></a>
+      <a href="${root}categories/bons-plans.html" class="gsd-drawer-item gsd-drawer-icon-row gsd-internal-link">${icons.promo}<span>Bons plans !</span></a>
       <hr class="gsd-drawer-sep">
       <div class="gsd-drawer-label">Catégories</div>
       ${catLinks}
