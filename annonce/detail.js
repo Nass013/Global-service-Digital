@@ -213,40 +213,72 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 7. Bouton Message
+       // 7. Bouton Message (sécurisé contre le dépassement de mémoire localStorage)
     ['sideMsgBtn', 'stickyMsgBtn'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
                 if (!requireLogin(e)) return;
-                localStorage.setItem('gsd_chat_context', JSON.stringify({
-                    adId: selectedAd.id || Date.now(),
-                    adTitle: selectedAd.title,
-                    adPrice: selectedAd.price,
-                    sellerName: sellerName,
-                    sellerAvatar: sellerPhoto,
-                    sellerCity: cityName
-                }));
+
+                const safeAvatar = (sellerPhoto && sellerPhoto.length > 50000) ? '' : sellerPhoto;
+                try {
+                    localStorage.setItem('gsd_chat_context', JSON.stringify({
+                        adId: selectedAd.id || Date.now(),
+                        adTitle: selectedAd.title,
+                        adPrice: selectedAd.price,
+                        sellerName: sellerName,
+                        sellerAvatar: safeAvatar,
+                        sellerCity: cityName
+                    }));
+                } catch (err) {
+                    console.warn("Mémoire pleine, ouverture directe du chat :", err);
+                }
+
                 window.location.href = '../message/message.html';
             });
         }
     });
 
-    // 8. Bouton Acheter
+    // 8. Bouton Acheter (sécurisé contre le dépassement de mémoire localStorage)
     const sideBuyBtn = document.getElementById('sideBuyBtn');
     if (sideBuyBtn) {
         sideBuyBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             if (!requireLogin(e)) return;
-            const finalPrice = window.calculerPrixAvecPromo ? window.calculerPrixAvecPromo(selectedAd.price) : selectedAd.price;
-            localStorage.setItem('gsd_checkout_ad', JSON.stringify(Object.assign({}, selectedAd, {
+
+            const finalPrice = window.calculerPrixAvecPromo
+                ? window.calculerPrixAvecPromo(selectedAd.price)
+                : selectedAd.price;
+
+            const safePhoto = (selectedAd.photo && selectedAd.photo.length > 100000) ? '' : (selectedAd.photo || '');
+            const adForCheckout = {
+                id: selectedAd.id,
+                title: selectedAd.title,
+                category: selectedAd.category,
+                city: selectedAd.city,
+                district: selectedAd.district,
+                sellerName: sellerName,
+                photo: safePhoto,
                 originalPrice: selectedAd.price,
                 price: finalPrice,
                 appliedPromoCode: window.gsdAppliedPromoCode || ''
-            })));
+            };
+
+            try {
+                localStorage.setItem('gsd_checkout_ad', JSON.stringify(adForCheckout));
+            } catch (err) {
+                console.warn("Mémoire pleine, sauvegarde sans photo :", err);
+                adForCheckout.photo = '';
+                try { localStorage.setItem('gsd_checkout_ad', JSON.stringify(adForCheckout)); } catch (e2) {}
+            }
+
             window.location.href = 'paiement.html';
         });
     }
-
+    
     // 9. Menu partage & Cœurs favoris
     const btnShareAd = document.getElementById('btnShareAd');
     const shareDropdown = document.getElementById('shareDropdown');
