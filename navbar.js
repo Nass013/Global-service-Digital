@@ -151,7 +151,7 @@ document.addEventListener('click', function (e) {
         <li class="dot">•</li>
         <li><a href="../index.html?cat=Autres">Autres</a></li>
         <li class="dot">•</li>
-        <a href="${root}categories/bons-plans.html" class="bons-plans">Bons plans !</a>
+        <li><a href="../categories/bons-plans.html" class="bons-plans">Bons plans !</a></li>
       </ul>
     </nav>
   `;
