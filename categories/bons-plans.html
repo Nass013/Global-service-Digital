@@ -180,12 +180,13 @@
     .promo-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 9999;
+      z-index: 99999;
       padding: 16px;
+      overflow-y: auto;
     }
     .promo-modal-backdrop.open {
       display: flex;
@@ -195,19 +196,22 @@
       border-radius: 18px;
       max-width: 460px;
       width: 100%;
-      padding: 26px 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
       position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .promo-modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .promo-modal-header h3 {
       font-size: 1.2rem;
       font-weight: 800;
+      margin: 0;
     }
     .promo-modal-close {
       background: none;
@@ -217,7 +221,7 @@
       color: inherit;
     }
     .promo-form-group {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
       text-align: left;
     }
     .promo-form-group label {
@@ -233,6 +237,8 @@
       border-radius: 10px;
       border: 1px solid #d1d5db;
       font-size: 0.92rem;
+      background: #ffffff;
+      color: #111827;
     }
 
     /* Mode Sombre */
@@ -246,6 +252,12 @@
       background: #1b2420 !important;
       border-color: #2d3b34 !important;
       color: #ffffff !important;
+    }
+    body.dark-theme .promo-form-group input,
+    body.dark-theme .promo-form-group select {
+      background: #0f1713 !important;
+      color: #ffffff !important;
+      border-color: #2d3b34 !important;
     }
     body.dark-theme .bp-bg-green { background: linear-gradient(135deg, #1b2420 20%, #143624 100%) !important; }
     body.dark-theme .bp-bg-mint  { background: linear-gradient(135deg, #1b2420 20%, #133834 100%) !important; }
@@ -269,12 +281,12 @@
   <section class="bp-hero">
     <h1>Les Bons Plans</h1>
     <p>Retrouvez chaque jour les codes promos, offres et jeux concours exclusifs de nos partenaires et vendeurs.</p>
-    <button type="button" class="btn-create-promo" onclick="ouvrirModalPromo()">
+    <button type="button" id="btnOpenPromoTop" class="btn-create-promo">
       <span>+</span> Créer un code promo
     </button>
   </section>
 
-    <main class="bp-container">
+  <main class="bp-container">
     <!-- SECTION DYNAMIQUE : CODES PROMOS CRÉÉS PAR LES UTILISATEURS -->
     <div id="userPromosSection">
       <h2 class="bp-section-title">Codes promos de nos vendeurs & membres</h2>
@@ -286,7 +298,7 @@
       <div style="font-size: 2.5rem; margin-bottom: 10px;">🎟️</div>
       <h3 style="margin-bottom: 8px;">Aucun code promo disponible pour le moment</h3>
       <p style="opacity: 0.75; margin-bottom: 20px;">Vous êtes vendeur ou membre ? Créez le premier code promo pour attirer des acheteurs !</p>
-      <button type="button" class="btn-create-promo" onclick="ouvrirModalPromo()">
+      <button type="button" id="btnOpenPromoEmpty" class="btn-create-promo">
         <span>+</span> Créer un code promo
       </button>
     </div>
@@ -297,10 +309,17 @@
     <div class="promo-modal-box">
       <div class="promo-modal-header">
         <h3>Créer un code promo</h3>
-        <button type="button" class="promo-modal-close" onclick="fermerModalPromo()">✕</button>
+        <button type="button" id="btnClosePromoModal" class="promo-modal-close">✕</button>
       </div>
 
-      <form id="createPromoForm" onsubmit="enregistrerNouveauPromo(event)">
+      <form id="createPromoForm">
+        <div class="promo-form-group">
+          <label for="inputPromoAd">Annonce concernée (optionnel)</label>
+          <select id="inputPromoAd">
+            <option value="">-- Appliquer sur toute ma boutique --</option>
+          </select>
+        </div>
+
         <div class="promo-form-group">
           <label for="inputPromoBrand">Nom de votre boutique ou marque *</label>
           <input type="text" id="inputPromoBrand" placeholder="Ex: Boutique Kaloum Tech" required>
@@ -344,123 +363,194 @@
     </div>
   </div>
 
-  <script>
-    function getCurrentUser() {
-      try {
-        return JSON.parse(localStorage.getItem('gsd_user'));
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function ouvrirModalPromo() {
-      const user = getCurrentUser();
-      if (!user) {
-        alert('Connectez-vous à votre compte pour créer un code promo.');
-        window.location.href = '../page%20connexion/login.html';
-        return;
-      }
-      const pseudo = user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName;
-      if (!document.getElementById('inputPromoBrand').value) {
-        document.getElementById('inputPromoBrand').value = pseudo;
-      }
-      document.getElementById('promoModal').classList.add('open');
-    }
-
-    function fermerModalPromo() {
-      document.getElementById('promoModal').classList.remove('open');
-    }
-
-    function enregistrerNouveauPromo(e) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const brand = document.getElementById('inputPromoBrand').value.trim();
-      const percent = document.getElementById('inputPromoPercent').value.trim();
-      const code = document.getElementById('inputPromoCode').value.trim().toUpperCase().replace(/\s+/g, '');
-      const rawDate = document.getElementById('inputPromoDate').value;
-      const desc = document.getElementById('inputPromoDesc').value.trim();
-      const img = document.getElementById('inputPromoImg').value;
-
-      const parts = rawDate.split('-');
-      const formattedDate = parts.length === 3 ? "Jusqu'au " + parts[2] + "/" + parts[1] + "/" + parts[0] : "Offre limitée";
-      const authorName = user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName;
-
-      const newPromo = {
-        id: 'user_' + Date.now(),
-        brand: brand,
-        percent: percent + '%',
-        code: code,
-        date: formattedDate,
-        desc: percent + '% ' + desc,
-        shortDesc: desc,
-        img: img,
-        author: authorName
-      };
-
-      const promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
-      promos.unshift(newPromo);
-      localStorage.setItem('gsd_promos_users', JSON.stringify(promos));
-
-      document.getElementById('createPromoForm').reset();
-      fermerModalPromo();
-      afficherPromosUtilisateurs();
-    }
-
-    function supprimerPromoUtilisateur(event, promoId) {
-      event.stopPropagation();
-      if (!confirm('Supprimer ce code promo ?')) return;
-      let promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
-      promos = promos.filter(function (p) { return p.id !== promoId; });
-      localStorage.setItem('gsd_promos_users', JSON.stringify(promos));
-      afficherPromosUtilisateurs();
-    }
-
-    function afficherPromosUtilisateurs() {
-      const promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
-      const section = document.getElementById('userPromosSection');
-      const grid = document.getElementById('userPromosGrid');
-      const user = getCurrentUser();
-      const currentAuthor = user ? (user.lastName ? user.firstName + '_' + user.lastName.charAt(0).toUpperCase() : user.firstName) : '';
-
-      const emptyState = document.getElementById('emptyPromosState');
-
-      if (promos.length === 0) {
-        section.style.display = 'none';
-        if (emptyState) emptyState.style.display = 'block';
-        return;
-      }
-
-      section.style.display = 'block';
-      if (emptyState) emptyState.style.display = 'none';
-
-      grid.innerHTML = promos.map(function (p) {
-        const canDelete = currentAuthor && p.author === currentAuthor;
-        return (
-          '<div class="bp-card" onclick="window.location.href=\'promo-detail.html?id=' + p.id + '\'">' +
-            (canDelete ? '<button type="button" class="bp-delete-user-promo" title="Supprimer" onclick="supprimerPromoUtilisateur(event, \'' + p.id + '\')">✕</button>' : '') +
-            '<div class="bp-card-img">' +
-              '<img src="' + p.img + '" alt="' + p.brand + '">' +
-            '</div>' +
-            '<div class="bp-card-content bp-bg-green">' +
-              '<span class="bp-expiry">' + p.date + '</span>' +
-              '<div class="bp-brand">' + p.brand + '</div>' +
-              '<div class="bp-discount">' + p.percent + '</div>' +
-              '<p class="bp-desc">' + p.shortDesc + '</p>' +
-              '<button type="button" class="bp-code-btn">Voir l\'offre</button>' +
-              '<span class="bp-author-tag">Par ' + p.author + '</span>' +
-            '</div>' +
-          '</div>'
-        );
-      }).join('');
-    }
-
-    afficherPromosUtilisateurs();
-  </script>
-
+  <script src="../security.js"></script>
   <script src="../compte/param-sync.js"></script>
   <script src="../navbar.js"></script>
   <script src="mega-menu.js"></script>
+
+  <script>
+    (function () {
+      function getCurrentUser() {
+        try {
+          return JSON.parse(localStorage.getItem('gsd_user'));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function getUserPseudo(user) {
+        if (!user) return 'Membre';
+        const first = user.firstName || user.nom || 'Membre';
+        return user.lastName ? first + '_' + user.lastName.charAt(0).toUpperCase() : first;
+      }
+
+      function ouvrirModalPromo() {
+        const user = getCurrentUser();
+        if (!user) {
+          alert('Connectez-vous à votre compte pour créer un code promo.');
+          window.location.href = '../page%20connexion/login.html';
+          return;
+        }
+
+        const pseudo = getUserPseudo(user);
+        const brandInput = document.getElementById('inputPromoBrand');
+        if (brandInput && !brandInput.value) {
+          brandInput.value = pseudo;
+        }
+
+        const dateInput = document.getElementById('inputPromoDate');
+        if (dateInput) {
+          dateInput.min = new Date().toISOString().split('T')[0];
+        }
+
+        const adSelect = document.getElementById('inputPromoAd');
+        if (adSelect) {
+          let allAds = [];
+          try {
+            allAds = JSON.parse(localStorage.getItem('gsd_ads')) || [];
+          } catch (e) {
+            allAds = [];
+          }
+
+          const userAds = allAds.filter(function (ad) {
+            return (
+              (user.email && ad.sellerEmail === user.email) ||
+              (ad.sellerName && ad.sellerName.toLowerCase().includes((user.firstName || '').toLowerCase()))
+            );
+          });
+
+          adSelect.innerHTML = '<option value="">-- Appliquer sur toute ma boutique --</option>';
+          userAds.forEach(function (ad) {
+            const opt = document.createElement('option');
+            opt.value = ad.id || ad.title;
+            opt.textContent = ad.title + ' (' + Number(ad.price || 0).toLocaleString('fr-FR') + ' GNF)';
+            adSelect.appendChild(opt);
+          });
+        }
+
+        document.getElementById('promoModal').classList.add('open');
+      }
+
+      function fermerModalPromo() {
+        document.getElementById('promoModal').classList.remove('open');
+      }
+
+      window.supprimerPromoUtilisateur = function (event, promoId) {
+        event.stopPropagation();
+        if (!confirm('Supprimer ce code promo ?')) return;
+        let promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+        promos = promos.filter(function (p) { return p.id !== promoId; });
+        localStorage.setItem('gsd_promos_users', JSON.stringify(promos));
+        afficherPromosUtilisateurs();
+      };
+
+      function afficherPromosUtilisateurs() {
+        let promos = [];
+        try {
+          promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+        } catch (e) {
+          promos = [];
+        }
+
+        const section = document.getElementById('userPromosSection');
+        const grid = document.getElementById('userPromosGrid');
+        const emptyState = document.getElementById('emptyPromosState');
+        const user = getCurrentUser();
+        const currentAuthor = user ? getUserPseudo(user) : '';
+
+        if (promos.length === 0) {
+          section.style.display = 'none';
+          if (emptyState) emptyState.style.display = 'block';
+          return;
+        }
+
+        section.style.display = 'block';
+        if (emptyState) emptyState.style.display = 'none';
+
+        grid.innerHTML = promos.map(function (p) {
+          const canDelete = currentAuthor && p.author === currentAuthor;
+          const safeBrand = window.gsdEscapeHTML ? window.gsdEscapeHTML(p.brand) : p.brand;
+          const safeDesc = window.gsdEscapeHTML ? window.gsdEscapeHTML(p.shortDesc) : p.shortDesc;
+          const safeAuthor = window.gsdEscapeHTML ? window.gsdEscapeHTML(p.author) : p.author;
+
+          return (
+            '<div class="bp-card" onclick="window.location.href=\'promo-detail.html?id=' + p.id + '\'">' +
+              (canDelete
+                ? '<button type="button" class="bp-delete-user-promo" title="Supprimer" onclick="supprimerPromoUtilisateur(event, \'' + p.id + '\')">✕</button>'
+                : '') +
+              '<div class="bp-card-img">' +
+                '<img src="' + p.img + '" alt="' + safeBrand + '">' +
+              '</div>' +
+              '<div class="bp-card-content bp-bg-green">' +
+                '<span class="bp-expiry">' + p.date + '</span>' +
+                '<div class="bp-brand">' + safeBrand + '</div>' +
+                '<div class="bp-discount">' + p.percent + '</div>' +
+                '<p class="bp-desc">' + safeDesc + '</p>' +
+                '<button type="button" class="bp-code-btn">Code : ' + p.code + '</button>' +
+                '<span class="bp-author-tag">Par ' + safeAuthor + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('btnOpenPromoTop').addEventListener('click', ouvrirModalPromo);
+      document.getElementById('btnOpenPromoEmpty').addEventListener('click', ouvrirModalPromo);
+      document.getElementById('btnClosePromoModal').addEventListener('click', fermerModalPromo);
+
+      document.getElementById('promoModal').addEventListener('click', function (e) {
+        if (e.target === this) fermerModalPromo();
+      });
+
+      document.getElementById('createPromoForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const user = getCurrentUser();
+        if (!user) return;
+
+        const brand = document.getElementById('inputPromoBrand').value.trim();
+        const percent = document.getElementById('inputPromoPercent').value.trim();
+        const code = document.getElementById('inputPromoCode').value.trim().toUpperCase().replace(/\s+/g, '');
+        const rawDate = document.getElementById('inputPromoDate').value;
+        const desc = document.getElementById('inputPromoDesc').value.trim();
+        const img = document.getElementById('inputPromoImg').value;
+        const selectedAdId = document.getElementById('inputPromoAd').value || '';
+
+        const parts = rawDate.split('-');
+        const formattedDate = parts.length === 3
+          ? "Jusqu'au " + parts[2] + "/" + parts[1] + "/" + parts[0]
+          : "Offre limitée";
+        const authorName = getUserPseudo(user);
+
+        const newPromo = {
+          id: 'user_' + Date.now(),
+          adId: selectedAdId,
+          brand: brand,
+          percent: percent + '%',
+          code: code,
+          date: formattedDate,
+          desc: percent + '% ' + desc,
+          shortDesc: desc,
+          img: img,
+          author: authorName
+        };
+
+        try {
+          const promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+          promos.unshift(newPromo);
+          localStorage.setItem('gsd_promos_users', JSON.stringify(promos));
+        } catch (err) {
+          alert('⚠️ Impossible d\'enregistrer la promotion : mémoire locale pleine.');
+          return;
+        }
+
+        document.getElementById('createPromoForm').reset();
+        fermerModalPromo();
+        afficherPromosUtilisateurs();
+        alert('✅ Code promo ' + code + ' publié avec succès !');
+      });
+
+      afficherPromosUtilisateurs();
+    })();
+  </script>
 </body>
 </html>
