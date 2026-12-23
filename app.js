@@ -188,10 +188,19 @@ function createLbcCard(ad) {
       }
     });
 
-    card.addEventListener('click', () => {
-        localStorage.setItem('gsd_selected_ad', JSON.stringify(ad));
-        window.location.href = 'annonce/detail.html';
-    });
+      card.addEventListener('click', () => {
+        try {
+          localStorage.setItem('gsd_selected_ad', JSON.stringify(ad));
+        } catch (err) {
+          // Si le stockage local est plein, on sauvegarde l'annonce sans ses photos lourdes (detail.js les récupérera via l'id)
+          const lightAd = Object.assign({}, ad, { photo: '', photos: [] });
+          try {
+            localStorage.setItem('gsd_selected_ad', JSON.stringify(lightAd));
+          } catch (e2) {}
+        }
+        const adParam = ad.id ? '?id=' + encodeURIComponent(ad.id) : '';
+        window.location.href = 'annonce/detail.html' + adParam;
+      });
 
     return card;
 }
