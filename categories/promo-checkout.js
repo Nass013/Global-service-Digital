@@ -19,7 +19,7 @@
       return { percent: OFFICIAL_PROMOS[cleanCode], brand: 'Partenaire GSD' };
     }
 
-    const userPromos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+    const userPromos = JSON.parse(localStorage.getItem('gsd_promos_users') || '[]');
     const found = userPromos.find(p => (p.code || '').toUpperCase() === cleanCode);
     if (!found) return null;
 
@@ -33,10 +33,10 @@
     }
 
     const pct = parseInt(String(found.percent).replace('%', ''), 10) || 0;
-    return { percent: pct, brand: found.brand };
+    return { percent: pct, brand: found.brand || 'Offre GSD' };
   }
 
-  // Fonction globale utilisable par ton bouton "Acheter" pour récupérer le prix final
+  // Fonction globale utilisable par le bouton "Acheter" pour récupérer le prix final
   window.calculerPrixAvecPromo = function (prixInitial) {
     const base = Number(prixInitial) || 0;
     if (!window.gsdAppliedDiscount) return base;
@@ -47,7 +47,7 @@
     if (document.getElementById('gsdPromoCheckoutBox')) return;
 
     // Cherche le bouton d'achat ou la zone de prix sur la page d'annonce
-    const buyBtn = Array.from(document.querySelectorAll('button, a')).find(el => {
+    const buyBtn = document.getElementById('sideBuyBtn') || Array.from(document.querySelectorAll('button, a')).find(el => {
       const txt = (el.textContent || '').toLowerCase();
       return (txt.includes('acheter') || txt.includes('commander') || txt.includes('payer')) && !el.closest('header');
     });
@@ -56,15 +56,15 @@
 
     const box = document.createElement('div');
     box.id = 'gsdPromoCheckoutBox';
-    box.style.cssText = 'margin: 14px 0; padding: 14px; border: 1px dashed #009444; border-radius: 12px; background: rgba(0, 148, 68, 0.04);';
+    box.style.cssText = 'box-sizing: border-box; width: 100%; margin: 14px 0; padding: 12px; border: 1px dashed #009444; border-radius: 12px; background: rgba(0, 148, 68, 0.06); overflow: hidden;';
 
     box.innerHTML = `
       <div style="font-size: 0.85rem; font-weight: 800; margin-bottom: 8px; color: #009444;">
         🎟️ Vous avez un code promo ?
       </div>
-      <div style="display: flex; gap: 8px;">
-        <input type="text" id="gsdCheckoutCodeInput" placeholder="Ex: MONKEY15" style="flex: 1; padding: 9px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-weight: 700; text-transform: uppercase;">
-        <button type="button" id="gsdCheckoutApplyBtn" style="background: #009444; color: #fff; border: none; border-radius: 8px; padding: 0 16px; font-weight: 800; cursor: pointer;">
+      <div style="display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box;">
+        <input type="text" id="gsdCheckoutCodeInput" placeholder="EX: MONKEY15" style="box-sizing: border-box; flex: 1 1 0%; min-width: 0; width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #374151; background: rgba(255,255,255,0.08); color: inherit; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; outline: none;">
+        <button type="button" id="gsdCheckoutApplyBtn" style="box-sizing: border-box; flex: 0 0 auto; background: #009444; color: #ffffff; border: none; border-radius: 8px; padding: 9px 12px; font-size: 0.85rem; font-weight: 800; white-space: nowrap; cursor: pointer;">
           Appliquer
         </button>
       </div>
@@ -73,9 +73,12 @@
 
     buyBtn.parentElement.insertBefore(box, buyBtn);
 
-    document.getElementById('gsdCheckoutApplyBtn').addEventListener('click', () => {
-      const codeVal = document.getElementById('gsdCheckoutCodeInput').value;
-      const msgEl = document.getElementById('gsdCheckoutPromoMsg');
+    const inputEl = document.getElementById('gsdCheckoutCodeInput');
+    const applyBtn = document.getElementById('gsdCheckoutApplyBtn');
+    const msgEl = document.getElementById('gsdCheckoutPromoMsg');
+
+    function applyPromoCode() {
+      const codeVal = inputEl.value;
       const result = findPromoPercent(codeVal);
 
       msgEl.style.display = 'block';
@@ -100,10 +103,11 @@
       window.gsdAppliedPromoCode = codeVal.trim().toUpperCase();
       msgEl.style.color = '#009444';
       msgEl.textContent = `✅ Réduction de -${result.percent}% (${result.brand}) appliquée !`;
+
       if (typeof refreshPaymentTotals === 'function') refreshPaymentTotals();
 
-      // Met à jour l'affichage du prix s'il est détecté à proximité
-      const priceEl = document.querySelector('#adPrice, .ad-price, .detail-price, [class*="price"]');
+      // Met à jour l'affichage du prix principal
+      const priceEl = document.querySelector('#detailPrice, #adPrice, .ad-price, .detail-price');
       if (priceEl) {
         if (!priceEl.dataset.originalPrice) {
           const rawNum = Number(priceEl.textContent.replace(/[^\d]/g, ''));
@@ -115,7 +119,15 @@
           priceEl.innerHTML = `<span style="text-decoration:line-through; opacity:0.6; font-size:0.85em; margin-right:8px;">${orig.toLocaleString('fr-FR')} GNF</span> <span>${reduced.toLocaleString('fr-FR')} GNF</span>`;
         }
       }
-    });
+    }
+
+    applyBtn.addEventListener('click', applyPromoCode);
+
+    // Pré-applique automatiquement le code si l'annonce a une promo active détectée par detail.js
+    if (window.gsdAppliedPromoCode) {
+      inputEl.value = window.gsdAppliedPromoCode;
+      applyPromoCode();
+    }
   }
 
   window.addEventListener('DOMContentLoaded', () => setTimeout(injectPromoBox, 300));
