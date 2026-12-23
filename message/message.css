@@ -44,6 +44,7 @@
     border: 1.5px solid #d0d5dd;
     font-size: 0.88rem;
     outline: none;
+    box-sizing: border-box;
 }
 
 .sidebar-header input:focus {
@@ -297,13 +298,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-@media (max-width: 768px) {
-    .messenger-container {
-        grid-template-columns: 1fr;
-        height: auto;
-    }
+    flex-shrink: 0;
 }
 
 /* Barre de négociation de prix (100%, -10%, -20%) */
@@ -332,6 +327,7 @@
     background-color: #009444;
     color: #ffffff;
 }
+
 /* Bouton de suppression d'une conversation */
 .btn-delete-conv-mini {
     background: none;
@@ -370,4 +366,170 @@
 .btn-delete-chat-header:hover {
     background-color: #d93025;
     color: #ffffff;
+}
+
+@media (max-width: 768px) {
+    .messenger-container {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+}
+
+/* ==========================================================
+   MODE SOMBRE COMPLET POUR LA MESSAGERIE (body.dark-theme)
+   ========================================================== */
+body.dark-theme.msg-body,
+body.dark-theme .msg-body {
+    background-color: #121815 !important;
+    color: #ffffff !important;
+}
+
+body.dark-theme .messenger-container {
+    background-color: #161e1a !important;
+    border-color: #2d3b34 !important;
+}
+
+body.dark-theme .conversations-sidebar {
+    background-color: #161e1a !important;
+    border-right-color: #2d3b34 !important;
+}
+
+body.dark-theme .sidebar-header {
+    border-bottom-color: #2d3b34 !important;
+}
+
+body.dark-theme .sidebar-header h2 {
+    color: #ffffff !important;
+}
+
+body.dark-theme .sidebar-header input {
+    background-color: #1f2924 !important;
+    border-color: #2d3b34 !important;
+    color: #ffffff !important;
+}
+
+body.dark-theme .conv-item {
+    border-bottom-color: #24302a !important;
+}
+
+body.dark-theme .conv-item:hover {
+    background-color: #1f2924 !important;
+}
+
+body.dark-theme .conv-item.active {
+    background-color: rgba(0, 148, 68, 0.22) !important;
+    border-left-color: #009444 !important;
+}
+
+body.dark-theme .conv-top strong {
+    color: #ffffff !important;
+}
+
+body.dark-theme .conv-time {
+    color: #9ca3af !important;
+}
+
+body.dark-theme .conv-ad-title {
+    color: #4ade80 !important;
+}
+
+body.dark-theme .conv-preview {
+    color: #d1d5db !important;
+}
+
+body.dark-theme .chat-main,
+body.dark-theme .chat-messages {
+    background-color: #121815 !important;
+}
+
+body.dark-theme .chat-header {
+    background-color: #1b2420 !important;
+    border-bottom-color: #2d3b34 !important;
+    color: #ffffff !important;
+}
+
+body.dark-theme .chat-user-info strong,
+body.dark-theme .chat-user-info h3 {
+    color: #ffffff !important;
+}
+
+body.dark-theme .chat-ad-badge {
+    background-color: rgba(0, 148, 68, 0.16) !important;
+    border-color: rgba(0, 148, 68, 0.4) !important;
+}
+
+body.dark-theme .chat-ad-badge strong {
+    color: #ffffff !important;
+}
+
+body.dark-theme .chat-ad-badge span {
+    color: #4ade80 !important;
+}
+
+/* Bulle de message reçu en mode sombre */
+body.dark-theme .msg-bubble.received {
+    background-color: #1f2924 !important;
+    color: #f3f4f6 !important;
+    border-color: #2d3b34 !important;
+}
+
+/* Carte de négociation et boutons d'offres en mode sombre */
+body.dark-theme .single-offer-card {
+    background-color: #1b2420 !important;
+    border-color: #2d3b34 !important;
+}
+
+body.dark-theme .single-offer-card h4 {
+    color: #4ade80 !important;
+}
+
+body.dark-theme .offer-choice-btn {
+    background-color: #1f2924 !important;
+    border-color: #2d3b34 !important;
+    color: #ffffff !important;
+}
+
+body.dark-theme .offer-choice-btn:hover {
+    background-color: rgba(0, 148, 68, 0.25) !important;
+    border-color: #009444 !important;
+    color: #4ade80 !important;
+}
+
+body.dark-theme .offer-pills-bar {
+    background-color: #161e1a !important;
+    border-top-color: #2d3b34 !important;
+}
+
+body.dark-theme .offer-pill-btn {
+    background-color: #1f2924 !important;
+    color: #4ade80 !important;
+    border-color: #009444 !important;
+}
+
+body.dark-theme .offer-pill-btn:hover {
+    background-color: #009444 !important;
+    color: #ffffff !important;
+}
+
+/* Zone d'envoi de message tout en bas */
+body.dark-theme .chat-input-area {
+    background-color: #1b2420 !important;
+    border-top-color: #2d3b34 !important;
+}
+
+body.dark-theme .chat-input-area input {
+    background-color: #121815 !important;
+    border-color: #2d3b34 !important;
+    color: #ffffff !important;
+}
+
+body.dark-theme .btn-delete-chat-header {
+    background-color: rgba(217, 48, 37, 0.15) !important;
+    border-color: rgba(217, 48, 37, 0.4) !important;
+    color: #f87171 !important;
+}
+
+body.dark-theme .btn-delete-chat-header:hover {
+    background-color: #d93025 !important;
+    color: #ffffff !important;
 }
