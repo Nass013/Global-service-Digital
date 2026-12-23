@@ -270,7 +270,7 @@ document.addEventListener('click', function (e) {
       setInterval(updateMyPresence, 10000);
     } else {
       slot.innerHTML = `
-        <div style="display:flex;align-items:center;gap:10px;">
+               <div style="display:flex;align-items:center;gap:10px;">
           <div class="gsd-guest-theme" style="display:inline-flex;align-items:center;background:rgba(128,128,128,0.12);border-radius:20px;padding:3px;gap:2px;">
             <button type="button" data-gsd-theme="light" title="Mode Clair" style="border:none;background:transparent;cursor:pointer;padding:4px 8px;border-radius:16px;font-size:14px;">☀️</button>
             <button type="button" data-gsd-theme="dark" title="Mode Sombre" style="border:none;background:transparent;cursor:pointer;padding:4px 8px;border-radius:16px;font-size:14px;">🌙</button>
@@ -281,6 +281,7 @@ document.addEventListener('click', function (e) {
       `;
     }
   }
+}
 
   // ==========================================================================
   // 4. COMPTEURS FAVORIS & MESSAGES NON LUS
