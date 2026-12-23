@@ -384,6 +384,35 @@
         return user.lastName ? first + '_' + user.lastName.charAt(0).toUpperCase() : first;
       }
 
+      function getUserPublishedAds(user) {
+        if (!user) return [];
+        let allAds = [];
+        try {
+          allAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
+        } catch (e) {
+          allAds = [];
+        }
+
+        const myAds = Array.isArray(user.myAds) ? user.myAds : [];
+        const pseudo = getUserPseudo(user).toLowerCase();
+
+        const fromGlobal = allAds.filter(function (ad) {
+          return (
+            (user.email && ad.sellerEmail === user.email) ||
+            (ad.sellerName && ad.sellerName.toLowerCase() === pseudo)
+          );
+        });
+
+        // Fusion sans doublons
+        const combined = [...myAds];
+        fromGlobal.forEach(function (ad) {
+          if (!combined.some(function (item) { return String(item.id) === String(ad.id); })) {
+            combined.push(ad);
+          }
+        });
+        return combined;
+      }
+
       function ouvrirModalPromo() {
         const user = getCurrentUser();
         if (!user) {
@@ -403,22 +432,10 @@
           dateInput.min = new Date().toISOString().split('T')[0];
         }
 
+        // Remplir la liste déroulante avec toutes vos annonces publiées
         const adSelect = document.getElementById('inputPromoAd');
         if (adSelect) {
-          let allAds = [];
-          try {
-            allAds = JSON.parse(localStorage.getItem('gsd_ads')) || [];
-          } catch (e) {
-            allAds = [];
-          }
-
-          const userAds = allAds.filter(function (ad) {
-            return (
-              (user.email && ad.sellerEmail === user.email) ||
-              (ad.sellerName && ad.sellerName.toLowerCase().includes((user.firstName || '').toLowerCase()))
-            );
-          });
-
+          const userAds = getUserPublishedAds(user);
           adSelect.innerHTML = '<option value="">-- Appliquer sur toute ma boutique --</option>';
           userAds.forEach(function (ad) {
             const opt = document.createElement('option');
@@ -512,8 +529,17 @@
         const code = document.getElementById('inputPromoCode').value.trim().toUpperCase().replace(/\s+/g, '');
         const rawDate = document.getElementById('inputPromoDate').value;
         const desc = document.getElementById('inputPromoDesc').value.trim();
-        const img = document.getElementById('inputPromoImg').value;
+        let img = document.getElementById('inputPromoImg').value;
         const selectedAdId = document.getElementById('inputPromoAd').value || '';
+
+        // Si une annonce précise est sélectionnée et possède une photo, on l'utilise automatiquement
+        if (selectedAdId) {
+          const userAds = getUserPublishedAds(user);
+          const targetAd = userAds.find(function (a) { return String(a.id || a.title) === String(selectedAdId); });
+          if (targetAd && targetAd.photo) {
+            img = targetAd.photo;
+          }
+        }
 
         const parts = rawDate.split('-');
         const formattedDate = parts.length === 3
@@ -539,8 +565,16 @@
           promos.unshift(newPromo);
           localStorage.setItem('gsd_promos_users', JSON.stringify(promos));
         } catch (err) {
-          alert('⚠️ Impossible d\'enregistrer la promotion : mémoire locale pleine.');
-          return;
+          // Si le stockage local est saturé par les images Base64, on sauvegarde avec l'image par défaut du sélecteur
+          try {
+            newPromo.img = document.getElementById('inputPromoImg').value;
+            const promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+            promos.unshift(newPromo);
+            localStorage.setItem('gsd_promos_users', JSON.stringify(promos));
+          } catch (e2) {
+            alert('⚠️ Impossible d\'enregistrer la promotion : mémoire du navigateur pleine.');
+            return;
+          }
         }
 
         document.getElementById('createPromoForm').reset();
@@ -552,5 +586,6 @@
       afficherPromosUtilisateurs();
     })();
   </script>
+
 </body>
 </html>
