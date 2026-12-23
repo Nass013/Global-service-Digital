@@ -1,5 +1,35 @@
-const currentUser = JSON.parse(localStorage.getItem('gsd_user'));
-const selectedAd = JSON.parse(localStorage.getItem('gsd_selected_ad'));
+const currentUser = JSON.parse(localStorage.getItem('gsd_user') || 'null');
+
+// 1. Récupération intelligente de l'annonce (via URL ?id=... OU gsd_selected_ad OU gsd_all_ads)
+function resolveSelectedAd() {
+    const params = new URLSearchParams(window.location.search);
+    const urlId = params.get('id');
+    const storedSelected = JSON.parse(localStorage.getItem('gsd_selected_ad') || 'null');
+
+    const allAds = [
+        ...(JSON.parse(localStorage.getItem('gsd_all_ads')) || []),
+        ...(JSON.parse(localStorage.getItem('gsd_ads')) || []),
+        ...(currentUser && Array.isArray(currentUser.myAds) ? currentUser.myAds : [])
+    ];
+
+    if (urlId) {
+        const foundByUrl = allAds.find(a => String(a.id) === String(urlId));
+        if (foundByUrl) {
+            localStorage.setItem('gsd_selected_ad', JSON.stringify(foundByUrl));
+            return foundByUrl;
+        }
+    }
+
+    if (storedSelected) {
+        // Si storedSelected existe, on vérifie s'il y a une version plus complète dans allAds
+        const fuller = allAds.find(a => String(a.id) === String(storedSelected.id));
+        return fuller || storedSelected;
+    }
+
+    return allAds[0] || null;
+}
+
+const selectedAd = resolveSelectedAd();
 
 if (!selectedAd) {
     window.location.replace('../index.html');
@@ -14,18 +44,19 @@ function requireLogin(e) {
     return true;
 }
 
-// 1. Détails principaux et barre fixe
+// 2. Détails principaux et barre fixe
 document.title = selectedAd.title + ' - Global Service Digital';
-document.getElementById('adBreadcrumb').textContent = 'Accueil › ' + selectedAd.category + ' › ' + selectedAd.city + ' › ' + selectedAd.title;
+document.getElementById('adBreadcrumb').textContent =
+    'Accueil › ' + (selectedAd.category || 'Annonce') + ' › ' + (selectedAd.city || 'Guinée') + ' › ' + selectedAd.title;
 document.getElementById('stickyTitle').textContent = selectedAd.title;
-document.getElementById('stickyPrice').textContent = Number(selectedAd.price).toLocaleString('fr-FR') + ' GNF';
+document.getElementById('stickyPrice').textContent = Number(selectedAd.price || 0).toLocaleString('fr-FR') + ' GNF';
 if (selectedAd.photo) {
     document.getElementById('stickyThumb').innerHTML = '<img src="' + selectedAd.photo + '" alt="">';
 }
 
-// 2. Galerie photo (max 3 photos) + défilement + Zoom
+// 3. Galerie photo + défilement + Zoom
 const adPhotos = (selectedAd.photos && selectedAd.photos.length > 0)
-    ? selectedAd.photos.slice(0, 3)
+    ? selectedAd.photos
     : (selectedAd.photo ? [selectedAd.photo] : []);
 
 let currentPhotoIndex = 0;
@@ -38,17 +69,22 @@ const zoomLightboxImg = document.getElementById('zoomLightboxImg');
 
 function renderGalleryPhoto() {
     if (adPhotos.length === 0) {
-        imgContainer.innerHTML = '<div style="text-align:center;color:#009444;"><span style="font-size:3.5rem;">📦</span><br><strong>' + selectedAd.category + '</strong></div>';
+        imgContainer.innerHTML =
+            '<div style="text-align:center;color:#009444;padding:40px;"><span style="font-size:3.5rem;">📦</span><br><strong>' +
+            (selectedAd.category || 'Article') + '</strong></div>';
         return;
     }
     imgContainer.innerHTML = '<img src="' + adPhotos[currentPhotoIndex] + '" alt="' + selectedAd.title + '">';
-    imgContainer.querySelector('img').addEventListener('click', () => {
-        if (zoomLightbox && zoomLightboxImg) {
-            zoomLightboxImg.src = adPhotos[currentPhotoIndex];
-            zoomLightboxImg.classList.remove('zoomed');
-            zoomLightbox.classList.add('open');
-        }
-    });
+    const imgEl = imgContainer.querySelector('img');
+    if (imgEl) {
+        imgEl.addEventListener('click', () => {
+            if (zoomLightbox && zoomLightboxImg) {
+                zoomLightboxImg.src = adPhotos[currentPhotoIndex];
+                zoomLightboxImg.classList.remove('zoomed');
+                zoomLightbox.classList.add('open');
+            }
+        });
+    }
     if (adPhotos.length > 1 && btnPrevPhoto && btnNextPhoto && galleryCounter) {
         btnPrevPhoto.style.display = 'flex';
         btnNextPhoto.style.display = 'flex';
@@ -82,15 +118,30 @@ if (zoomLightbox && zoomLightboxImg) {
 renderGalleryPhoto();
 
 document.getElementById('detailTitle').textContent = selectedAd.title;
-document.getElementById('detailPrice').textContent = Number(selectedAd.price).toLocaleString('fr-FR') + ' GNF';
-document.getElementById('detailDate').textContent = 'Publiée ' + (selectedAd.createdAt || "aujourd'hui");
+document.getElementById('detailPrice').textContent = Number(selectedAd.price || 0).toLocaleString('fr-FR') + ' GNF';
+document.getElementById('detailDate').textContent = 'Publiée ' + (selectedAd.createdAt || selectedAd.date || "aujourd'hui");
 document.getElementById('keyCondition').textContent = selectedAd.condition || 'Très bon état';
-document.getElementById('keyCategory').textContent = selectedAd.category;
-document.getElementById('keyCity').textContent = selectedAd.city;
+document.getElementById('keyCategory').textContent = selectedAd.category || 'Général';
+document.getElementById('keyCity').textContent = selectedAd.city || 'Conakry';
 document.getElementById('keyDistrict').textContent = selectedAd.district || 'Centre';
-document.getElementById('detailDescription').textContent = selectedAd.description || ('Article disponible à ' + selectedAd.city + '. Contactez le vendeur via la messagerie sécurisée.');
+document.getElementById('detailDescription').textContent =
+    selectedAd.description || ('Article disponible à ' + (selectedAd.city || 'Conakry') + '. Contactez le vendeur via la messagerie sécurisée.');
 
-// 3. Carte interactive de la Guinée selon la ville
+// Affichage automatique du badge promo si l'annonce a un code promo actif dans Bons Plans
+const userPromos = JSON.parse(localStorage.getItem('gsd_promos_users') || '[]');
+const matchingPromo = userPromos.find(p =>
+    String(p.adId) === String(selectedAd.id) || String(p.adId) === String(selectedAd.title)
+);
+if (matchingPromo) {
+    const titleEl = document.getElementById('detailTitle');
+    const promoBanner = document.createElement('div');
+    promoBanner.style.cssText = 'margin:10px 0;padding:10px 14px;border-radius:12px;background:#dcfce7;color:#14532d;font-weight:800;font-size:0.9rem;display:inline-flex;align-items:center;gap:8px;';
+    promoBanner.innerHTML = '🎟️ Offre spéciale : <strong>-' + matchingPromo.percent + '</strong> avec le code <strong>' + matchingPromo.code + '</strong>';
+    titleEl.insertAdjacentElement('afterend', promoBanner);
+    window.gsdAppliedPromoCode = matchingPromo.code;
+}
+
+// 4. Carte interactive de la Guinée selon la ville
 const guineaCities = {
     "Conakry": [9.5370, -13.6773],
     "Kindia": [10.0569, -12.8658],
@@ -105,7 +156,7 @@ const guineaCities = {
 };
 
 const cityName = selectedAd.city || "Conakry";
-document.getElementById('remiseCityText').textContent = 'À ' + cityName + ' — Rencontrez le vendeur pour vérifier l\'article.';
+document.getElementById('remiseCityText').textContent = 'À ' + cityName + " — Rencontrez le vendeur pour vérifier l'article.";
 document.getElementById('locFullText').textContent = (selectedAd.district ? cityName + ' · ' + selectedAd.district : cityName) + ', Guinée';
 
 const coords = guineaCities[cityName] || guineaCities["Conakry"];
@@ -114,12 +165,15 @@ if (mapBox) {
     const lat = coords[0], lon = coords[1];
     mapBox.style.padding = '0';
     mapBox.style.overflow = 'hidden';
-    mapBox.innerHTML = '<iframe width="100%" height="220" frameborder="0" style="border:0;" src="https://openstreetmap.org' + (lon - 0.06) + ',' + (lat - 0.04) + ',' + (lon + 0.06) + ',' + (lat + 0.04) + '&layer=mapnik&marker=' + lat + ',' + lon + '"></iframe>';
+    mapBox.innerHTML = '<iframe width="100%" height="220" frameborder="0" style="border:0;" src="https://openstreetmap.org' +
+        (lon - 0.06) + ',' + (lat - 0.04) + ',' + (lon + 0.06) + ',' + (lat + 0.04) + '&layer=mapnik&marker=' + lat + ',' + lon + '"></iframe>';
 }
 
-// 4. Vendeur & Profil cliquable
+// 5. Vendeur & Profil cliquable
 const sellerName = selectedAd.sellerName || 'Membre_GSD';
-const currentPseudo = currentUser ? (currentUser.lastName ? currentUser.firstName + '_' + currentUser.lastName.charAt(0).toUpperCase() : currentUser.firstName) : '';
+const currentPseudo = currentUser
+    ? (currentUser.lastName ? currentUser.firstName + '_' + currentUser.lastName.charAt(0).toUpperCase() : currentUser.firstName)
+    : '';
 const sellerPhoto = selectedAd.sellerAvatar || (currentUser && currentPseudo === sellerName ? currentUser.avatarUrl : '');
 const sellerAvatarHtml = sellerPhoto ? '<img src="' + sellerPhoto + '" alt="' + sellerName + '">' : sellerName.charAt(0).toUpperCase();
 const sellerRating = '★ ' + (selectedAd.rating || '5 (12)');
@@ -131,6 +185,7 @@ document.getElementById('bottomSellerAvatar').innerHTML = sellerAvatarHtml;
 document.getElementById('bottomSellerName').textContent = sellerName;
 document.getElementById('bottomSellerRating').textContent = sellerRating;
 document.getElementById('otherAdsTitle').textContent = 'Les annonces de ' + sellerName;
+
 document.querySelectorAll('.seller-card-top, .seller-left-info').forEach(el => {
     el.addEventListener('click', () => {
         localStorage.setItem('gsd_public_seller', JSON.stringify({
@@ -141,11 +196,12 @@ document.querySelectorAll('.seller-card-top, .seller-left-info').forEach(el => {
     });
 });
 
-// 5. Barre fixe au défilement & Suivre
+// 6. Barre fixe au défilement & Suivre
 window.addEventListener('scroll', () => {
     const bar = document.getElementById('stickyAdBar');
     if (bar) bar.classList.toggle('visible', window.scrollY > 360);
 });
+
 const btnFollow = document.getElementById('btnFollowSeller');
 if (btnFollow) {
     if (currentUser && Array.isArray(currentUser.following) && currentUser.following.some(f => f.name === sellerName)) {
@@ -166,7 +222,7 @@ if (btnFollow) {
     });
 }
 
-// 6. Bouton Message -> ouvre la discussion avec négociation -10% / -20%
+// 7. Bouton Message
 ['sideMsgBtn', 'stickyMsgBtn'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
@@ -184,32 +240,33 @@ if (btnFollow) {
         });
     }
 });
-// 7. Bouton Acheter -> Redirection vers la page de paiement avec validation SMS
+
+// 8. Bouton Acheter -> Redirection vers paiement.html avec promo pré-appliquée
 const sideBuyBtn = document.getElementById('sideBuyBtn');
 if (sideBuyBtn) {
-       sideBuyBtn.addEventListener('click', (e) => {
-      if (!requireLogin(e)) return;
-      const finalPrice = window.calculerPrixAvecPromo
-        ? window.calculerPrixAvecPromo(selectedAd.price)
-        : selectedAd.price;
+    sideBuyBtn.addEventListener('click', (e) => {
+        if (!requireLogin(e)) return;
+        const finalPrice = window.calculerPrixAvecPromo
+            ? window.calculerPrixAvecPromo(selectedAd.price)
+            : selectedAd.price;
 
-      const adForCheckout = Object.assign({}, selectedAd, {
-        originalPrice: selectedAd.price,
-        price: finalPrice,
-        appliedPromoCode: window.gsdAppliedPromoCode || ''
-      });
+        const adForCheckout = Object.assign({}, selectedAd, {
+            originalPrice: selectedAd.price,
+            price: finalPrice,
+            appliedPromoCode: window.gsdAppliedPromoCode || ''
+        });
 
-      localStorage.setItem('gsd_checkout_ad', JSON.stringify(adForCheckout));
-      window.location.href = 'paiement.html';
+        localStorage.setItem('gsd_checkout_ad', JSON.stringify(adForCheckout));
+        window.location.href = 'paiement.html';
     });
 }
 
-// 8. Menu partage & Cœurs favoris verts
+// 9. Menu partage & Cœurs favoris verts synchronisés
 const btnShareAd = document.getElementById('btnShareAd');
 const shareDropdown = document.getElementById('shareDropdown');
 if (btnShareAd && shareDropdown) {
     const pageUrl = encodeURIComponent(window.location.href);
-    const shareText = encodeURIComponent('Découvrez "' + selectedAd.title + '" à ' + Number(selectedAd.price).toLocaleString('fr-FR') + ' GNF : ');
+    const shareText = encodeURIComponent('Découvrez "' + selectedAd.title + '" à ' + Number(selectedAd.price || 0).toLocaleString('fr-FR') + ' GNF : ');
     document.getElementById('shareWhatsapp').href = 'https://whatsapp.com' + shareText + pageUrl;
     document.getElementById('shareFacebook').href = 'https://facebook.com' + pageUrl;
     document.getElementById('shareMail').href = 'mailto:?subject=' + encodeURIComponent(selectedAd.title) + '&body=' + shareText + pageUrl;
@@ -239,10 +296,11 @@ const heartFill = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#009444
 const favBtns = [document.getElementById('stickyFavBtn'), document.getElementById('btnMainFav')];
 favBtns.forEach(btn => {
     if (!btn) return;
-    const savedDetailFavs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+    const savedDetailFavs = JSON.parse(localStorage.getItem('gsd_favorites') || '[]');
     const isDetailLiked = savedDetailFavs.some(f => String(f.id || f.title) === String(selectedAd.id || selectedAd.title));
     btn.innerHTML = isDetailLiked ? heartFill : heartOut;
     btn.dataset.liked = isDetailLiked ? 'true' : 'false';
+
     btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (!requireLogin(e)) return;
@@ -253,16 +311,33 @@ favBtns.forEach(btn => {
                 b.innerHTML = next === 'true' ? heartFill : heartOut;
             }
         });
-        let favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
+
+        let favs = JSON.parse(localStorage.getItem('gsd_favorites') || '[]');
         const adId = selectedAd.id || selectedAd.title;
         if (next === 'true') {
             if (!favs.some(f => String(f.id || f.title) === String(adId))) {
-                favs.unshift({ ...selectedAd, id: adId });
+                const safePhoto = (selectedAd.photo && selectedAd.photo.length > 50000) ? '' : (selectedAd.photo || '');
+                favs.unshift({
+                    id: adId,
+                    title: selectedAd.title,
+                    price: selectedAd.price,
+                    city: selectedAd.city,
+                    district: selectedAd.district,
+                    category: selectedAd.category,
+                    sellerName: selectedAd.sellerName,
+                    photo: safePhoto
+                });
             }
         } else {
             favs = favs.filter(f => String(f.id || f.title) !== String(adId));
         }
-        try { localStorage.setItem('gsd_favorites', JSON.stringify(favs)); } catch (err) {}
-        if (window.updateTopNavBadges) window.updateTopNavBadges();
+
+        try {
+            localStorage.setItem('gsd_favorites', JSON.stringify(favs));
+        } catch (err) {
+            localStorage.setItem('gsd_favorites', JSON.stringify(favs.map(i => ({ ...i, photo: '' }))));
+        }
+
+        if (typeof window.refreshFavBadge === 'function') window.refreshFavBadge();
     });
 });
