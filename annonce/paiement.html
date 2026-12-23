@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Paiement sécurisé - Global Service Digital</title>
     <link rel="stylesheet" href="../style.css">
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com" rel="stylesheet">
     <script>
         if (!localStorage.getItem('gsd_user')) {
             window.location.replace('../page%20connexion/login.html');
@@ -86,6 +83,34 @@
             margin-top: 16px;
             display: none;
         }
+        .promo-apply-row {
+            display: flex;
+            gap: 8px;
+            margin: 14px 0;
+        }
+        .promo-apply-row input {
+            flex: 1;
+            padding: 9px 14px;
+            border: 1.5px solid #d0d5dd;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            outline: none;
+        }
+        .promo-apply-row input:focus {
+            border-color: #009444;
+        }
+        .promo-apply-row button {
+            background: #111827;
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 9px 16px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
         .summary-ad-row {
             display: flex;
             gap: 14px;
@@ -136,10 +161,10 @@
     <header class="navbar"></header>
 
     <main class="pay-wrapper">
-        <!-- Colonne gauche : Étapes de paiement & Validation SMS -->
+        <!-- Colonne gauche : Étapes de paiement, Biométrie/PIN & Validation SMS -->
         <section class="pay-card">
             <h1 style="font-size:1.45rem; font-weight:800; margin-bottom:4px;">Paiement sécurisé</h1>
-            <p style="color:#666; font-size:0.9rem;">L'argent est bloqué jusqu'à ce que vous validiez le code SMS reçu sur votre téléphone.</p>
+            <p style="color:#666; font-size:0.9rem;">L'argent est bloqué jusqu'à la validation par votre appareil et le code SMS reçu sur votre téléphone.</p>
 
             <h3 style="font-size:0.95rem; font-weight:800; margin-top:20px;">1. Choisissez votre moyen de paiement</h3>
             <div class="pay-methods" id="payMethods">
@@ -151,7 +176,7 @@
             <div id="stepPhoneBlock">
                 <label style="font-weight:800; font-size:0.9rem;">2. Numéro de téléphone de l'acheteur *</label>
                 <input type="tel" id="buyerPhoneInput" class="pay-input" placeholder="Ex: +224 620 00 00 00" required>
-                <button type="button" id="btnSendSmsCode" class="pay-btn-main">Recevoir le code de validation par SMS</button>
+                <button type="button" id="btnSendSmsCode" class="pay-btn-main">Valider sur l'appareil & recevoir le code SMS</button>
             </div>
 
             <!-- Étape 2 : Validation obligatoire par code SMS -->
@@ -164,7 +189,7 @@
             </div>
         </section>
 
-        <!-- Colonne droite : Récapitulatif de la commande -->
+        <!-- Colonne droite : Récapitulatif de la commande + Code Promo -->
         <aside class="pay-card" style="height:fit-content;">
             <h2 style="font-size:1.15rem; font-weight:800; margin-bottom:16px;">Récapitulatif de l'achat</h2>
 
@@ -176,9 +201,23 @@
                 </div>
             </div>
 
+            <!-- Saisie Code Promo -->
+            <div style="margin-bottom: 14px;">
+                <label style="font-size: 0.82rem; font-weight: 800; color: #374151;">🎟️ Code promo vendeur (optionnel)</label>
+                <div class="promo-apply-row">
+                    <input type="text" id="promoCodeField" placeholder="Ex: PROMO15" maxlength="16">
+                    <button type="button" id="btnApplyPromo">Appliquer</button>
+                </div>
+                <p id="promoFeedback" style="font-size: 0.8rem; font-weight: 700; margin: -6px 0 8px 0; display: none;"></p>
+            </div>
+
             <div class="summary-line">
                 <span>Prix de l'article</span>
                 <strong id="payItemPrice">0 GNF</strong>
+            </div>
+            <div class="summary-line" id="promoDiscountRow" style="display:none; color:#009444;">
+                <span id="promoDiscountLabel">Réduction code promo</span>
+                <strong id="payDiscountPrice">-0 GNF</strong>
             </div>
             <div class="summary-line">
                 <span>Protection acheteur GSD</span>
@@ -195,6 +234,7 @@
         </aside>
     </main>
 
+    <script src="../compte/param-sync.js"></script>
     <script src="../navbar.js"></script>
     <script src="../security.js"></script>
     
@@ -206,28 +246,87 @@
             window.location.replace('../index.html');
         }
 
-        // Pré-remplir le numéro si l'acheteur l'a déjà dans son profil
         const phoneInput = document.getElementById('buyerPhoneInput');
         if (user.phone) phoneInput.value = user.phone;
 
-           let rawBasePrice = Number(adToBuy.price) || 0;
-    let basePrice = rawBasePrice;
-    let fee = Math.round(basePrice * 0.03); // 3% protection acheteur
-    let total = basePrice + fee;
+        let rawBasePrice = Number(adToBuy.price) || 0;
+        let activePromoPercent = 0;
+        let appliedCode = adToBuy.appliedPromoCode || '';
+        let basePrice = rawBasePrice;
+        let fee = Math.round(basePrice * 0.03);
+        let total = basePrice + fee;
 
-    function refreshPaymentTotals() {
-      basePrice = window.calculerPrixAvecPromo ? window.calculerPrixAvecPromo(rawBasePrice) : rawBasePrice;
-      fee = Math.round(basePrice * 0.03);
-      total = basePrice + fee;
+        function refreshPaymentTotals() {
+            const discountAmount = Math.round(rawBasePrice * (activePromoPercent / 100));
+            basePrice = Math.max(0, rawBasePrice - discountAmount);
+            fee = Math.round(basePrice * 0.03);
+            total = basePrice + fee;
 
-      document.getElementById('payItemPrice').textContent = basePrice.toLocaleString('fr-FR') + ' GNF';
-      document.getElementById('payFeePrice').textContent = fee.toLocaleString('fr-FR') + ' GNF';
-      document.getElementById('payTotalPrice').textContent = total.toLocaleString('fr-FR') + ' GNF';
-    }
+            document.getElementById('payItemPrice').textContent = rawBasePrice.toLocaleString('fr-FR') + ' GNF';
+            const discountRow = document.getElementById('promoDiscountRow');
+            if (activePromoPercent > 0) {
+                discountRow.style.display = 'flex';
+                document.getElementById('promoDiscountLabel').textContent = 'Réduction (' + appliedCode + ' -' + activePromoPercent + '%)';
+                document.getElementById('payDiscountPrice').textContent = '-' + discountAmount.toLocaleString('fr-FR') + ' GNF';
+            } else {
+                discountRow.style.display = 'none';
+            }
 
-    document.getElementById('payAdTitle').textContent = adToBuy.title + (adToBuy.appliedPromoCode ? ' (Promo ' + adToBuy.appliedPromoCode + ')' : '');
-    document.getElementById('payAdSeller').textContent = 'Vendu par ' + (adToBuy.sellerName || 'Vendeur') + ' • ' + (adToBuy.city || 'Guinée');
-    refreshPaymentTotals();
+            document.getElementById('payFeePrice').textContent = fee.toLocaleString('fr-FR') + ' GNF';
+            document.getElementById('payTotalPrice').textContent = total.toLocaleString('fr-FR') + ' GNF';
+            document.getElementById('payAdTitle').textContent = adToBuy.title + (appliedCode ? ' (Promo ' + appliedCode + ')' : '');
+        }
+
+        // Application d'un code promo créé dans Bons Plans ou lors du dépôt d'annonce
+        function tryApplyPromoCode(codeInput) {
+            const code = String(codeInput || '').trim().toUpperCase();
+            const feedback = document.getElementById('promoFeedback');
+            if (!code) return;
+
+            const promos = JSON.parse(localStorage.getItem('gsd_promos_users')) || [];
+            const found = promos.find(p => String(p.code).toUpperCase() === code);
+
+            if (!found) {
+                activePromoPercent = 0;
+                appliedCode = '';
+                feedback.style.display = 'block';
+                feedback.style.color = '#d93025';
+                feedback.textContent = '✕ Code promo invalide ou inexistant.';
+                refreshPaymentTotals();
+                return;
+            }
+
+            // Vérifie si le code est lié à une annonce spécifique
+            if (found.adId && String(found.adId) !== String(adToBuy.id) && String(found.adId) !== String(adToBuy.title)) {
+                activePromoPercent = 0;
+                appliedCode = '';
+                feedback.style.display = 'block';
+                feedback.style.color = '#d93025';
+                feedback.textContent = "✕ Ce code promo n'est pas valable pour cet article.";
+                refreshPaymentTotals();
+                return;
+            }
+
+            const pct = parseFloat(String(found.percent).replace('%', '')) || 0;
+            activePromoPercent = Math.min(90, Math.max(1, pct));
+            appliedCode = code;
+            feedback.style.display = 'block';
+            feedback.style.color = '#009444';
+            feedback.textContent = '✓ Code ' + code + ' appliqué (-' + activePromoPercent + '%) !';
+            refreshPaymentTotals();
+        }
+
+        document.getElementById('btnApplyPromo').addEventListener('click', () => {
+            tryApplyPromoCode(document.getElementById('promoCodeField').value);
+        });
+
+        if (appliedCode) {
+            document.getElementById('promoCodeField').value = appliedCode;
+            tryApplyPromoCode(appliedCode);
+        }
+
+        document.getElementById('payAdSeller').textContent = 'Vendu par ' + (adToBuy.sellerName || 'Vendeur') + ' • ' + (adToBuy.city || 'Guinée');
+        refreshPaymentTotals();
 
         if (adToBuy.photo) {
             document.getElementById('payAdThumb').innerHTML = '<img src="' + adToBuy.photo + '" alt="">';
@@ -243,62 +342,59 @@
             });
         });
 
-  // Envoi du code SMS de validation (après vérification Face ID / Empreinte / Code téléphone)
-  let generatedOtp = null;
-  document.getElementById('btnSendSmsCode').addEventListener('click', async () => {
-    const phone = phoneInput.value.trim();
+        // Envoi du code SMS après validation par l'appareil (Face ID / Empreinte sur mobile, PIN sur ordinateur)
+        let generatedOtp = null;
+        document.getElementById('btnSendSmsCode').addEventListener('click', async () => {
+            const phone = phoneInput.value.trim();
 
-    // 1. Validation du numéro et du montant via security.js
-    if (window.gsdValidateTransaction) {
-      const check = await window.gsdValidateTransaction({
-        type: 'paiement',
-        amount: total,
-        phone: phone,
-        user: user
-      });
-      if (!check.ok) {
-        alert(check.error);
-        return;
-      }
-    } else if (phone.length < 8) {
-      alert('Veuillez saisir un numéro de téléphone valide pour recevoir le code SMS.');
-      return;
-    }
+            if (window.gsdValidateTransaction) {
+                const check = await window.gsdValidateTransaction({
+                    type: 'paiement',
+                    amount: total,
+                    phone: phone,
+                    user: user
+                });
+                if (!check.ok) {
+                    alert(check.error);
+                    return;
+                }
+            } else if (phone.length < 8) {
+                alert('Veuillez saisir un numéro de téléphone valide pour recevoir le code SMS.');
+                return;
+            }
 
-    if (selectedMethod === 'Porte-monnaie GSD' && Number(user.balance || 0) < total) {
-      alert('Solde insuffisant dans votre porte-monnaie (' + Number(user.balance || 0).toLocaleString('fr-FR') + ' GNF). Choisissez Orange Money ou MTN.');
-      return;
-    }
+            if (selectedMethod === 'Porte-monnaie GSD' && Number(user.balance || 0) < total) {
+                alert('Solde insuffisant dans votre porte-monnaie (' + Number(user.balance || 0).toLocaleString('fr-FR') + ' GNF). Choisissez Orange Money ou MTN.');
+                return;
+            }
 
-    // 2. Vérification biométrique native (Face ID / Empreinte / Code appareil) si activée
-    if (user.appLockEnabled && user.appLockCredId && window.gsdVerifyDeviceBiometrics) {
-      const bioOk = await window.gsdVerifyDeviceBiometrics(user);
-      if (!bioOk) {
-        alert('✕ Authentification Face ID / Empreinte requise pour lancer la transaction.');
-        return;
-      }
-    }
+            // Vérification systématique par l'appareil (Face ID / Empreinte / Code téléphone ou PIN ordinateur)
+            if (window.gsdVerifyDeviceBiometrics) {
+                const deviceOk = await window.gsdVerifyDeviceBiometrics(user);
+                if (!deviceOk) {
+                    alert('✕ Paiement bloqué : veuillez valider avec votre appareil (Face ID / Empreinte / PIN).');
+                    return;
+                }
+            }
 
-    // 3. Génération et affichage du code SMS de validation (Orange Money / MTN MoMo)
-    generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-    document.getElementById('smsValidationBox').style.display = 'block';
-    document.getElementById('smsSentInfo').textContent =
-      '📲 SMS envoyé au ' + phone + ' via ' + selectedMethod + ' ! Code de confirmation : ' + generatedOtp;
-  });
+            generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+            document.getElementById('smsValidationBox').style.display = 'block';
+            document.getElementById('smsSentInfo').textContent =
+                '📲 SMS envoyé au ' + phone + ' via ' + selectedMethod + ' ! Code de confirmation : ' + generatedOtp;
+        });
 
-  // Validation obligatoire du code SMS pour que l'achat marche
-  document.getElementById('btnConfirmSmsPay').addEventListener('click', () => {
-    const enteredCode = document.getElementById('smsCodeInput').value.trim();
-    const errEl = document.getElementById('smsErrorMsg');
+        // Validation obligatoire du code SMS pour confirmer l'achat
+        document.getElementById('btnConfirmSmsPay').addEventListener('click', () => {
+            const enteredCode = document.getElementById('smsCodeInput').value.trim();
+            const errEl = document.getElementById('smsErrorMsg');
 
-    if (!generatedOtp || enteredCode !== generatedOtp) {
-      errEl.textContent = '✕ Code SMS invalide ou manquant. L\'achat ne peut pas être validé sans le bon code.';
-      errEl.style.display = 'block';
-      return;
-    }
+            if (!generatedOtp || enteredCode !== generatedOtp) {
+                errEl.textContent = "✕ Code SMS invalide ou manquant. L'achat ne peut pas être validé sans le bon code.";
+                errEl.style.display = 'block';
+                return;
+            }
 
-    errEl.style.display = 'none';
-
+            errEl.style.display = 'none';
 
             if (selectedMethod === 'Porte-monnaie GSD') {
                 user.balance = Math.max(0, Number(user.balance || 0) - total);
@@ -311,44 +407,45 @@
                 amount: '-' + total.toLocaleString('fr-FR') + ' GNF',
                 date: new Date().toLocaleDateString('fr-FR')
             });
-                    // 1. Marquer l'annonce comme vendue dans la liste globale gsd_ads
-        let globalAds = JSON.parse(localStorage.getItem('gsd_ads')) || [];
-        globalAds = globalAds.map(function (a) {
-          if (String(a.id) === String(adToBuy.id)) {
-            a.sold = true;
-            a.buyerName = user.firstName + ' ' + (user.lastName || '');
-          }
-          return a;
-        });
-        localStorage.setItem('gsd_ads', JSON.stringify(globalAds));
 
-        // 2. Créditer le porte-monnaie du vendeur et marquer son annonce comme vendue dans gsd_users
-        let allUsers = JSON.parse(localStorage.getItem('gsd_users')) || [];
-        allUsers = allUsers.map(function (u) {
-          if (u.email === adToBuy.sellerEmail || (u.firstName && adToBuy.sellerName && adToBuy.sellerName.includes(u.firstName))) {
-            u.balance = (Number(u.balance) || 0) + Number(basePrice);
-            if (!Array.isArray(u.transactions)) u.transactions = [];
-            u.transactions.unshift({
-              ref: 'VTE-' + Math.floor(10000 + Math.random() * 90000),
-              type: 'Vente réalisée : ' + adToBuy.title,
-              detail: 'Acheteur : ' + user.firstName + ' ' + (user.lastName || ''),
-              amount: '+' + Number(basePrice).toLocaleString('fr-FR') + ' GNF',
-              date: new Date().toLocaleDateString('fr-FR')
-            });
-            if (Array.isArray(u.myAds)) {
-              u.myAds = u.myAds.map(function (myAd) {
-                if (String(myAd.id) === String(adToBuy.id) || myAd.title === adToBuy.title) {
-                  myAd.sold = true;
+            // 1. Marquer l'annonce comme vendue dans la liste globale gsd_ads
+            let globalAds = JSON.parse(localStorage.getItem('gsd_ads')) || [];
+            globalAds = globalAds.map(function (a) {
+                if (String(a.id) === String(adToBuy.id)) {
+                    a.sold = true;
+                    a.buyerName = user.firstName + ' ' + (user.lastName || '');
                 }
-                return myAd;
-              });
-            }
-          }
-          return u;
-        });
-        localStorage.setItem('gsd_users', JSON.stringify(allUsers));
-            
-         // Retirer automatiquement l'annonce achetée des publications en ligne
+                return a;
+            });
+            localStorage.setItem('gsd_ads', JSON.stringify(globalAds));
+
+            // 2. Créditer le porte-monnaie du vendeur et marquer son annonce comme vendue dans gsd_users
+            let allUsers = JSON.parse(localStorage.getItem('gsd_users')) || [];
+            allUsers = allUsers.map(function (u) {
+                if (u.email === adToBuy.sellerEmail || (u.firstName && adToBuy.sellerName && adToBuy.sellerName.includes(u.firstName))) {
+                    u.balance = (Number(u.balance) || 0) + Number(basePrice);
+                    if (!Array.isArray(u.transactions)) u.transactions = [];
+                    u.transactions.unshift({
+                        ref: 'VTE-' + Math.floor(10000 + Math.random() * 90000),
+                        type: 'Vente réalisée : ' + adToBuy.title,
+                        detail: 'Acheteur : ' + user.firstName + ' ' + (user.lastName || ''),
+                        amount: '+' + Number(basePrice).toLocaleString('fr-FR') + ' GNF',
+                        date: new Date().toLocaleDateString('fr-FR')
+                    });
+                    if (Array.isArray(u.myAds)) {
+                        u.myAds = u.myAds.map(function (myAd) {
+                            if (String(myAd.id) === String(adToBuy.id) || myAd.title === adToBuy.title) {
+                                myAd.sold = true;
+                            }
+                            return myAd;
+                        });
+                    }
+                }
+                return u;
+            });
+            localStorage.setItem('gsd_users', JSON.stringify(allUsers));
+
+            // 3. Retirer automatiquement l'annonce achetée des publications en ligne
             const allAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
             const remainingAds = allAds.filter(item =>
                 !(String(item.id) === String(adToBuy.id) ||
@@ -356,12 +453,14 @@
             );
             localStorage.setItem('gsd_all_ads', JSON.stringify(remainingAds));
 
-            // Retirer aussi des favoris si elle y était
+            // 4. Retirer aussi des favoris si elle y était
             const favAds = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
             const remainingFavs = favAds.filter(item => String(item.id) !== String(adToBuy.id));
             localStorage.setItem('gsd_favorites', JSON.stringify(remainingFavs));
 
-            localStorage.setItem('gsd_user', JSON.stringify(user));
+            if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+            else localStorage.setItem('gsd_user', JSON.stringify(user));
+
             localStorage.removeItem('gsd_checkout_ad');
 
             alert('🎉 Code SMS validé ! Votre paiement de ' + total.toLocaleString('fr-FR') + ' GNF est confirmé.');
