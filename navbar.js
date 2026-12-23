@@ -195,7 +195,8 @@ document.addEventListener('click', function (e) {
     });
 
     // Menu Compte connecté ou bouton Se connecter
-    const slot = document.getElementById('globalAccountSlot');
+  const slot = document.getElementById('globalAccountSlot');
+  if (slot) {
     if (user) {
       const first = user.firstName || 'Membre';
       const last = user.lastName || '';
@@ -213,6 +214,74 @@ document.addEventListener('click', function (e) {
               <div class="dd-user-left">
                 <div class="dd-avatar">${avatar}</div>
                 <div>
+                  <span class="dd-username">${pseudo}</span>
+                  <span class="dd-privacy">🔒 Numéro masqué • Voir profil</span>
+                </div>
+              </div>
+              <span>›</span>
+            </a>
+
+            <a href="${SITE_ROOT}compte/compte.html?tab=wallet" class="dd-wallet-card" style="text-decoration:none;color:inherit;">
+              <div>
+                <span>Porte-monnaie</span><br>
+                <strong>${Number(user.balance || 0).toLocaleString('fr-FR')} GNF</strong><br>
+                <small>Solde disponible</small>
+              </div>
+              <span>›</span>
+            </a>
+
+            <div class="dd-activities-grid">
+              <a href="${SITE_ROOT}compte/compte.html?tab=annonces" class="dd-activity-btn"><span>📋</span><span>Annonces</span></a>
+              <a href="${SITE_ROOT}compte/compte.html?tab=transactions" class="dd-activity-btn"><span>🪙</span><span>Transactions</span></a>
+            </div>
+
+            <div class="dd-section-title">Mes projets</div>
+            <a href="${SITE_ROOT}compte/compte.html?tab=projets" class="dd-link"><div>🚗 Véhicules & Pièces <small>Alertes auto/moto</small></div><span>›</span></a>
+            <a href="${SITE_ROOT}compte/compte.html?tab=projets" class="dd-link"><div>📱 Électronique & Tech <small>Recherches tech</small></div><span>›</span></a>
+            <a href="${SITE_ROOT}compte/compte.html?tab=projets" class="dd-link"><div>🏪 Boutique & Grossistes <small>Espace pro</small></div><span>›</span></a>
+
+            <div class="dd-section-title">Mon compte</div>
+            <a href="${SITE_ROOT}compte/compte.html?tab=infos" class="dd-link"><span>🛡️ Mes informations personnelles</span><span>›</span></a>
+            <a href="${SITE_ROOT}compte/compte.html?tab=parametres" class="dd-link"><span>⚙️ Mes paramètres</span><span>›</span></a>
+
+            <div class="dd-footer-btns">
+              <button type="button" class="dd-btn-help" onclick="window.location.href='${SITE_ROOT}compte/compte.html?tab=parametres'">💬 Besoin d'aide ?</button>
+              <button type="button" class="dd-btn-logout" id="globalLogoutBtn">Me déconnecter</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      slot.querySelector('.profile-trigger').addEventListener('click', e => e.preventDefault());
+      document.getElementById('globalLogoutBtn').addEventListener('click', () => {
+        const pres = JSON.parse(localStorage.getItem('gsd_presence') || '{}');
+        pres[pseudo] = { online: false, lastSeen: Date.now() };
+        localStorage.setItem('gsd_presence', JSON.stringify(pres));
+        localStorage.removeItem('gsd_user');
+        window.location.href = SITE_ROOT + 'index.html';
+      });
+
+      const updateMyPresence = () => {
+        const pres = JSON.parse(localStorage.getItem('gsd_presence') || '{}');
+        pres[pseudo] = { online: true, lastSeen: Date.now() };
+        localStorage.setItem('gsd_presence', JSON.stringify(pres));
+      };
+      updateMyPresence();
+      setInterval(updateMyPresence, 10000);
+    } else {
+      slot.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="gsd-guest-theme" style="display:inline-flex;align-items:center;background:rgba(128,128,128,0.12);border-radius:20px;padding:3px;gap:2px;">
+            <button type="button" data-gsd-theme="light" title="Mode Clair" style="border:none;background:transparent;cursor:pointer;padding:4px 8px;border-radius:16px;font-size:14px;">☀️</button>
+            <button type="button" data-gsd-theme="dark" title="Mode Sombre" style="border:none;background:transparent;cursor:pointer;padding:4px 8px;border-radius:16px;font-size:14px;">🌙</button>
+            <button type="button" data-gsd-theme="system" title="Mode Appareil" style="border:none;background:transparent;cursor:pointer;padding:4px 8px;border-radius:16px;font-size:14px;">💻</button>
+          </div>
+          <a href="${SITE_ROOT}page%20connexion/login.html" class="action-item"><span>Se connecter</span></a>
+        </div>
+      `;
+    }
+  }
+
   // ==========================================================================
   // 4. COMPTEURS FAVORIS & MESSAGES NON LUS
   // ==========================================================================
