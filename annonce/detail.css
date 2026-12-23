@@ -17,8 +17,13 @@
     padding: 10px 24px;
 }
 
+.sticky-ad-bar:not(.visible) {
+    pointer-events: none;
+}
+
 .sticky-ad-bar.visible {
     top: 0;
+    pointer-events: auto;
 }
 
 .sticky-inner {
@@ -124,6 +129,7 @@
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    cursor: zoom-in;
 }
 
 .photo-top-actions {
@@ -135,6 +141,7 @@
     z-index: 999;
     pointer-events: auto;
 }
+
 .btn-circle-icon {
     width: 40px;
     height: 40px;
@@ -180,8 +187,13 @@
     z-index: 1100;
 }
 
+.share-dropdown:not(.open) {
+    pointer-events: none;
+}
+
 .share-dropdown.open {
     display: flex;
+    pointer-events: auto;
 }
 
 .share-item {
@@ -354,7 +366,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     flex-shrink: 0;
+}
+
+.seller-big-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .seller-name-lg {
@@ -416,7 +436,14 @@
     margin-top: 14px;
 }
 
-/* Colonne droite sticky */
+/* ==========================================================
+   COLONNE DROITE STICKY, BOUTONS & ENCADRÉ CODE PROMO
+   ========================================================== */
+.detail-sidebar-col {
+    position: relative;
+    z-index: 50 !important;
+}
+
 .seller-sticky-card {
     position: sticky;
     top: 24px;
@@ -424,6 +451,13 @@
     border-radius: 16px;
     padding: 20px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    z-index: 50 !important;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.seller-sticky-card * {
+    box-sizing: border-box;
 }
 
 .side-pills {
@@ -443,6 +477,8 @@
 }
 
 .btn-side-message {
+    position: relative;
+    z-index: 60 !important;
     width: 100%;
     background-color: #009444;
     color: #ffffff;
@@ -451,11 +487,14 @@
     padding: 13px;
     font-size: 1rem;
     font-weight: 800;
-    cursor: pointer;
+    cursor: pointer !important;
+    pointer-events: auto !important;
     margin-bottom: 10px;
 }
 
 .btn-side-buy {
+    position: relative;
+    z-index: 60 !important;
     width: 100%;
     background-color: #eef9f2;
     color: #00662f;
@@ -464,7 +503,42 @@
     padding: 12px;
     font-size: 0.92rem;
     font-weight: 800;
-    cursor: pointer;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+}
+
+/* Correction du cadre Code Promo (empêche le bouton Appliquer de dépasser) */
+.seller-sticky-card div[style*="dashed"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px !important;
+    overflow: hidden !important;
+    margin: 12px 0 !important;
+}
+
+.seller-sticky-card div[style*="dashed"] > div,
+.seller-sticky-card form {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+}
+
+.seller-sticky-card input[type="text"] {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 9px 10px !important;
+    font-size: 0.85rem !important;
+}
+
+.seller-sticky-card div[style*="dashed"] button {
+    flex: 0 0 auto !important;
+    padding: 9px 12px !important;
+    font-size: 0.85rem !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
 }
 
 @media (max-width: 860px) {
@@ -475,21 +549,7 @@
         height: 280px;
     }
 }
-/* Empêcher la photo de profil du vendeur de déborder */
-.seller-big-circle {
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    overflow: hidden;
-    flex-shrink: 0;
-}
 
-.seller-big-circle img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
 /* Empêcher le header principal de suivre au défilement sur la page détail */
 body.detail-body header.navbar {
     position: static !important;
@@ -532,10 +592,6 @@ body.detail-body header.navbar {
     z-index: 20;
 }
 
-.detail-img-holder img {
-    cursor: zoom-in;
-}
-
 /* Fenêtre Lightbox plein écran avec Zoom */
 .zoom-lightbox {
     position: fixed;
@@ -546,10 +602,12 @@ body.detail-body header.navbar {
     align-items: center;
     justify-content: center;
     flex-direction: column;
+    pointer-events: none;
 }
 
 .zoom-lightbox.open {
     display: flex;
+    pointer-events: auto;
 }
 
 .zoom-lightbox img {
@@ -584,6 +642,7 @@ body.detail-body header.navbar {
     margin-top: 12px;
     opacity: 0.85;
 }
+
 /* Support Mode Sombre pour la page détail */
 body.dark-theme .detail-body,
 body.dark-theme.detail-body {
