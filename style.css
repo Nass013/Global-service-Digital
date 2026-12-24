@@ -1630,3 +1630,22 @@ body.dark-theme #gsdMobileDrawer {
     text-align: center;
   }
 }
+@media (max-width: 768px) {
+    /* 1. Masquer la ligne de catégories horizontale coupée ("Em...") sur mobile */
+    .categories-nav {
+        display: none !important;
+    }
+
+    /* 2. Remplacer le fond à damier gris de la bannière par un dégradé vert propre */
+    .sell-banner,
+    .hero-sell-banner,
+    [class*="banner"] {
+        background: linear-gradient(135deg, #1b3b2b 0%, #0f2419 100%) !important;
+        border: 1px solid #2d4a3b !important;
+    }
+
+    /* 3. Laisser de l'espace en bas pour la barre de navigation fixe */
+    body {
+        padding-bottom: 70px !important;
+    }
+}
