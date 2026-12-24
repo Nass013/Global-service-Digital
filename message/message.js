@@ -14,8 +14,7 @@ const rawContext = localStorage.getItem('gsd_chat_context');
 if (rawContext) {
     localStorage.removeItem('gsd_chat_context');
     const ctx = JSON.parse(rawContext);
-    const priceNum = Number(ctx.adPrice) || 0;
-
+    const priceNum = Number(String(ctx.adPrice || 0).replace(/[^\d]/g, '')) || 0;
     let existing = conversations.find(c => String(c.adId) === String(ctx.adId) && c.contactName === ctx.sellerName);
 
     if (!existing) {
@@ -222,9 +221,12 @@ function openChat(chatId) {
     if (messagesBox) {
         messagesBox.innerHTML = '';
 
-        if (!chat.offerChosen && chat.rawPrice > 0) {
-            const p100 = chat.rawPrice;
-            const p90 = Math.round(chat.rawPrice * 0.9);
+            const numericRawPrice = Number(String(chat.rawPrice || chat.adPrice || 0).replace(/[^\d]/g, '')) || 0;
+            if ((!chat.offerChosen || (chat.messages && chat.messages.length === 0)) && numericRawPrice > 0) {
+            chat.rawPrice = numericRawPrice;
+            const p100 = numericRawPrice;
+            const p90 = Math.round(numericRawPrice * 0.9);
+
             const p80 = Math.round(chat.rawPrice * 0.8);
 
             const offerCard = document.createElement('div');
