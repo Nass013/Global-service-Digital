@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.stopPropagation();
                 if (!requireLogin(e)) return;
 
-                const safeAvatar = (sellerPhoto && sellerPhoto.length > 50000) ? '' : sellerPhoto;
+                const safeAvatar = (sellerPhoto && sellerPhoto.length > 500000) ? '' : sellerPhoto;
                 try {
                     localStorage.setItem('gsd_chat_context', JSON.stringify({
                         adId: selectedAd.id || Date.now(),
