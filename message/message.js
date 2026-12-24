@@ -74,8 +74,26 @@ function updateGlobalUnreadBadge() {
 }
 
 function getAvatarHtml(name, avatarUrl) {
-    return avatarUrl ? '<img src="' + avatarUrl + '" alt="">' : (name || 'U').charAt(0).toUpperCase();
+    let finalUrl = avatarUrl || '';
+    if (!finalUrl) {
+        try {
+            const u = JSON.parse(localStorage.getItem('gsd_user') || 'null');
+            if (u) {
+                const myPseudo = u.lastName ? u.firstName + '_' + u.lastName.charAt(0).toUpperCase() : u.firstName;
+                if (myPseudo === name && u.avatarUrl) {
+                    finalUrl = u.avatarUrl;
+                }
+            }
+            if (!finalUrl) {
+                const allAds = JSON.parse(localStorage.getItem('gsd_all_ads') || '[]');
+                const sellerAd = allAds.find(a => a.sellerName === name && a.sellerAvatar);
+                if (sellerAd) finalUrl = sellerAd.sellerAvatar;
+            }
+        } catch (e) {}
+    }
+    return finalUrl ? '<img src="' + finalUrl + '" alt="' + (name || '') + '">' : (name || 'U').charAt(0).toUpperCase();
 }
+
 
 function renderConversationsList(filterText = '') {
     const listEl = document.getElementById('conversationsList');
