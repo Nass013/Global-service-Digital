@@ -73,10 +73,11 @@ document.addEventListener('click', function (e) {
 
   document.addEventListener('click', blockSubpageIfGuest, true);
 })();
-
-(function injectGlobalNavbar() {
+function injectGlobalNavbar() {
   const headerEl = document.querySelector('header.navbar');
-  if (!headerEl) return;
+  if (!headerEl || headerEl.dataset.gsdLoaded === 'true') return;
+  if (window.location.pathname.includes('deposer.html')) return;
+  headerEl.dataset.gsdLoaded = 'true';
 
   const userRaw = localStorage.getItem('gsd_user');
   let user = null;
@@ -573,4 +574,211 @@ document.addEventListener('click', function (e) {
   };
   window.refreshFavBadge();
   window.addEventListener('storage', window.refreshFavBadge);
-})();
+}
+
+function injectGlobalFooter() {
+  if (document.querySelector('.gsd-footer')) return;
+  const basePath = SITE_ROOT;
+  const infoUrl = SITE_ROOT + 'infos/info.html';
+
+  const footerHTML = `
+  <footer class="gsd-footer">
+    <div class="gsd-footer-container">
+      <div class="gsd-footer-grid">
+        <div class="gsd-footer-col">
+          <h4>À PROPOS DE NOUS</h4>
+          <ul>
+            <li><a href="${infoUrl}?page=qui-sommes-nous" class="gsd-internal-link">Qui sommes-nous ?</a></li>
+            <li><a href="${infoUrl}?page=engagements" class="gsd-internal-link">Nos engagements</a></li>
+            <li><a href="${infoUrl}?page=rejoindre" class="gsd-internal-link">Nous rejoindre</a></li>
+            <li><a href="${infoUrl}?page=presse" class="gsd-internal-link">Espace presse</a></li>
+          </ul>
+          <h4 class="gsd-footer-subtitle">NOS APPLICATIONS</h4>
+          <div class="gsd-app-badges">
+            <a href="https://apple.com" target="_blank" rel="noopener noreferrer" class="gsd-store-btn" aria-label="Télécharger dans l'App Store">
+              <svg width="22" height="22" viewBox="0 0 384 512" fill="currentColor">
+                <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/>
+              </svg>
+              <div class="gsd-store-text">
+                <span>Télécharger dans</span>
+                <strong>l'App Store</strong>
+              </div>
+            </a>
+            <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="gsd-store-btn" aria-label="Disponible sur Google Play">
+              <svg width="20" height="20" viewBox="0 0 512 512">
+                <path fill="#4CAF50" d="M48 59.49v393a14.16 14.16 0 0 0 4.39 10.37L260.16 255 52.39 49.12A14.16 14.16 0 0 0 48 59.49z"/>
+                <path fill="#2196F3" d="M345.8 174.88L89.22 32.64l-.16-.09c-14.62-8.11-28.56-5.22-36.67 16.57L260.16 255z"/>
+                <path fill="#FFEB3B" d="M460.29 238.42l-114.49-63.54L260.16 255l85.64 80.12 114.49-63.54c15.61-8.66 15.61-24.5 0-33.16z"/>
+                <path fill="#F44336" d="M52.39 462.88c8.11 21.79 22.05 24.68 36.67 16.57l.16-.09L345.8 335.12 260.16 255z"/>
+              </svg>
+              <div class="gsd-store-text">
+                <span>DISPONIBLE SUR</span>
+                <strong>Google Play</strong>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="gsd-footer-col">
+          <h4>INFORMATIONS LÉGALES</h4>
+          <ul>
+            <li><a href="${infoUrl}?page=cgu" class="gsd-internal-link">Conditions générales d'utilisation</a></li>
+            <li><a href="${infoUrl}?page=cgv" class="gsd-internal-link">Conditions générales de vente</a></li>
+            <li><a href="${infoUrl}?page=confidentialite" class="gsd-internal-link">Politique de confidentialité</a></li>
+            <li><a href="${infoUrl}?page=cookies" class="gsd-internal-link">Gestion des cookies</a></li>
+            <li><a href="${infoUrl}?page=securite" class="gsd-internal-link">Confiance et sécurité</a></li>
+          </ul>
+        </div>
+
+        <div class="gsd-footer-col">
+          <h4>NOS SOLUTIONS PROS</h4>
+          <ul>
+            <li><a href="${basePath}categories/categorie.html" class="gsd-internal-link">Immobilier</a></li>
+            <li><a href="${basePath}categories/categorie.html" class="gsd-internal-link">Automobile & Engins</a></li>
+            <li><a href="${basePath}categories/categorie.html" class="gsd-internal-link">Emploi & Services</a></li>
+            <li><a href="${basePath}categories/categorie.html" class="gsd-internal-link">Boutiques & Commerces</a></li>
+            <li><a href="${basePath}annonce/deposer.html" class="gsd-internal-link">Publicité sur le site</a></li>
+          </ul>
+        </div>
+
+        <div class="gsd-footer-col">
+          <h4>DES QUESTIONS ?</h4>
+          <ul>
+            <li><a href="${infoUrl}?page=aide" class="gsd-internal-link">Centre d'aide</a></li>
+            <li><a href="${infoUrl}?page=securite" class="gsd-internal-link">Transaction sécurisée</a></li>
+            <li><a href="${infoUrl}?page=securite" class="gsd-internal-link">Conseils de sécurité</a></li>
+            <li><a href="${basePath}message/message.html" class="gsd-internal-link">Signaler une annonce</a></li>
+            <li><a href="${basePath}message/message.html" class="gsd-internal-link">Contactez-nous</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="gsd-footer-bottom">
+        <p class="gsd-copyright">© 2026 Guinée Sans Doute (GSD) — Tous droits réservés</p>
+        <div class="gsd-socials">
+          <span>Retrouvez-nous sur :</span>
+          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">Facebook</a>
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">Instagram</a>
+          <a href="https://wa.me" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">WhatsApp</a>
+          <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok">TikTok</a>
+        </div>
+      </div>
+    </div>
+  </footer>`;
+
+  document.body.insertAdjacentHTML('beforeend', footerHTML);
+}
+
+function initMobileDrawer() {
+  const navbarTop = document.querySelector('.navbar-top');
+  if (!navbarTop || document.getElementById('gsdMobileMenuBtn')) return;
+
+  const burgerBtn = document.createElement('button');
+  burgerBtn.id = 'gsdMobileMenuBtn';
+  burgerBtn.type = 'button';
+  burgerBtn.setAttribute('aria-label', 'Ouvrir le menu');
+  burgerBtn.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>`;
+  navbarTop.insertBefore(burgerBtn, navbarTop.firstChild);
+
+  const categories = ['Immobilier', 'Véhicules', 'Matériel pro', 'Emploi', 'Mode', 'Maison & Jardin', 'Famille', 'Électronique', 'Loisirs', 'Autres'];
+  const catLinks = categories.map(c => `<a href="${SITE_ROOT}index.html?cat=${encodeURIComponent(c)}" class="gsd-drawer-item">${c}</a>`).join('');
+
+  const drawer = document.createElement('div');
+  drawer.id = 'gsdMobileDrawer';
+  drawer.innerHTML = `
+    <div class="gsd-drawer-header">
+      <span style="width:28px;"></span>
+      <a href="${SITE_ROOT}index.html" class="gsd-drawer-logo"><img src="${SITE_ROOT}images/logo.png" alt="GSD"></a>
+      <button type="button" id="gsdDrawerClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="gsd-drawer-body">
+      <a href="${SITE_ROOT}annonce/deposer.html" class="gsd-drawer-item">➕ Déposer une annonce</a>
+      <a href="${SITE_ROOT}message/message.html" class="gsd-drawer-item">💬 Messages</a>
+      <a href="${SITE_ROOT}favoris/favoris.html" class="gsd-drawer-item">❤️ Favoris</a>
+      <a href="${SITE_ROOT}categories/bons-plans.html" class="gsd-drawer-item">🎟️ Bons plans !</a>
+      <hr class="gsd-drawer-sep">
+      <div class="gsd-drawer-label">Catégories</div>
+      ${catLinks}
+    </div>
+  `;
+  document.body.appendChild(drawer);
+
+  burgerBtn.addEventListener('click', () => { drawer.classList.add('open'); document.body.style.overflow = 'hidden'; });
+  document.getElementById('gsdDrawerClose').addEventListener('click', () => { drawer.classList.remove('open'); document.body.style.overflow = ''; });
+}
+
+function renderSearchResultsFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const queryParam = (params.get('q') || '').trim();
+  const catParam = (params.get('cat') || '').trim();
+  if (!queryParam && !catParam) return;
+
+  const searchInput = document.getElementById('globalSearchInput');
+  if (searchInput && queryParam) searchInput.value = queryParam;
+
+  let currentUser = null;
+  try { currentUser = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
+
+  const allAds = [
+    ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
+    ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
+    ...(currentUser && Array.isArray(currentUser.myAds) ? currentUser.myAds : [])
+  ];
+  const uniqueAds = Array.from(new Map(allAds.map(ad => [ad.id || ad.title, ad])).values());
+
+  const results = uniqueAds.filter(ad => {
+    const matchQuery = !queryParam ||
+      (ad.title || '').toLowerCase().includes(queryParam.toLowerCase()) ||
+      (ad.category || '').toLowerCase().includes(queryParam.toLowerCase()) ||
+      (ad.city || '').toLowerCase().includes(queryParam.toLowerCase()) ||
+      (ad.description || '').toLowerCase().includes(queryParam.toLowerCase());
+    const matchCat = !catParam || (ad.category || '').toLowerCase() === catParam.toLowerCase();
+    return matchQuery && matchCat;
+  });
+
+  const targetContainer = document.querySelector('main') || document.body;
+  const oldSection = document.getElementById('gsdSearchResultsBlock');
+  if (oldSection) oldSection.remove();
+
+  const section = document.createElement('section');
+  section.id = 'gsdSearchResultsBlock';
+  section.style.cssText = 'max-width:1180px;margin:22px auto;padding:0 20px;';
+  const label = queryParam ? `Résultats pour « ${queryParam} »` : `Catégorie : ${catParam}`;
+
+  if (results.length === 0) {
+    section.innerHTML = `<div style="padding:20px;border-radius:16px;border:1px solid #2d3b34;display:flex;justify-content:space-between;align-items:center;"><div><h2>${label} (0)</h2><p>Aucune annonce publiée ne correspond à cette recherche.</p></div><a href="${SITE_ROOT}index.html" style="background:#009444;color:#fff;padding:8px 16px;border-radius:999px;text-decoration:none;font-weight:700;">Tout afficher</a></div>`;
+  } else {
+    const cardsHtml = results.map(ad => {
+      const imgHtml = ad.photo ? `<img src="${ad.photo}" alt="${ad.title}" style="width:100%;height:100%;object-fit:cover;">` : '📦';
+      return `<a href="${SITE_ROOT}annonce/detail.html?id=${encodeURIComponent(ad.id || '')}" class="gsd-search-card" style="text-decoration:none;color:inherit;border:1px solid #2d3b34;border-radius:14px;overflow:hidden;display:block;"><div style="height:185px;background:#1f2924;display:flex;align-items:center;justify-content:center;overflow:hidden;">${imgHtml}</div><div style="padding:12px;"><strong style="display:block;font-size:0.98rem;margin-bottom:4px;">${ad.title}</strong><span style="color:#009444;font-weight:800;font-size:0.95rem;">${Number(ad.price || 0).toLocaleString('fr-FR')} GNF</span></div></a>`;
+    }).join('');
+
+    section.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h2>${label} (${results.length})</h2><a href="${SITE_ROOT}index.html" style="border:1.5px solid #009444;color:#009444;padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:700;">✕ Réinitialiser</a></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;">${cardsHtml}</div>`;
+  }
+
+  targetContainer.prepend(section);
+  section.querySelectorAll('.gsd-search-card').forEach((card, idx) => {
+    card.addEventListener('click', () => {
+      try { localStorage.setItem('gsd_selected_ad', JSON.stringify(results[idx])); } catch (e) {}
+    });
+  });
+}
+
+function startNavbarAndSite() {
+  injectGlobalNavbar();
+  injectGlobalFooter();
+  initMobileDrawer();
+  renderSearchResultsFromUrl();
+}
+
+startNavbarAndSite();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startNavbarAndSite);
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(SITE_ROOT + 'sw.js').catch(() => {});
+  });
+}
+
