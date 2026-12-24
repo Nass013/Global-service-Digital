@@ -694,17 +694,14 @@ body.dark-theme .side-pills span {
     border: 1px solid rgba(0, 148, 68, 0.4) !important;
 }
 
-/* 2. Bannière dynamique "Offre spéciale : -20% avec le code MONKEY098" */
-body.dark-theme .detail-section div[style*="#dcfce7"],
-body.dark-theme .detail-section div[style*="background:#dcfce7"],
-body.dark-theme .detail-section div[style*="background: #dcfce7"] {
+/* Correction définitive de la bannière Offre spéciale en mode sombre */
+body.dark-theme #detailTitle + div {
     background-color: rgba(0, 148, 68, 0.2) !important;
     color: #e2e8f0 !important;
     border: 1px solid rgba(0, 148, 68, 0.45) !important;
 }
 
-body.dark-theme .detail-section div[style*="#dcfce7"] strong,
-body.dark-theme .detail-section div[style*="background:#dcfce7"] strong,
-body.dark-theme .detail-section div[style*="background: #dcfce7"] strong {
+body.dark-theme #detailTitle + div strong {
     color: #4ade80 !important;
 }
+
