@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const lat = coords[0], lon = coords[1];
         mapBox.style.padding = '0';
         mapBox.style.overflow = 'hidden';
-        mapBox.innerHTML = '<iframe width="100%" height="220" frameborder="0" style="border:0;" src="https://openstreetmap.org' + (lon - 0.06) + '%2C' + (lat - 0.04) + '%2C' + (lon + 0.06) + '%2C' + (lat + 0.04) + '&layer=mapnik&marker=' + lat + '%2C' + lon + '"></iframe>';
+        mapBox.innerHTML = '<iframe width="100%" height="220" frameborder="0" style="border:0; display:block;" src="https://openstreetmap.org' + (lon - 0.06) + '%2C' + (lat - 0.04) + '%2C' + (lon + 0.06) + '%2C' + (lat + 0.04) + '&layer=mapnik&marker=' + lat + '%2C' + lon + '"></iframe>';
     }
 
     // 5. Vendeur
