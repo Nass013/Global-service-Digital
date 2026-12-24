@@ -157,13 +157,21 @@ document.addEventListener('DOMContentLoaded', () => {
     setText('remiseCityText', 'À ' + cityName + " — Rencontrez le vendeur pour vérifier l'article.");
     setText('locFullText', (selectedAd.district ? cityName + ' · ' + selectedAd.district : cityName) + ', Guinée');
 
-    const coords = guineaCities[cityName] || guineaCities["Conakry"];
-    const mapBox = document.querySelector('.map-placeholder');
+     const mapBox = document.querySelector('.map-placeholder');
     if (mapBox) {
-        const lat = coords[0], lon = coords[1];
-        mapBox.style.padding = '0';
-        mapBox.style.overflow = 'hidden';
-        mapBox.innerHTML = '<iframe width="100%" height="220" frameborder="0" style="border:0; display:block;" src="https://openstreetmap.org' + (lon - 0.06) + '%2C' + (lat - 0.04) + '%2C' + (lon + 0.06) + '%2C' + (lat + 0.04) + '&layer=mapnik&marker=' + lat + '%2C' + lon + '"></iframe>';
+        const queryLoc = encodeURIComponent((selectedAd.district ? selectedAd.district + ', ' : '') + cityName + ', Guinée');
+        const googleMapsUrl = 'https://google.com' + queryLoc;
+
+        mapBox.style.padding = '20px';
+        mapBox.style.cursor = 'pointer';
+        mapBox.innerHTML = `
+            <a href="${googleMapsUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; gap:10px; text-align:center;">
+                <div style="background:#009444; color:#ffffff; padding:10px 22px; border-radius:999px; font-weight:800; font-size:0.95rem; box-shadow:0 4px 12px rgba(0,148,68,0.28); display:inline-flex; align-items:center; gap:8px;">
+                    📍 Voir ${selectedAd.district ? selectedAd.district + ' (' + cityName + ')' : cityName} sur Google Maps ↗
+                </div>
+                <small style="opacity:0.78; font-size:0.82rem;">Cliquez pour ouvrir la carte interactive et calculer l'itinéraire</small>
+            </a>
+        `;
     }
 
     // 5. Vendeur
