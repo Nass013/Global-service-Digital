@@ -76,7 +76,6 @@ document.addEventListener('click', function (e) {
 function injectGlobalNavbar() {
   const headerEl = document.querySelector('header.navbar');
   if (!headerEl || headerEl.dataset.gsdLoaded === 'true') return;
-  if (window.location.pathname.includes('deposer.html')) return;
   headerEl.dataset.gsdLoaded = 'true';
 
   const userRaw = localStorage.getItem('gsd_user');
