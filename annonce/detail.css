@@ -728,3 +728,15 @@ html body.dark-theme .s-badge span {
 html body.dark-theme .s-badge small {
     color: #e2e8f0 !important;
 }
+/* ==========================================================
+   ADAPTATION DE LA CARTE LOCALISATION EN MODE SOMBRE
+   ========================================================== */
+body.dark-theme .map-placeholder {
+    background: #18201c !important;
+    border-color: #2d3b34 !important;
+    height: 220px !important;
+}
+
+body.dark-theme .map-placeholder iframe {
+    filter: invert(90%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
