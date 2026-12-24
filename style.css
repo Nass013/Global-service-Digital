@@ -1615,43 +1615,179 @@ body.dark-theme #gsdMobileDrawer {
     margin: 12px auto !important;
     border-radius: 12px !important;
   }
+    .gsd-footer {
+        padding: 32px 16px 20px;
+    }
 
-  .gsd-footer {
-    padding: 32px 16px 20px;
-  }
+    .gsd-footer-grid {
+        grid-template-columns: 1fr !important;
+        gap: 24px;
+    }
 
-  .gsd-footer-grid {
-    grid-template-columns: 1fr !important;
-    gap: 24px;
-  }
+    .gsd-footer-bottom {
+        flex-direction: column;
+        text-align: center;
+    }
+}
 
-  .gsd-footer-bottom {
+/* ==========================================================================
+   STYLE DU FOOTER (DESKTOP & MOBILE) + MASQUAGE APPS SUR MOBILE
+   ========================================================================== */
+.gsd-footer {
+    background-color: #161e1a;
+    color: #e2e8f0;
+    padding: 36px 20px 24px 20px;
+    margin-top: 40px;
+    border-top: 1px solid #2d3b34;
+}
+
+body:not(.dark-theme) .gsd-footer {
+    background-color: #f8fafc;
+    color: #1e293b;
+    border-top: 1px solid #e2e8f0;
+}
+
+.gsd-footer-container {
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.gsd-footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+    margin-bottom: 28px;
+}
+
+.gsd-footer-col h4 {
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin: 0 0 12px 0;
+    color: #ffffff;
+}
+
+body:not(.dark-theme) .gsd-footer-col h4 {
+    color: #0f172a;
+}
+
+.gsd-footer-col ul {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
     flex-direction: column;
-    text-align: center;
-  }
+    gap: 9px;
 }
+
+.gsd-footer a,
+.gsd-footer a:visited,
+.gsd-footer-col ul li a {
+    color: #cbd5e1 !important;
+    text-decoration: none !important;
+    font-size: 0.88rem;
+    transition: color 0.15s;
+}
+
+body:not(.dark-theme) .gsd-footer a,
+body:not(.dark-theme) .gsd-footer a:visited {
+    color: #475569 !important;
+}
+
+.gsd-footer a:hover {
+    color: #4ade80 !important;
+}
+
+.gsd-footer-subtitle {
+    margin-top: 20px !important;
+}
+
+.gsd-app-badges {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gsd-store-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid #3a4d44;
+    background-color: #1f2924;
+    color: #ffffff !important;
+    max-width: 190px;
+}
+
+.gsd-store-text span {
+    display: block;
+    font-size: 0.68rem;
+    opacity: 0.8;
+}
+
+.gsd-store-text strong {
+    font-size: 0.88rem;
+}
+
+.gsd-footer-bottom {
+    border-top: 1px solid #2d3b34;
+    padding-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.gsd-copyright {
+    font-size: 0.84rem;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.gsd-socials {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.gsd-socials span {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+}
+
+.gsd-socials a {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #26332d;
+    color: #ffffff !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gsd-socials a:hover {
+    background-color: #009444 !important;
+    color: #ffffff !important;
+}
+
 @media (max-width: 768px) {
-    /* 1. Masquer la ligne de catégories horizontale coupée ("Em...") sur mobile */
-    .categories-nav {
-        display: none !important;
+    .gsd-footer-grid {
+        grid-template-columns: 1fr !important;
+        gap: 22px;
     }
 
-    /* 2. Remplacer le fond à damier gris de la bannière par un dégradé vert propre */
-    .sell-banner,
-    .hero-sell-banner,
-    [class*="banner"] {
-        background: linear-gradient(135deg, #1b3b2b 0%, #0f2419 100%) !important;
-        border: 1px solid #2d4a3b !important;
-    }
-
-    /* 3. Laisser de l'espace en bas pour la barre de navigation fixe */
-    body {
-        padding-bottom: 70px !important;
-    }
-}
-@media (max-width: 768px) {
+    /* Masquer "NOS APPLICATIONS" uniquement sur mobile */
     .gsd-footer-subtitle,
     .gsd-app-badges {
         display: none !important;
+    }
+
+    .gsd-footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
     }
 }
