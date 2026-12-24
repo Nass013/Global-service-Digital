@@ -704,4 +704,25 @@ body.dark-theme #detailTitle + div {
 body.dark-theme #detailTitle + div strong {
     color: #4ade80 !important;
 }
+/* ==========================================================
+   SUPPRESSION DES CONTOURS & ADAPTATION DES BADGES VENDEUR
+   ========================================================== */
+.seller-badges-row,
+.s-badge,
+.s-badge small,
+.side-pills {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+body.dark-theme .s-badge span {
+    background-color: rgba(0, 148, 68, 0.18) !important;
+    border: 1px solid rgba(0, 148, 68, 0.4) !important;
+}
+
+body.dark-theme .s-badge small {
+    color: #e2e8f0 !important;
+}
 
