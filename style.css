@@ -1649,3 +1649,9 @@ body.dark-theme #gsdMobileDrawer {
         padding-bottom: 70px !important;
     }
 }
+@media (max-width: 768px) {
+    .gsd-footer-subtitle,
+    .gsd-app-badges {
+        display: none !important;
+    }
+}
