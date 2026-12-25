@@ -813,10 +813,12 @@ function startNavbarAndSite() {
   renderSearchResultsFromUrl();
 }
 
-startNavbarAndSite();
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', startNavbarAndSite);
+} else {
+  startNavbarAndSite();
 }
+
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
