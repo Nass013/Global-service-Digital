@@ -474,24 +474,52 @@ window.addEventListener('DOMContentLoaded', () => {
   conteneurRecentes.style.border = 'none';
   conteneurRecentes.style.padding = '0';
 
-     conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
-      const targetUrl = APP_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(r.titre);
-      return `
-      <a href="${targetUrl}" class="recent-search-card" style="
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 18px;
-        text-decoration: none;
-        color: inherit;
-        margin: 0;
-        cursor: pointer;
-      ">
-        <span style="color: #19a956; font-size: 1.1rem;">🕒</span>
-        <strong>${r.titre}</strong>
-      </a>
-    `;
-    }).join('');
+           let u = null;
+        try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
+        const allAds = [
+            ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
+            ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
+            ...(u && Array.isArray(u.myAds) ? u.myAds : [])
+        ];
+
+        conteneurRecentes.style.flexWrap = 'nowrap';
+        conteneurRecentes.style.overflowX = 'auto';
+        conteneurRecentes.style.paddingBottom = '8px';
+
+        conteneurRecentes.innerHTML = recherches.slice(0, 8).map(r => {
+            const titre = (r.titre || '').trim();
+            const qClean = titre.toLowerCase();
+            const targetUrl = APP_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(titre);
+
+            const matchAd = allAds.find(ad =>
+                (ad.title || '').toLowerCase().includes(qClean) ||
+                (ad.category || '').toLowerCase().includes(qClean) ||
+                (ad.city || '').toLowerCase().includes(qClean)
+            );
+            const imgUrl = (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
+
+            return `
+            <a href="${targetUrl}" class="recent-search-card" style="
+                flex: 0 0 140px;
+                display: block;
+                border-radius: 14px;
+                overflow: hidden;
+                text-decoration: none;
+                color: inherit;
+                margin: 0;
+                padding: 0;
+                cursor: pointer;
+            ">
+                <div style="height: 95px; width: 100%; background: #141b18; overflow: hidden;">
+                    <img src="${imgUrl}" alt="${titre}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                </div>
+                <div style="padding: 8px 10px;">
+                    <strong style="display: block; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${titre}</strong>
+                    <span style="font-size: 0.72rem; color: #4ade80;">Voir les annonces ›</span>
+                </div>
+            </a>
+            `;
+        }).join('');
 
 });
   
