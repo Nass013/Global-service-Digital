@@ -579,6 +579,37 @@ function injectGlobalFooter() {
   if (document.querySelector('.gsd-footer')) return;
   const basePath = SITE_ROOT;
   const infoUrl = SITE_ROOT + 'infos/info.html';
+  if (!document.getElementById('gsdFooterInlineStyle')) {
+    const fStyle = document.createElement('style');
+    fStyle.id = 'gsdFooterInlineStyle';
+    fStyle.textContent = `
+      .gsd-footer { background:#161e1a; color:#e2e8f0; padding:36px 20px 24px; margin-top:40px; border-top:1px solid #2d3b34; font-family:inherit; }
+      body:not(.dark-theme) .gsd-footer { background:#f8fafc; color:#1e293b; border-top:1px solid #e2e8f0; }
+      .gsd-footer-container { max-width:1180px; margin:0 auto; }
+      .gsd-footer-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:28px; margin-bottom:28px; }
+      .gsd-footer-col h4 { font-size:0.88rem; font-weight:800; margin:0 0 12px; color:#fff; }
+      body:not(.dark-theme) .gsd-footer-col h4 { color:#0f172a; }
+      .gsd-footer-col ul { list-style:none !important; padding:0 !important; margin:0 !important; display:flex; flex-direction:column; gap:9px; }
+      .gsd-footer a, .gsd-footer a:visited { color:#cbd5e1 !important; text-decoration:none !important; font-size:0.88rem; }
+      body:not(.dark-theme) .gsd-footer a, body:not(.dark-theme) .gsd-footer a:visited { color:#475569 !important; }
+      .gsd-footer a:hover { color:#4ade80 !important; }
+      .gsd-footer-subtitle { margin-top:20px !important; }
+      .gsd-app-badges { display:flex; flex-direction:column; gap:10px; }
+      .gsd-store-btn { display:inline-flex; align-items:center; gap:10px; padding:9px 14px; border-radius:10px; border:1px solid #3a4d44; background:#1f2924; color:#fff !important; max-width:190px; }
+      .gsd-store-text span { display:block; font-size:0.68rem; opacity:0.8; }
+      .gsd-store-text strong { font-size:0.88rem; }
+      .gsd-footer-bottom { border-top:1px solid #2d3b34; padding-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+      .gsd-copyright { font-size:0.84rem; color:#94a3b8; margin:0; }
+      .gsd-socials { display:flex; align-items:center; gap:10px; }
+      .gsd-socials a { width:36px; height:36px; border-radius:50%; background:#26332d; color:#fff !important; display:inline-flex; align-items:center; justify-content:center; }
+      @media (max-width:768px) {
+        .gsd-footer-grid { grid-template-columns:1fr !important; gap:22px; }
+        .gsd-footer-subtitle, .gsd-app-badges { display:none !important; }
+        .gsd-footer-bottom { flex-direction:column; align-items:flex-start; }
+      }
+    `;
+    document.head.appendChild(fStyle);
+  }
 
   const footerHTML = `
   <footer class="gsd-footer">
