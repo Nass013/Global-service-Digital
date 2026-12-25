@@ -153,7 +153,7 @@ function createLbcCard(ad) {
       if (!isLiked) {
         if (!favs.some(f => String(f.id || f.title) === String(adId))) {
           // On exclut la lourde image Base64 (si > 50 Ko) pour ne jamais saturer le localStorage
-          const safePhoto = (ad.photo && ad.photo.length > 50000) ? '' : (ad.photo || '');
+          const safePhoto = (ad.photo && ad.photo.length > 500000) ? '' : (ad.photo || '');
           favs.unshift({
             id: adId,
             title: ad.title,
