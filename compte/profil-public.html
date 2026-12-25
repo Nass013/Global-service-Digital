@@ -110,18 +110,37 @@
     <script src="../categories/mega-menu.js"></script>
 
     <script>
-        const pubInfo = JSON.parse(localStorage.getItem('gsd_public_seller')) || {};
-        const sellerName = pubInfo.name || 'Membre_GSD';
-        const sellerCity = pubInfo.city || 'Conakry';
-        const sellerAvatar = pubInfo.avatar || '';
+    const pubInfo = JSON.parse(localStorage.getItem('gsd_public_seller')) || {};
+    const sellerName = pubInfo.name || 'Membre_GSD';
+    const sellerCity = pubInfo.city || 'Conakry';
+    let sellerAvatar = pubInfo.avatar || '';
 
-        document.title = 'Profil de ' + sellerName + ' - Global Service Digital';
-        document.getElementById('pubSellerName').textContent = sellerName;
-        document.getElementById('pubSellerMeta').textContent = '★ 4,9 (18 avis) · 📍 ' + sellerCity + ', Guinée';
-        document.getElementById('pubAdsHeading').textContent = 'Annonces en vente par ' + sellerName;
+    if (!sellerAvatar) {
+      try {
+        const u = JSON.parse(localStorage.getItem('gsd_user') || 'null');
+        if (u) {
+          const myPseudo = u.lastName
+            ? u.firstName + '_' + u.lastName.charAt(0).toUpperCase()
+            : u.firstName;
+          if (myPseudo === sellerName && u.avatarUrl) {
+            sellerAvatar = u.avatarUrl;
+          }
+        }
+        if (!sellerAvatar) {
+          const allAds = JSON.parse(localStorage.getItem('gsd_all_ads') || '[]');
+          const sellerAd = allAds.find(a => a.sellerName === sellerName && a.sellerAvatar);
+          if (sellerAd) sellerAvatar = sellerAd.sellerAvatar;
+        }
+      } catch (e) {}
+    }
 
-        const avatarBox = document.getElementById('pubSellerAvatar');
-        avatarBox.innerHTML = sellerAvatar ? '<img src="' + sellerAvatar + '" alt="">' : sellerName.charAt(0).toUpperCase();
+    document.title = 'Profil de ' + sellerName + ' - Global Service Digital';
+    document.getElementById('pubSellerName').textContent = sellerName;
+    document.getElementById('pubSellerMeta').textContent = '★ 4,9 (18 avis)   •   📍 ' + sellerCity + ', Guinée';
+    document.getElementById('pubAdsHeading').textContent = 'Annonces en vente par ' + sellerName;
+
+    const avatarBox = document.getElementById('pubSellerAvatar');
+    avatarBox.innerHTML = sellerAvatar ? '<img src="' + sellerAvatar + '" alt="' + sellerName + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">' : sellerName.charAt(0).toUpperCase();
 
         // Compteur d'abonnés en temps réel
         const btnFollow = document.getElementById('btnFollowPublic');
