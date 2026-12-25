@@ -473,13 +473,10 @@
     }
 
     const showcase = document.getElementById('immoShowcase');
-    if (showcase && cat !== 'Toutes les catégories') {
+    if (showcase && normalizeStr(cat) === 'immobilier' && (!sub || normalizeStr(sub) === 'tout immobilier')) {
         showcase.style.display = 'block';
-        const topChoices = showcase.querySelector('.immo-choices, .action-cards, div:first-child');
-        if (topChoices && normalizeStr(cat) !== 'immobilier') {
-            topChoices.style.display = 'none';
-        }
     }
+
 
     const baseTitle = (sub && !sub.startsWith('Tout ')) ? sub : cat;
     const displayTitle = qParam
