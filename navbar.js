@@ -747,10 +747,13 @@ function initMobileDrawer() {
 }
 
 function renderSearchResultsFromUrl() {
+  if (window.__gsdSearchRendered) return;
   const params = new URLSearchParams(window.location.search);
   const queryParam = (params.get('q') || '').trim();
   const catParam = (params.get('cat') || '').trim();
   if (!queryParam && !catParam) return;
+  window.__gsdSearchRendered = true;
+
 
   const searchInput = document.getElementById('globalSearchInput');
   if (searchInput && queryParam) searchInput.value = queryParam;
