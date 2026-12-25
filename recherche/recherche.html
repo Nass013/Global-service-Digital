@@ -237,16 +237,33 @@
         return;
       }
 
-      conteneur.innerHTML = recherches.map(r => `
-        <div class="recherche-card">
-          <div class="recherche-info">
-            <h3>${r.titre || 'Toutes les annonces'}</h3>
-            <div class="recherche-tags">
-              ${r.categorie ? `<span class="tag-critere">${r.categorie}</span>` : ''}
-              ${r.lieu ? `<span class="tag-critere">📍 ${r.lieu}</span>` : ''}
-              ${r.prixMax ? `<span class="tag-critere">Max : ${r.prixMax}</span>` : ''}
-            </div>
-          </div>
+             let u = null;
+        try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
+        const allAds = [
+            ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
+            ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
+            ...(u && Array.isArray(u.myAds) ? u.myAds : [])
+        ];
+
+        conteneur.innerHTML = recherches.map(r => {
+            const q = (r.titre || '').toLowerCase().trim();
+            const matchAd = allAds.find(ad =>
+                (ad.title || '').toLowerCase().includes(q) ||
+                (r.categorie && (ad.category || '').toLowerCase() === r.categorie.toLowerCase())
+            );
+            const thumbUrl = (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || '../images/logo.png';
+
+            return `
+            <div class="recherche-card" style="display:flex; align-items:center; gap:14px;">
+                <img src="${thumbUrl}" alt="${r.titre || ''}" style="width:72px; height:72px; border-radius:12px; object-fit:cover; flex-shrink:0; background:#141b18; border:1px solid #2d3b34;">
+                <div class="recherche-info" style="flex:1; min-width:0;">
+                    <h3>${r.titre || 'Toutes les annonces'}</h3>
+                    <div class="recherche-tags">
+                        ${r.categorie ? `<span class="tag-critere">${r.categorie}</span>` : ''}
+                        ${r.lieu ? `<span class="tag-critere">📍 ${r.lieu}</span>` : ''}
+                        ${r.prixMax ? `<span class="tag-critere">Max : ${r.prixMax}</span>` : ''}
+                    </div>
+                </div>
 
           <div class="recherche-actions">
             <label class="switch-alerte">
