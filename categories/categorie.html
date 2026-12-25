@@ -453,144 +453,199 @@
     🔔 Sauvegarder la recherche
   </button>
 
-  <script>
+<script>
     const params = new URLSearchParams(window.location.search);
     const cat = params.get('cat') || 'Toutes les catégories';
     const sub = params.get('sub') || '';
-       const locParam = params.get('loc') || '';
+    const locParam = params.get('loc') || '';
     const qParam = (params.get('q') || '').trim();
     let onlyDelivery = false;
 
-    if (locParam) {
-      document.getElementById('filterLoc').value = locParam;
+    const normalizeStr = (s) => (s || '')
+        .toString()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+
+    if (locParam && document.getElementById('filterLoc')) {
+        document.getElementById('filterLoc').value = locParam;
     }
 
-    if (cat === 'Immobilier' && (!sub || sub === 'Tout Immobilier')) {
-      document.getElementById('immoShowcase').style.display = 'block';
+    const showcase = document.getElementById('immoShowcase');
+    if (showcase && cat !== 'Toutes les catégories') {
+        showcase.style.display = 'block';
+        const topChoices = showcase.querySelector('.immo-choices, .action-cards, div:first-child');
+        if (topChoices && normalizeStr(cat) !== 'immobilier') {
+            topChoices.style.display = 'none';
+        }
     }
 
     const baseTitle = (sub && !sub.startsWith('Tout ')) ? sub : cat;
     const displayTitle = qParam
-      ? `Résultats pour "${qParam}"`
-      : (locParam ? `${baseTitle} à ${locParam}` : baseTitle);
+        ? `Résultats pour "${qParam}"`
+        : (locParam ? `${baseTitle} à ${locParam}` : baseTitle);
     document.getElementById('pageTitle').textContent = displayTitle;
     document.getElementById('catPillLabel').textContent = displayTitle + ' ›';
 
     function toggleDeliveryFilter() {
-      onlyDelivery = !onlyDelivery;
-      document.getElementById('deliveryBanner').style.display = onlyDelivery ? 'flex' : 'none';
-      const badge = document.getElementById('activeFilterCount');
-      badge.style.display = onlyDelivery ? 'inline-flex' : 'none';
-      renderResults();
+        onlyDelivery = !onlyDelivery;
+        const banner = document.getElementById('deliveryBanner');
+        const badge = document.getElementById('activeFilterCount');
+        if (banner) banner.style.display = onlyDelivery ? 'flex' : 'none';
+        if (badge) badge.style.display = onlyDelivery ? 'inline-flex' : 'none';
+        renderResults();
     }
 
     function getAllAds() {
-      return JSON.parse(localStorage.getItem('gsd_ads')) || JSON.parse(localStorage.getItem('annonces')) || [];
+        let u = null;
+        try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
+        const combined = [
+            ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
+            ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
+            ...(JSON.parse(localStorage.getItem('annonces') || '[]')),
+            ...(u && Array.isArray(u.myAds) ? u.myAds : [])
+        ];
+        return Array.from(new Map(combined.map(ad => [ad.id || ad.title, ad])).values());
     }
 
     function renderResults() {
-      const locFilter = document.getElementById('filterLoc').value.toLowerCase();
-      const maxPrice = Number(document.getElementById('filterPrice').value || 0);
-      const sortMode = document.getElementById('filterSort').value;
+        const locFilter = normalizeStr(document.getElementById('filterLoc').value);
+        const maxPrice = Number(document.getElementById('filterPrice').value || 0);
+        const sortMode = document.getElementById('filterSort').value;
 
-      let ads = getAllAds().filter(function (ad) {
-          if (qParam) {
-          const q = qParam.toLowerCase();
-          const text = [ad.title, ad.titre, ad.category, ad.categorie, ad.subCategory, ad.sousCategorie, ad.description, ad.desc, ad.city, ad.location].join(' ').toLowerCase();
-          if (!text.includes(q)) return false;
+        let ads = getAllAds().filter(function (ad) {
+            if (qParam) {
+                const q = normalizeStr(qParam);
+                const text = normalizeStr([
+                    ad.title, ad.titre, ad.category, ad.categorie,
+                    ad.subCategory, ad.sousCategorie, ad.city, ad.district
+                ].join(' '));
+                if (!text.includes(q)) return false;
+            }
+
+            const adCat = normalizeStr(ad.category || ad.categorie || '');
+            const adSub = normalizeStr(ad.subCategory || ad.sousCategorie || ad.title || ad.titre || '');
+            const adLoc = normalizeStr((ad.city || ad.location || ad.lieu || '') + ' ' + (ad.district || ''));
+            const adPrice = Number(ad.price || ad.prix || 0);
+
+            if (cat !== 'Toutes les catégories' && !adCat.includes(normalizeStr(cat))) return false;
+            if (sub && !sub.startsWith('Tout ') && sub !== 'Voir tout' && !sub.startsWith('Voir toute')) {
+                if (!adSub.includes(normalizeStr(sub))) return false;
+            }
+            if (locFilter && !adLoc.includes(locFilter)) return false;
+            if (maxPrice > 0 && adPrice > maxPrice) return false;
+            if (onlyDelivery && !ad.delivery) return false;
+
+            return true;
+        });
+
+        if (sortMode === 'price-asc') ads.sort(function (a, b) { return (a.price || 0) - (b.price || 0); });
+        if (sortMode === 'price-desc') ads.sort(function (a, b) { return (b.price || 0) - (a.price || 0); });
+
+        document.getElementById('resultsCount').textContent = ads.length + ' annonce' + (ads.length > 1 ? 's' : '');
+
+        const listEl = document.getElementById('adsResultsList');
+        if (ads.length === 0) {
+            const currentTitle = document.getElementById('pageTitle').textContent || displayTitle;
+            listEl.innerHTML =
+                '<div style="text-align:center; padding:48px 20px; border:1px solid rgba(128,128,128,0.2); border-radius:14px;">' +
+                    '<h3 style="margin-bottom:8px;">Aucune annonce trouvée dans « ' + currentTitle + ' » pour le moment</h3>' +
+                    '<p style="opacity:0.75; margin-bottom:18px;">Soyez le premier à publier une annonce dans cette catégorie ou sauvegardez la recherche pour être alerté !</p>' +
+                    '<a href="../annonce/deposer.html" class="btn-deposer" style="display:inline-flex;">+ Déposer une annonce</a>' +
+                '</div>';
+            return;
         }
-        const adCat = (ad.category || ad.categorie || '').toLowerCase();
-        const adSub = (ad.subCategory || ad.sousCategorie || ad.title || ad.titre || '').toLowerCase();
-        const adLoc = (ad.city || ad.location || ad.lieu || '').toLowerCase();
-        const adPrice = Number(ad.price || ad.prix || 0);
 
-        if (cat !== 'Toutes les catégories' && !adCat.includes(cat.toLowerCase())) return false;
-        if (sub && !sub.startsWith('Tout ') && sub !== 'Voir tout' && !sub.startsWith('Voir toutes')) {
-          if (!adSub.includes(sub.toLowerCase()) && !(ad.title || '').toLowerCase().includes(sub.toLowerCase())) return false;
-        }
-        if (locFilter && !adLoc.includes(locFilter)) return false;
-        if (maxPrice > 0 && adPrice > maxPrice) return false;
-        if (onlyDelivery && !ad.delivery) return false;
+        listEl.innerHTML = ads.map(function (ad) {
+            const imgSrc = (ad.images && ad.images[0]) || ad.image || ad.photo || '../images/logo.png';
+            const titleTxt = ad.title || ad.titre || 'Annonce';
+            const priceTxt = Number(ad.price || ad.prix || 0).toLocaleString('fr-FR') + ' GNF';
+            const deliveryTag = ad.delivery ? '<span class="lbc-delivery-tag" style="margin-top:8px;">🚚 Livraison disponible</span>' : '';
+            const subTxt = ad.subCategory || ad.category || cat;
+            const locTxt = (ad.city || ad.location || ad.lieu || 'Conakry') + (ad.district ? ' • ' + ad.district : '');
 
-        return true;
-      });
-
-      if (sortMode === 'price-asc') ads.sort(function (a, b) { return (a.price || 0) - (b.price || 0); });
-      if (sortMode === 'price-desc') ads.sort(function (a, b) { return (b.price || 0) - (a.price || 0); });
-
-      document.getElementById('resultsCount').textContent = ads.length + ' annonce' + (ads.length > 1 ? 's' : '');
-
-      const listEl = document.getElementById('adsResultsList');
-      if (ads.length === 0) {
-        listEl.innerHTML =
-          '<div style="text-align:center; padding:48px 20px; border:1px solid rgba(128,128,128,0.2); border-radius:14px;">' +
-            '<h3 style="margin-bottom:8px;">Aucune annonce trouvée dans « ' + displayTitle + ' » pour le moment</h3>' +
-            '<p style="opacity:0.75; margin-bottom:18px;">Soyez le premier à publier une annonce dans cette catégorie ou sauvegardez la recherche pour être alerté !</p>' +
-            '<a href="../annonce/deposer.html" class="btn-deposer" style="display:inline-flex;">+ Déposer une annonce</a>' +
-          '</div>';
-        return;
-      }
-
-      listEl.innerHTML = ads.map(function (ad) {
-        const imgSrc = (ad.images && ad.images[0]) || ad.image || ad.photo || '../images/logo.png';
-        const titleTxt = ad.title || ad.titre || 'Annonce';
-        const priceTxt = Number(ad.price || ad.prix || 0).toLocaleString('fr-FR') + ' GNF';
-        const deliveryTag = ad.delivery ? '<span class="lbc-delivery-tag" style="margin-top:8px;">🚚 Livraison disponible</span>' : '';
-        const subTxt = ad.subCategory || ad.category || cat;
-        const locTxt = ad.city || ad.location || ad.lieu || 'Conakry';
-
-        return (
-          '<a href="../annonce/detail.html?id=' + ad.id + '" class="h-ad-card">' +
-            '<div class="h-ad-img"><img src="' + imgSrc + '" alt="' + titleTxt + '"></div>' +
-            '<div class="h-ad-body">' +
-              '<div class="h-ad-top">' +
-                '<div>' +
-                  '<div class="h-ad-title">' + titleTxt + '</div>' +
-                  '<div class="h-ad-price">' + priceTxt + '</div>' +
-                  deliveryTag +
-                '</div>' +
-                '<span class="h-ad-fav">♡</span>' +
-              '</div>' +
-              '<div class="h-ad-meta">' +
-                '<div>' + subTxt + '</div>' +
-                '<div>📍 ' + locTxt + '</div>' +
-              '</div>' +
-            '</div>' +
-          '</a>'
-        );
-      }).join('');
+            return (
+                '<a href="../annonce/detail.html?id=' + ad.id + '" class="h-ad-card">' +
+                    '<div class="h-ad-img"><img src="' + imgSrc + '" alt="' + titleTxt + '"></div>' +
+                    '<div class="h-ad-body">' +
+                        '<div class="h-ad-top">' +
+                            '<div>' +
+                                '<div class="h-ad-title">' + titleTxt + '</div>' +
+                                '<div class="h-ad-price">' + priceTxt + '</div>' +
+                                deliveryTag +
+                            '</div>' +
+                            '<span class="h-ad-fav">♡</span>' +
+                        '</div>' +
+                        '<div class="h-ad-meta">' +
+                            '<div>' + subTxt + '</div>' +
+                            '<div>📍 ' + locTxt + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</a>'
+            );
+        }).join('');
     }
 
     function sauvegarderCetteCategorie() {
-      let recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
-      const locVal = document.getElementById('filterLoc').value;
-      const titreRecherche = displayTitle + (locVal ? ' • ' + locVal : '');
+        let recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+        const locVal = document.getElementById('filterLoc').value;
+        const titreRecherche = displayTitle + (locVal ? ' • ' + locVal : '');
 
-      recherches = recherches.filter(function (r) {
-        return r.titre.toLowerCase() !== titreRecherche.toLowerCase();
-      });
+        recherches = recherches.filter(function (r) {
+            return r.titre.toLowerCase() !== titreRecherche.toLowerCase();
+        });
 
-      recherches.unshift({
-        id: Date.now(),
-        titre: titreRecherche,
-        categorie: cat,
-        lieu: locVal,
-        prixMax: document.getElementById('filterPrice').value,
-        alerte: true,
-        url: '../categories/categorie.html' + window.location.search
-      });
+        recherches.unshift({
+            id: Date.now(),
+            titre: titreRecherche,
+            categorie: cat,
+            lieu: locVal,
+            prixMax: document.getElementById('filterPrice').value,
+            alerte: true,
+            url: '../categories/categorie.html' + window.location.search
+        });
 
-      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
+        localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
 
-      const btn = document.getElementById('btnSaveCurrentSearch');
-      btn.textContent = '✅ Recherche sauvegardée !';
-      setTimeout(function () {
-        btn.textContent = '🔔 Sauvegarder la recherche';
-      }, 2500);
+        const btn = document.getElementById('btnSaveCurrentSearch');
+        btn.textContent = '✅ Recherche sauvegardée !';
+        setTimeout(function () {
+            btn.textContent = '🔔 Sauvegarder la recherche';
+        }, 2500);
     }
 
+    // Rendre chaque carte ville cliquable (Conakry, Kindia, Labé, Kankan, Nzérékoré...)
+    document.querySelectorAll('#immoShowcase a, #immoShowcase [onclick], #immoShowcase .city-card').forEach(function (cityEl) {
+        cityEl.addEventListener('click', function (e) {
+            const label = (cityEl.querySelector('span, p, strong, h4')?.textContent || cityEl.textContent || '').trim();
+            const knownCities = ['Conakry', 'Kindia', 'Labé', 'Kankan', 'Nzérékoré', 'Mamou', 'Boké', 'Faranah'];
+            const matchedCity = knownCities.find(c => normalizeStr(label).includes(normalizeStr(c)));
+            if (matchedCity) {
+                e.preventDefault();
+                const locSelect = document.getElementById('filterLoc');
+                if (locSelect) {
+                    const isSame = normalizeStr(locSelect.value) === normalizeStr(matchedCity);
+                    locSelect.value = isSame ? '' : matchedCity;
+                    document.getElementById('pageTitle').textContent = isSame ? baseTitle : `${baseTitle} à ${matchedCity}`;
+                    renderResults();
+                }
+            }
+        });
+    });
+
+    // Sauvegarder l'annonce sélectionnée au clic pour l'ouvrir instantanément dans detail.html
+    document.addEventListener('click', function (e) {
+        const card = e.target.closest('.h-ad-card');
+        if (card) {
+            const adId = new URL(card.href, window.location.origin).searchParams.get('id');
+            const found = getAllAds().find(a => String(a.id) === String(adId));
+            if (found) localStorage.setItem('gsd_selected_ad', JSON.stringify(found));
+        }
+    });
+
     renderResults();
-  </script>
+</script>
 
   <script src="../compte/param-sync.js"></script>
   <script src="../navbar.js"></script>
