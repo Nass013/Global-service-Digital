@@ -383,19 +383,48 @@
     <div class="filter-pills-row">
       <div class="filter-pill">
         <span>📍</span>
-        <select id="filterLoc" onchange="renderResults()">
-          <option value="">Choisir une localisation</option>
-          <option value="Conakry">Conakry</option>
-          <option value="Ratoma">Ratoma</option>
-          <option value="Kaloum">Kaloum</option>
-          <option value="Matam">Matam</option>
-          <option value="Dixinn">Dixinn</option>
-          <option value="Matoto">Matoto</option>
-          <option value="Kindia">Kindia</option>
-          <option value="Labé">Labé</option>
-          <option value="Kankan">Kankan</option>
-          <option value="Nzérékoré">Nzérékoré</option>
-        </select>
+        <input type="text" id="filterLoc" list="guineaLocationsList" oninput="renderResults()" placeholder="Toute la Guinée (ville, quartier...)" autocomplete="off" style="background:transparent; border:none; color:inherit; font-weight:700; font-size:0.92rem; outline:none; min-width:210px;" />
+        <datalist id="guineaLocationsList">
+          <option value="Conakry">
+          <option value="Kaloum">
+          <option value="Dixinn">
+          <option value="Matam">
+          <option value="Ratoma">
+          <option value="Matoto">
+          <option value="Coyah">
+          <option value="Dubréka">
+          <option value="Forécariah">
+          <option value="Kindia">
+          <option value="Télimélé">
+          <option value="Boké">
+          <option value="Boffa">
+          <option value="Fria">
+          <option value="Gaoual">
+          <option value="Koundara">
+          <option value="Labé">
+          <option value="Koubia">
+          <option value="Lélouma">
+          <option value="Mali">
+          <option value="Tougué">
+          <option value="Mamou">
+          <option value="Dalaba">
+          <option value="Pita">
+          <option value="Kankan">
+          <option value="Kérouané">
+          <option value="Kouroussa">
+          <option value="Mandiana">
+          <option value="Siguiri">
+          <option value="Faranah">
+          <option value="Dabola">
+          <option value="Dinguiraye">
+          <option value="Kissidougou">
+          <option value="Nzérékoré">
+          <option value="Beyla">
+          <option value="Guéckédou">
+          <option value="Lola">
+          <option value="Macenta">
+          <option value="Yomou">
+        </datalist>
       </div>
 
       <div class="filter-pill">
@@ -506,8 +535,10 @@
         return Array.from(new Map(combined.map(ad => [ad.id || ad.title, ad])).values());
     }
 
-    function renderResults() {
+       function renderResults() {
         const locFilter = normalizeStr(document.getElementById('filterLoc').value);
+        const maxPrice = Number(document.getElementById('filterPrice').value || 0);
+        const sortMode = document.getElementById('filterSort').value;
         const maxPrice = Number(document.getElementById('filterPrice').value || 0);
         const sortMode = document.getElementById('filterSort').value;
 
