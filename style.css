@@ -1817,3 +1817,11 @@ body {
     transform: none !important;
     transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
+html body.dark-theme .gsd-recent-item,
+html body.dark-theme .recent-search-card,
+html body.dark-theme #recentSearchBox,
+html body.dark-theme #recentSearchBox > a {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
