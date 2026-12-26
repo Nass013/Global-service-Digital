@@ -358,6 +358,18 @@ function injectGlobalNavbar() {
   if (user && user.settings && user.settings.theme === 'dark') {
     document.body.classList.add('dark-theme');
   }
+  // Redirection propre et sans tremblement lors de la validation d'une recherche
+  const gSearchForm = document.getElementById('globalSearchForm') || document.querySelector('.search-bar');
+  const gSearchInput = document.getElementById('globalSearchInput') || document.querySelector('.search-bar input');
+  if (gSearchForm && gSearchInput) {
+    gSearchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const qVal = gSearchInput.value.trim();
+      if (!qVal) return;
+      window.location.href = SITE_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(qVal);
+    }, true);
+  }
 
   // Injecter les correctifs CSS prioritaires pour le mode sombre sur tout le site
   const darkFixStyle = document.createElement('style');
