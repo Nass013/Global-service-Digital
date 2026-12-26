@@ -1791,33 +1791,3 @@ body:not(.dark-theme) .gsd-footer a:visited {
         text-align: left;
     }
 }
-/* ==========================================================================
-   ARRÊT IMMÉDIAT DU TREMBLEMENT SUR LES RÉSULTATS DE RECHERCHE
-   ========================================================================== */
-html, body {
-    overflow-x: hidden !important;
-    width: 100% !important;
-    margin: 0 !important;
-}
-
-#filteredResultsSection,
-#filteredCardsGrid,
-#filteredResultsSection * {
-    transition: none !important;
-    animation: none !important;
-    transform: none !important;
-}
-
-#filteredCardsGrid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
-    gap: 16px !important;
-    min-height: 320px !important;
-    align-items: start !important;
-}
-
-#filteredCardsGrid .lbc-card {
-    height: auto !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-}
