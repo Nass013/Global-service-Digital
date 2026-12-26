@@ -467,15 +467,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
   if (recherches.length === 0) return;
 
-  // Supprime l'aspect d'une seule grande boîte vide pour afficher une rangée de cartes cliquables
-  conteneurRecentes.style.display = 'flex';
-  conteneurRecentes.style.flexWrap = 'wrap';
-  conteneurRecentes.style.gap = '12px';
-  conteneurRecentes.style.background = 'transparent';
-  conteneurRecentes.style.border = 'none';
-  conteneurRecentes.style.padding = '0';
+        // Affichage stable en grille sans débordement horizontal
+        conteneurRecentes.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; background: transparent; border: none; padding: 0; box-sizing: border-box;';
 
-           let u = null;
+        let u = null;
         try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
         const allAds = [
             ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
@@ -483,11 +478,7 @@ window.addEventListener('DOMContentLoaded', () => {
             ...(u && Array.isArray(u.myAds) ? u.myAds : [])
         ];
 
-        conteneurRecentes.style.flexWrap = 'nowrap';
-        conteneurRecentes.style.overflowX = 'auto';
-        conteneurRecentes.style.paddingBottom = '8px';
-
-        conteneurRecentes.innerHTML = recherches.slice(0, 8).map(r => {
+        conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
             const titre = (r.titre || '').trim();
             const qClean = titre.toLowerCase();
             const targetUrl = APP_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(titre);
@@ -501,27 +492,27 @@ window.addEventListener('DOMContentLoaded', () => {
 
             return `
             <a href="${targetUrl}" class="recent-search-card" style="
-                flex: 0 0 140px;
                 display: block;
                 border-radius: 14px;
                 overflow: hidden;
                 text-decoration: none;
                 color: inherit;
-                margin: 0;
-                padding: 0;
-                cursor: pointer;
+                border: 1px solid #2d3b34;
+                background: #1b2420;
+                box-sizing: border-box;
             ">
-                <div style="height: 95px; width: 100%; background: #141b18; overflow: hidden;">
+                <div style="height: 90px; width: 100%; background: #141b18; overflow: hidden;">
                     <img src="${imgUrl}" alt="${titre}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                 </div>
                 <div style="padding: 8px 10px;">
                     <strong style="display: block; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${titre}</strong>
-                    <span style="font-size: 0.72rem; color: #4ade80;">Voir les annonces ›</span>
+                    <span style="font-size: 0.72rem; color: #4ade80;">Voir ›</span>
                 </div>
             </a>
             `;
         }).join('');
+    
+    });
 
-});
   
 })();
