@@ -747,64 +747,19 @@ function initMobileDrawer() {
 }
 
 function renderSearchResultsFromUrl() {
-  if (window.__gsdSearchRendered) return;
   const params = new URLSearchParams(window.location.search);
   const queryParam = (params.get('q') || '').trim();
   const catParam = (params.get('cat') || '').trim();
   if (!queryParam && !catParam) return;
-  window.__gsdSearchRendered = true;
 
-
-  const searchInput = document.getElementById('globalSearchInput');
+  const searchInput = document.getElementById('globalSearchInput') || document.getElementById('searchInput');
   if (searchInput && queryParam) searchInput.value = queryParam;
 
-  let currentUser = null;
-  try { currentUser = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
-
-  const allAds = [
-    ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
-    ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
-    ...(currentUser && Array.isArray(currentUser.myAds) ? currentUser.myAds : [])
-  ];
-  const uniqueAds = Array.from(new Map(allAds.map(ad => [ad.id || ad.title, ad])).values());
-
-  const results = uniqueAds.filter(ad => {
-    const matchQuery = !queryParam ||
-      (ad.title || '').toLowerCase().includes(queryParam.toLowerCase()) ||
-      (ad.category || '').toLowerCase().includes(queryParam.toLowerCase()) ||
-      (ad.city || '').toLowerCase().includes(queryParam.toLowerCase()) ||
-      (ad.description || '').toLowerCase().includes(queryParam.toLowerCase());
-    const matchCat = !catParam || (ad.category || '').toLowerCase() === catParam.toLowerCase();
-    return matchQuery && matchCat;
-  });
-
-  const targetContainer = document.querySelector('main') || document.body;
-  const oldSection = document.getElementById('gsdSearchResultsBlock');
-  if (oldSection) oldSection.remove();
-
-  const section = document.createElement('section');
-  section.id = 'gsdSearchResultsBlock';
-  section.style.cssText = 'max-width:1180px;margin:22px auto;padding:0 20px;';
-  const label = queryParam ? `Résultats pour « ${queryParam} »` : `Catégorie : ${catParam}`;
-
-  if (results.length === 0) {
-    section.innerHTML = `<div style="padding:20px;border-radius:16px;border:1px solid #2d3b34;display:flex;justify-content:space-between;align-items:center;"><div><h2>${label} (0)</h2><p>Aucune annonce publiée ne correspond à cette recherche.</p></div><a href="${SITE_ROOT}index.html" style="background:#009444;color:#fff;padding:8px 16px;border-radius:999px;text-decoration:none;font-weight:700;">Tout afficher</a></div>`;
-  } else {
-    const cardsHtml = results.map(ad => {
-      const imgHtml = ad.photo ? `<img src="${ad.photo}" alt="${ad.title}" style="width:100%;height:100%;object-fit:cover;">` : '📦';
-      return `<a href="${SITE_ROOT}annonce/detail.html?id=${encodeURIComponent(ad.id || '')}" class="gsd-search-card" style="text-decoration:none;color:inherit;border:1px solid #2d3b34;border-radius:14px;overflow:hidden;display:block;"><div style="height:185px;background:#1f2924;display:flex;align-items:center;justify-content:center;overflow:hidden;">${imgHtml}</div><div style="padding:12px;"><strong style="display:block;font-size:0.98rem;margin-bottom:4px;">${ad.title}</strong><span style="color:#009444;font-weight:800;font-size:0.95rem;">${Number(ad.price || 0).toLocaleString('fr-FR')} GNF</span></div></a>`;
-    }).join('');
-
-    section.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h2>${label} (${results.length})</h2><a href="${SITE_ROOT}index.html" style="border:1.5px solid #009444;color:#009444;padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:700;">✕ Réinitialiser</a></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;">${cardsHtml}</div>`;
+  if (typeof filterByCategory === 'function' && catParam && !queryParam) {
+    filterByCategory(catParam);
   }
-
-  targetContainer.prepend(section);
-  section.querySelectorAll('.gsd-search-card').forEach((card, idx) => {
-    card.addEventListener('click', () => {
-      try { localStorage.setItem('gsd_selected_ad', JSON.stringify(results[idx])); } catch (e) {}
-    });
-  });
 }
+
 
 function startNavbarAndSite() {
   injectGlobalNavbar();
