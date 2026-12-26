@@ -600,11 +600,12 @@
         const deliveryTag = ad.delivery ? '<span class="lbc-delivery-tag" style="margin-top:8px;">🚚 Livraison disponible</span>' : '';
         const subTxt = ad.subCategory || ad.category || cat;
         const locTxt = (ad.city || ad.location || ad.lieu || 'Conakry') + (ad.district ? ' • ' + ad.district : '');
-
         const isFav = savedFavs.some(f => String(f.id || f.title) === String(ad.id || titleTxt));
-        const favIconHtml = isFav
-          ? '<span class="h-ad-fav" data-ad-id="' + ad.id + '" style="color:#009444; font-size:1.35rem; cursor:pointer;" title="Retirer des favoris">♥</span>'
-          : '<span class="h-ad-fav" data-ad-id="' + ad.id + '" style="font-size:1.35rem; cursor:pointer;" title="Ajouter aux favoris">♡</span>';
+        const heartSvgOutline = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+        const heartSvgFilled = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#009444" stroke="#009444" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+
+        const favIconHtml = '<span class="h-ad-fav" data-ad-id="' + ad.id + '" style="display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%; background:rgba(0,148,68,0.12); cursor:pointer; flex-shrink:0;" title="' + (isFav ? 'Retirer des favoris' : 'Ajouter aux favoris') + '">' + (isFav ? heartSvgFilled : heartSvgOutline) + '</span>';
+
 
             return (
                 '<a href="../annonce/detail.html?id=' + ad.id + '" class="h-ad-card">' +
@@ -691,32 +692,50 @@
             const adObj = getAllAds().find(a => String(a.id) === String(adId));
             if (!adObj) return;
 
-            let favs = JSON.parse(localStorage.getItem('gsd_favorites') || '[]');
+            let favs = [];
+            try { favs = JSON.parse(localStorage.getItem('gsd_favorites') || '[]'); } catch (err) { favs = []; }
+
             const idx = favs.findIndex(f => String(f.id || f.title) === String(adObj.id || adObj.title));
+
+            const heartSvgOutline = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+            const heartSvgFilled = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#009444" stroke="#009444" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
 
             if (idx >= 0) {
                 favs.splice(idx, 1);
-                favBtn.textContent = '♡';
-                favBtn.style.color = '';
+                favBtn.innerHTML = heartSvgOutline;
             } else {
-                favs.unshift(adObj);
-                favBtn.textContent = '♥';
-                favBtn.style.color = '#009444';
+                const safePhoto = (adObj.photo && adObj.photo.length > 500000) ? '' : (adObj.photo || adObj.image || '');
+                favs.unshift({
+                    id: adObj.id,
+                    title: adObj.title || adObj.titre || 'Annonce',
+                    price: adObj.price || adObj.prix || 0,
+                    city: adObj.city || adObj.location || 'Conakry',
+                    district: adObj.district || '',
+                    category: adObj.category || cat,
+                    photo: safePhoto,
+                    sellerName: adObj.sellerName || 'Membre',
+                    delivery: adObj.delivery || ''
+                });
+                favBtn.innerHTML = heartSvgFilled;
             }
 
-            localStorage.setItem('gsd_favorites', JSON.stringify(favs));
+            try {
+                localStorage.setItem('gsd_favorites', JSON.stringify(favs));
+            } catch (err) {
+                favs[0].photo = '';
+                localStorage.setItem('gsd_favorites', JSON.stringify(favs));
+            }
+
+            document.querySelectorAll('.fav-count-badge').forEach(b => {
+                b.textContent = favs.length;
+                b.style.setProperty('display', favs.length > 0 ? 'flex' : 'none', 'important');
+            });
             if (typeof window.updateTopNavBadges === 'function') {
                 window.updateTopNavBadges();
             }
             return;
         }
 
-        const card = e.target.closest('.h-ad-card');
-        if (card) {
-            const adId = new URL(card.href, window.location.origin).searchParams.get('id');
-            const found = getAllAds().find(a => String(a.id) === String(adId));
-            if (found) localStorage.setItem('gsd_selected_ad', JSON.stringify(found));
-        }
     });
 
 
