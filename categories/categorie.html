@@ -535,7 +535,7 @@
         return Array.from(new Map(combined.map(ad => [ad.id || ad.title, ad])).values());
     }
 
-       function renderResults() {
+      function renderResults() {
         const locFilter = normalizeStr(document.getElementById('filterLoc').value);
         const maxPrice = Number(document.getElementById('filterPrice').value || 0);
         const sortMode = document.getElementById('filterSort').value;
