@@ -535,21 +535,28 @@
         return Array.from(new Map(combined.map(ad => [ad.id || ad.title, ad])).values());
     }
 
-      function renderResults() {
-        const locFilter = normalizeStr(document.getElementById('filterLoc').value);
-        const maxPrice = Number(document.getElementById('filterPrice').value || 0);
-        const sortMode = document.getElementById('filterSort').value;
+        function renderResults() {
+        const rawLocText = document.getElementById('filterLoc').value.trim();
+        const locFilter = normalizeStr(rawLocText);
+        const topBarVal = normalizeStr(document.getElementById('globalSearchInput')?.value || '');
+        const activeQuery = normalizeStr(qParam) || topBarVal;
+
+        if (!activeQuery) {
+            document.getElementById('pageTitle').textContent = rawLocText ? `${baseTitle} à ${rawLocText}` : baseTitle;
+        } else {
+            document.getElementById('pageTitle').textContent = `Résultats pour "${qParam || document.getElementById('globalSearchInput').value.trim()}"`;
+        }
+
         const maxPrice = Number(document.getElementById('filterPrice').value || 0);
         const sortMode = document.getElementById('filterSort').value;
 
         let ads = getAllAds().filter(function (ad) {
-            if (qParam) {
-                const q = normalizeStr(qParam);
+            if (activeQuery) {
                 const text = normalizeStr([
                     ad.title, ad.titre, ad.category, ad.categorie,
-                    ad.subCategory, ad.sousCategorie, ad.city, ad.district
+                    ad.subCategory, ad.sousCategorie, ad.city, ad.district, ad.description
                 ].join(' '));
-                if (!text.includes(q)) return false;
+                if (!text.includes(activeQuery)) return false;
             }
 
             const adCat = normalizeStr(ad.category || ad.categorie || '');
