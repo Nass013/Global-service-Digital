@@ -476,16 +476,19 @@ window.addEventListener('DOMContentLoaded', () => {
             const imgUrl = (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
 
             return `
-            <a href="${targetUrl}" class="recent-search-card" style="
+            <a href="${targetUrl}" class="gsd-recent-item" style="
                 display: block;
                 border-radius: 14px;
                 overflow: hidden;
                 text-decoration: none;
                 color: inherit;
-                border: 1px solid #2d3b34;
+                border: none !important;
+                outline: none !important;
+                box-shadow: none !important;
                 background: #1b2420;
                 box-sizing: border-box;
             ">
+
                 <div style="height: 90px; width: 100%; background: #141b18; overflow: hidden;">
                     <img src="${imgUrl}" alt="${titre}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                 </div>
