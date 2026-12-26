@@ -591,14 +591,20 @@
                 '</div>';
             return;
         }
+      const savedFavs = JSON.parse(localStorage.getItem('gsd_favorites') || '[]');
 
-        listEl.innerHTML = ads.map(function (ad) {
-            const imgSrc = (ad.images && ad.images[0]) || ad.image || ad.photo || '../images/logo.png';
-            const titleTxt = ad.title || ad.titre || 'Annonce';
-            const priceTxt = Number(ad.price || ad.prix || 0).toLocaleString('fr-FR') + ' GNF';
-            const deliveryTag = ad.delivery ? '<span class="lbc-delivery-tag" style="margin-top:8px;">🚚 Livraison disponible</span>' : '';
-            const subTxt = ad.subCategory || ad.category || cat;
-            const locTxt = (ad.city || ad.location || ad.lieu || 'Conakry') + (ad.district ? ' • ' + ad.district : '');
+      listEl.innerHTML = ads.map(function (ad) {
+        const imgSrc = (ad.images && ad.images[0]) || ad.image || ad.photo || '../images/logo.png';
+        const titleTxt = ad.title || ad.titre || 'Annonce';
+        const priceTxt = Number(ad.price || ad.prix || 0).toLocaleString('fr-FR') + ' GNF';
+        const deliveryTag = ad.delivery ? '<span class="lbc-delivery-tag" style="margin-top:8px;">🚚 Livraison disponible</span>' : '';
+        const subTxt = ad.subCategory || ad.category || cat;
+        const locTxt = (ad.city || ad.location || ad.lieu || 'Conakry') + (ad.district ? ' • ' + ad.district : '');
+
+        const isFav = savedFavs.some(f => String(f.id || f.title) === String(ad.id || titleTxt));
+        const favIconHtml = isFav
+          ? '<span class="h-ad-fav" data-ad-id="' + ad.id + '" style="color:#009444; font-size:1.35rem; cursor:pointer;" title="Retirer des favoris">♥</span>'
+          : '<span class="h-ad-fav" data-ad-id="' + ad.id + '" style="font-size:1.35rem; cursor:pointer;" title="Ajouter aux favoris">♡</span>';
 
             return (
                 '<a href="../annonce/detail.html?id=' + ad.id + '" class="h-ad-card">' +
@@ -610,7 +616,7 @@
                                 '<div class="h-ad-price">' + priceTxt + '</div>' +
                                 deliveryTag +
                             '</div>' +
-                            '<span class="h-ad-fav">♡</span>' +
+                          favIconHtml +
                         '</div>' +
                         '<div class="h-ad-meta">' +
                             '<div>' + subTxt + '</div>' +
@@ -671,6 +677,40 @@
 
     // Sauvegarder l'annonce sélectionnée au clic pour l'ouvrir instantanément dans detail.html
     document.addEventListener('click', function (e) {
+        const favBtn = e.target.closest('.h-ad-fav');
+        if (favBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (!localStorage.getItem('gsd_user')) {
+                window.location.href = '../page%20connexion/login.html';
+                return;
+            }
+
+            const adId = favBtn.dataset.adId;
+            const adObj = getAllAds().find(a => String(a.id) === String(adId));
+            if (!adObj) return;
+
+            let favs = JSON.parse(localStorage.getItem('gsd_favorites') || '[]');
+            const idx = favs.findIndex(f => String(f.id || f.title) === String(adObj.id || adObj.title));
+
+            if (idx >= 0) {
+                favs.splice(idx, 1);
+                favBtn.textContent = '♡';
+                favBtn.style.color = '';
+            } else {
+                favs.unshift(adObj);
+                favBtn.textContent = '♥';
+                favBtn.style.color = '#009444';
+            }
+
+            localStorage.setItem('gsd_favorites', JSON.stringify(favs));
+            if (typeof window.updateTopNavBadges === 'function') {
+                window.updateTopNavBadges();
+            }
+            return;
+        }
+
         const card = e.target.closest('.h-ad-card');
         if (card) {
             const adId = new URL(card.href, window.location.origin).searchParams.get('id');
@@ -678,6 +718,7 @@
             if (found) localStorage.setItem('gsd_selected_ad', JSON.stringify(found));
         }
     });
+
 
     renderResults();
 </script>
