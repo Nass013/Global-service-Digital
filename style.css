@@ -1791,3 +1791,29 @@ body:not(.dark-theme) .gsd-footer a:visited {
         text-align: left;
     }
 }
+/* ==========================================================================
+   STOPPER DÉFINITIVEMENT LE TREMBLEMENT (BARRE DE DÉFILEMENT + HOVER)
+   ========================================================================== */
+html {
+    overflow-y: scroll !important;
+    overflow-x: hidden !important;
+    scrollbar-gutter: auto !important;
+}
+
+body {
+    overflow-x: hidden !important;
+    min-height: 101vh !important;
+}
+
+/* Supprimer le déplacement vertical au survol qui fait trembler les cartes */
+.lbc-card,
+.lbc-card:hover,
+.recent-search-card,
+.recent-search-card:hover,
+.trend-card,
+.trend-card:hover,
+.h-ad-card,
+.h-ad-card:hover {
+    transform: none !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
