@@ -361,15 +361,23 @@ function injectGlobalNavbar() {
   // Redirection propre et sans tremblement lors de la validation d'une recherche
   const gSearchForm = document.getElementById('globalSearchForm') || document.querySelector('.search-bar');
   const gSearchInput = document.getElementById('globalSearchInput') || document.querySelector('.search-bar input');
+  const gSearchBtn = gSearchForm ? gSearchForm.querySelector('button') : null;
+
+  const launchGsdSearch = (e) => {
+    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    const qVal = gSearchInput ? gSearchInput.value.trim() : '';
+    if (!qVal) return;
+    window.location.href = SITE_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(qVal);
+  };
+
   if (gSearchForm && gSearchInput) {
-    gSearchForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const qVal = gSearchInput.value.trim();
-      if (!qVal) return;
-      window.location.href = SITE_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(qVal);
+    gSearchForm.addEventListener('submit', launchGsdSearch, true);
+    if (gSearchBtn) gSearchBtn.addEventListener('click', launchGsdSearch, true);
+    gSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') launchGsdSearch(e);
     }, true);
   }
+
 
   // Injecter les correctifs CSS prioritaires pour le mode sombre sur tout le site
   const darkFixStyle = document.createElement('style');
