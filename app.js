@@ -312,25 +312,10 @@ if (searchForm && searchInput) {
         e.stopImmediatePropagation();
         const q = searchInput.value.trim();
         if (!q) return;
-
-        const results = getAllAds().filter(a =>
-            (a.title || '').toLowerCase().includes(q.toLowerCase()) ||
-            (a.city || '').toLowerCase().includes(q.toLowerCase()) ||
-            (a.category || '').toLowerCase().includes(q.toLowerCase())
-        );
-
-        if (filteredTitle) filteredTitle.textContent = 'Résultats pour "' + q + '" (' + results.length + ')';
-        if (filteredGrid) {
-            filteredGrid.innerHTML = results.length === 0
-                ? '<p style="padding:20px; opacity:0.75;">Aucune annonce trouvée pour « ' + q + ' ».</p>'
-                : '';
-            results.forEach(ad => filteredGrid.appendChild(createLbcCard(ad)));
-        }
-        if (homeFeedSections) homeFeedSections.classList.add('hidden');
-        if (filteredSection) filteredSection.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'auto' });
-    });
+        window.location.href = 'categories/categorie.html?q=' + encodeURIComponent(q);
+    }, true);
 }
+
 
 // Appliquer automatiquement tes images locales de images/accueil/ sur les blocs de l'accueil
 (function applyHomeCustomImages() {
