@@ -304,33 +304,34 @@ document.querySelectorAll('.categories-nav a').forEach(link => {
 });
 
 
-const searchForm = document.getElementById('searchForm');
-const searchInput = document.getElementById('searchInput');
-if (searchForm) {
+const searchForm = document.getElementById('searchForm') || document.getElementById('globalSearchForm');
+const searchInput = document.getElementById('searchInput') || document.getElementById('globalSearchInput');
+if (searchForm && searchInput) {
     searchForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        e.stopImmediatePropagation();
         const q = searchInput.value.trim();
         if (!q) return;
 
-        const recentBox = document.getElementById('recentSearchBox');
-        if (recentBox) {
-            recentBox.innerHTML = '<strong>🔍 Dernière recherche : "' + q + '"</strong><p>Cliquez pour relancer cette recherche en Guinée</p>';
-        }
-
         const results = getAllAds().filter(a =>
-            a.title.toLowerCase().includes(q.toLowerCase()) ||
-            a.city.toLowerCase().includes(q.toLowerCase()) ||
-            a.category.toLowerCase().includes(q.toLowerCase())
+            (a.title || '').toLowerCase().includes(q.toLowerCase()) ||
+            (a.city || '').toLowerCase().includes(q.toLowerCase()) ||
+            (a.category || '').toLowerCase().includes(q.toLowerCase())
         );
-        if (filteredTitle) filteredTitle.textContent = 'Résultats pour "' + q + '"';
+
+        if (filteredTitle) filteredTitle.textContent = 'Résultats pour "' + q + '" (' + results.length + ')';
         if (filteredGrid) {
-            filteredGrid.innerHTML = '';
+            filteredGrid.innerHTML = results.length === 0
+                ? '<p style="padding:20px; opacity:0.75;">Aucune annonce trouvée pour « ' + q + ' ».</p>'
+                : '';
             results.forEach(ad => filteredGrid.appendChild(createLbcCard(ad)));
         }
         if (homeFeedSections) homeFeedSections.classList.add('hidden');
         if (filteredSection) filteredSection.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'auto' });
     });
 }
+
 // Appliquer automatiquement tes images locales de images/accueil/ sur les blocs de l'accueil
 (function applyHomeCustomImages() {
     // 1. Bannière "C'est le moment de vendre"
