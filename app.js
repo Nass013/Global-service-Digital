@@ -372,7 +372,8 @@ if (searchForm && searchInput) {
     });
 
     if (typeof refreshHomeBadges === 'function') refreshHomeBadges();
-  }
+}
+
   // Synchroniser le thème (clair, sombre ou appareil) y compris au retour arrière (pageshow)
   function applyGlobalTheme() {
     const u = JSON.parse(localStorage.getItem('gsd_user'));
@@ -486,14 +487,15 @@ window.addEventListener('DOMContentLoaded', () => {
 
     
     });
-// Charger automatiquement les photos haute définition depuis IndexedDB (GSD_DB)
+// Charger automatiquement les annonces et photos depuis IndexedDB (GSD_DB)
 (async function restoreImagesFromDB() {
     if (!window.GSD_DB) return;
     try {
         const dbAds = await window.GSD_DB.getAllAds();
         if (!dbAds || dbAds.length === 0) return;
 
-        const localAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
+        let localAds = [];
+        try { localAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || []; } catch (e) {}
         const dbMap = new Map(dbAds.map(a => [String(a.id), a]));
 
         const merged = localAds.map(ad => {
@@ -507,37 +509,13 @@ window.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        if (typeof renderHomeAds === 'function') {
-            renderHomeAds(merged);
-        } else {
-            document.querySelectorAll('.lbc-card, .h-ad-card').forEach(card => {
-                const href = card.getAttribute('href') || '';
-                const idMatch = href.match(/[?&]id=([^&]+)/);
-                if (!idMatch) return;
-                const full = dbMap.get(idMatch[1]);
-                if (full && full.photo) {
-                    const imgBox = card.querySelector('.lbc-card-img, .lbc-img-box, .h-ad-img');
-                    if (imgBox && !imgBox.querySelector('img')) {
-                    imgBox.innerHTML = '<img src="' + full.photo + '" alt="' + (full.title || '') + '" style="width:100%; height:100%; object-fit:cover; display:block;">';
-                    }
-                }
-            });
-        }
+        const lightList = merged.map(a => ({ ...a, photos: a.photo ? [a.photo] : [] }));
+        try { localStorage.setItem('gsd_all_ads', JSON.stringify(lightList)); } catch (e) {}
 
-        // Mettre aussi à jour les miniatures des "Recherches récentes"
-        document.querySelectorAll('#recentSearchBox a').forEach(link => {
-            const titleEl = link.querySelector('strong');
-            const imgEl = link.querySelector('img');
-            if (!titleEl || !imgEl) return;
-            const q = titleEl.textContent.trim().toLowerCase();
-            const found = dbAds.find(a =>
-                (a.title || '').toLowerCase().includes(q) ||
-                (a.category || '').toLowerCase().includes(q)
-            );
-            if (found && found.photo) imgEl.src = found.photo;
-        });
+        if (typeof renderHomeFeed === 'function') {
+            renderHomeFeed();
+        }
     } catch (e) {
         console.error('Erreur chargement photos IndexedDB :', e);
     }
 })();
-
