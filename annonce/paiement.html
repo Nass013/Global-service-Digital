@@ -328,9 +328,31 @@
         document.getElementById('payAdSeller').textContent = 'Vendu par ' + (adToBuy.sellerName || 'Vendeur') + ' • ' + (adToBuy.city || 'Guinée');
         refreshPaymentTotals();
 
-        if (adToBuy.photo) {
-            document.getElementById('payAdThumb').innerHTML = '<img src="' + adToBuy.photo + '" alt="">';
+        let adPhoto = adToBuy.photo || (adToBuy.photos && adToBuy.photos[0]) || '';
+        
+        if (!adPhoto && adToBuy.id) {
+          const allAds = [
+            ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
+            ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
+            ...(user && Array.isArray(user.myAds) ? user.myAds : [])
+          ];
+          const fullAd = allAds.find(a => String(a.id) === String(adToBuy.id));
+          if (fullAd) {
+            adPhoto = fullAd.photo || (fullAd.photos && fullAd.photos[0]) || '';
+          }
         }
+        
+        if (!adPhoto) {
+          const storedSelected = JSON.parse(localStorage.getItem('gsd_selected_ad') || 'null');
+          if (storedSelected && String(storedSelected.id) === String(adToBuy.id)) {
+            adPhoto = storedSelected.photo || (storedSelected.photos && storedSelected.photos[0]) || '';
+          }
+        }
+        
+        if (adPhoto) {
+          document.getElementById('payAdThumb').innerHTML = '<img src="' + adPhoto + '" alt="">';
+        }
+
 
         // Sélection du moyen de paiement
         let selectedMethod = 'Orange Money';
