@@ -302,8 +302,6 @@ document.querySelectorAll('.categories-nav a').forEach(link => {
     filterByCategory(txt === 'Bons plans !' ? 'ALL' : txt);
   });
 });
-
-
 const searchForm = document.getElementById('searchForm') || document.getElementById('globalSearchForm');
 const searchInput = document.getElementById('searchInput') || document.getElementById('globalSearchInput');
 if (searchForm && searchInput) {
