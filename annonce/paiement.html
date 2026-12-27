@@ -467,13 +467,29 @@
             });
             localStorage.setItem('gsd_users', JSON.stringify(allUsers));
 
-            // 3. Retirer automatiquement l'annonce achetée des publications en ligne
-            const allAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
-            const remainingAds = allAds.filter(item =>
-                !(String(item.id) === String(adToBuy.id) ||
-                  (item.title === adToBuy.title && item.sellerName === adToBuy.sellerName))
-            );
-            localStorage.setItem('gsd_all_ads', JSON.stringify(remainingAds));
+          // 3. Retirer automatiquement l'annonce achetée de toutes les listes
+            const isSameAd = (item) =>
+              String(item.id) === String(adToBuy.id) ||
+              (item.title === adToBuy.title && item.sellerName === adToBuy.sellerName);
+            
+            ['gsd_all_ads', 'gsd_ads'].forEach(storageKey => {
+              const list = JSON.parse(localStorage.getItem(storageKey) || '[]');
+              const remaining = list.filter(item => !isSameAd(item));
+              localStorage.setItem(storageKey, JSON.stringify(remaining));
+            });
+            
+            // Retirer aussi de user.myAds (compte connecté) et de gsd_users si l'accueil les lit
+            if (user && Array.isArray(user.myAds)) {
+              user.myAds = user.myAds.filter(item => !isSameAd(item));
+            }
+            const updatedUsers = (JSON.parse(localStorage.getItem('gsd_users') || '[]')).map(u => {
+              if (Array.isArray(u.myAds)) {
+                u.myAds = u.myAds.filter(item => !isSameAd(item));
+              }
+              return u;
+            });
+            localStorage.setItem('gsd_users', JSON.stringify(updatedUsers));
+            localStorage.removeItem('gsd_selected_ad');
 
             // 4. Retirer aussi des favoris si elle y était
             const favAds = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
