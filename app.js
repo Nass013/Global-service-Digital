@@ -354,7 +354,7 @@ if (searchForm && searchInput) {
             card.style.setProperty('color', '#ffffff', 'important');
         }
     });
-
+})();
    // Synchronisation instantanée en temps réel dès que gsd_favorites est modifié
   function syncFromStorage() {
     const favs = JSON.parse(localStorage.getItem('gsd_favorites')) || [];
