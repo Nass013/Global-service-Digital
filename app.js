@@ -475,30 +475,17 @@ window.addEventListener('DOMContentLoaded', () => {
             );
             const imgUrl = (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
 
-            return `
-            <a href="${targetUrl}" class="gsd-recent-item" style="
-                display: block;
-                border-radius: 14px;
-                overflow: hidden;
-                text-decoration: none;
-                color: inherit;
-                border: none !important;
-                outline: none !important;
-                box-shadow: none !important;
-                background: #1b2420;
-                box-sizing: border-box;
-            ">
-
-                <div style="height: 90px; width: 100%; background: #141b18; overflow: hidden;">
-                    <img src="${imgUrl}" alt="${titre}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                </div>
-                <div style="padding: 8px 10px;">
-                    <strong style="display: block; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${titre}</strong>
-                    <span style="font-size: 0.72rem; color: #4ade80;">Voir ›</span>
-                </div>
-            </a>
-            `;
+            return '<a href="' + targetUrl + '" class="gsd-recent-item" style="display:block; border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; border:none !important; outline:none !important; box-shadow:none !important; background:#1b2420; box-sizing:border-box;">' +
+                '<div style="height:90px; width:100%; background:#141b18; overflow:hidden;">' +
+                    '<img src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
+                '</div>' +
+                '<div style="padding:8px 10px;">' +
+                    '<strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + titre + '</strong>' +
+                    '<span style="font-size:0.72rem; color:#4ade80;">Voir ›</span>' +
+                '</div>' +
+            '</a>';
         }).join('');
+
     
     });
 // Charger automatiquement les photos haute définition depuis IndexedDB (GSD_DB)
