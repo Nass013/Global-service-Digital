@@ -102,9 +102,20 @@ if (currentUser) {
 const defaultAds = [];
 
 function getAllAds() {
-    const publishedAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
+    let publishedAds = [];
+    try { publishedAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || []; } catch (e) {}
+    if (publishedAds.length === 0) {
+        try {
+            const u = JSON.parse(localStorage.getItem('gsd_user') || 'null');
+            if (u && Array.isArray(u.myAds) && u.myAds.length > 0) {
+                publishedAds = u.myAds;
+                localStorage.setItem('gsd_all_ads', JSON.stringify(publishedAds));
+            }
+        } catch (e) {}
+    }
     return [...publishedAds, ...defaultAds];
 }
+
 
 function createLbcCard(ad) {
     const locationText = ad.district ? ad.city + ' · ' + ad.district : ad.city;
@@ -318,19 +329,13 @@ if (searchForm && searchInput) {
 // Appliquer automatiquement tes images locales de images/accueil/ sur les blocs de l'accueil
 (function applyHomeCustomImages() {
     // 1. Bannière "C'est le moment de vendre"
-    document.querySelectorAll('section, div').forEach(box => {
-        if (box.children.length <= 3 && box.textContent.includes("C'est le moment de vendre")) {
-            const btn = box.querySelector('a, button');
-            if (btn && btn.textContent.includes('Déposer une annonce') && box.offsetHeight > 80 && box.offsetHeight < 300) {
-                box.style.backgroundImage = "linear-gradient(rgba(0,0,0,0.42), rgba(0,0,0,0.42)), url('images/accueil/banniere-vendre.jpeg')";
-                box.style.backgroundSize = "cover";
-                box.style.backgroundPosition = "center";
-                box.style.color = "#ffffff";
-                const h = box.querySelector('h1, h2, h3, p');
-                if (h) h.style.color = "#ffffff";
-            }
-        }
+    document.querySelectorAll('.sell-cta-banner').forEach(box => {
+        box.style.setProperty('background', "linear-gradient(rgba(0,0,0,0.42), rgba(0,0,0,0.42)), url('images/accueil/banniere-vendre.jpeg') center/cover no-repeat", 'important');
+        box.style.setProperty('color', '#ffffff', 'important');
+        const h = box.querySelector('h1, h2, h3, p');
+        if (h) h.style.setProperty('color', '#ffffff', 'important');
     });
+
 
     // 2. Les 5 cartes "Tendance en ce moment"
     const trendImagesMap = {
@@ -341,13 +346,12 @@ if (searchForm && searchInput) {
         "Véhicules & Mobilité": "images/accueil/tendance-vehicules.jpeg"
     };
 
-    document.querySelectorAll('a, div').forEach(card => {
-        const txt = card.textContent.trim();
-        if (trendImagesMap[txt] && card.offsetHeight >= 110 && card.offsetHeight <= 260 && card.offsetWidth <= 320) {
-            card.style.backgroundImage = `linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 65%, transparent 100%), url('${trendImagesMap[txt]}')`;
-            card.style.backgroundSize = "cover";
-            card.style.backgroundPosition = "center";
-            card.style.color = "#ffffff";
+    document.querySelectorAll('.trend-card').forEach(card => {
+        const span = card.querySelector('span');
+        const txt = (span ? span.textContent : card.textContent).trim();
+        if (trendImagesMap[txt]) {
+            card.style.setProperty('background', "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 65%), url('" + trendImagesMap[txt] + "') center/cover no-repeat", 'important');
+            card.style.setProperty('color', '#ffffff', 'important');
         }
     });
 
