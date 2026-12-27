@@ -501,6 +501,50 @@ window.addEventListener('DOMContentLoaded', () => {
         }).join('');
     
     });
+// Charger automatiquement les photos haute définition depuis IndexedDB (GSD_DB)
+window.addEventListener('DOMContentLoaded', async () => {
+    if (!window.GSD_DB) return;
+    try {
+        const dbAds = await window.GSD_DB.getAllAds();
+        if (!dbAds || dbAds.length === 0) return;
+
+        // Fusionner les photos IndexedDB avec gsd_all_ads en mémoire
+        const localAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
+        const dbMap = new Map(dbAds.map(a => [String(a.id), a]));
+
+        const merged = localAds.map(ad => {
+            const full = dbMap.get(String(ad.id));
+            return full ? { ...ad, photo: full.photo || ad.photo, photos: full.photos || ad.photos } : ad;
+        });
+
+        // Ajouter les annonces présentes uniquement dans IndexedDB
+        dbAds.forEach(full => {
+            if (!merged.some(a => String(a.id) === String(full.id))) {
+                merged.unshift(full);
+            }
+        });
+
+        // Réactualiser l'affichage de l'accueil avec les photos restaurées
+        if (typeof renderHomeAds === 'function') {
+            renderHomeAds(merged);
+        } else {
+            document.querySelectorAll('.lbc-card, .h-ad-card').forEach(card => {
+                const href = card.getAttribute('href') || '';
+                const idMatch = href.match(/[?&]id=([^&]+)/);
+                if (!idMatch) return;
+                const full = dbMap.get(idMatch[1]);
+                if (full && full.photo) {
+                    const imgBox = card.querySelector('.lbc-img-box, .h-ad-img');
+                    if (imgBox && !imgBox.querySelector('img')) {
+                        imgBox.innerHTML = `<img src="${full.photo}" alt="${full.title || ''}" style="width:100%; height:100%; object-fit:cover;">`;
+                    }
+                }
+            });
+        }
+    } catch (e) {
+        console.error('Erreur chargement photos IndexedDB :', e);
+    }
+});
 
   
 })();
