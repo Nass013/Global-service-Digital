@@ -230,22 +230,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.stopPropagation();
                 if (!requireLogin(e)) return;
 
-                const safeAvatar = (sellerPhoto && sellerPhoto.length > 500000) ? '' : sellerPhoto;
-                try {
-                    localStorage.setItem('gsd_chat_context', JSON.stringify({
-                        adId: selectedAd.id || Date.now(),
-                        adTitle: selectedAd.title,
-                        adPrice: selectedAd.price,
-                        sellerName: sellerName,
-                        sellerAvatar: safeAvatar,
-                        sellerCity: cityName
-                    }));
-                } catch (err) {
-                    console.warn("Mémoire pleine, ouverture directe du chat :", err);
-                }
+            const chatPayload = {
+                adId: selectedAd.id || Date.now(),
+                adTitle: selectedAd.title || selectedAd.titre || 'Annonce',
+                adPrice: selectedAd.price || selectedAd.prix || 0,
+                sellerName: sellerName || 'Vendeur',
+                sellerAvatar: '',
+                sellerCity: cityName || 'Conakry'
+            };
 
-                window.location.href = '../message/message.html';
+            try {
+                localStorage.setItem('gsd_chat_context', JSON.stringify(chatPayload));
+            } catch (err) {
+                console.warn("Mémoire pleine, passage via URL :", err);
+            }
+
+            const params = new URLSearchParams({
+                adId: chatPayload.adId,
+                title: chatPayload.adTitle,
+                price: chatPayload.adPrice,
+                seller: chatPayload.sellerName,
+                city: chatPayload.sellerCity
             });
+            window.location.href = '../message/message.html?' + params.toString();
+
         }
     });
 
