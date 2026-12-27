@@ -270,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? window.calculerPrixAvecPromo(selectedAd.price)
                 : selectedAd.price;
 
-            const safePhoto = (selectedAd.photo && selectedAd.photo.length > 100000) ? '' : (selectedAd.photo || '');
+            const safePhoto = (selectedAd.photo && selectedAd.photo.length > 1500000) ? '' : (selectedAd.photo || '');
             const adForCheckout = {
                 id: selectedAd.id,
                 title: selectedAd.title,
