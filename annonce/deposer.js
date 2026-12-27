@@ -118,40 +118,39 @@ document.getElementById('publishAdForm').addEventListener('submit', async (e) =>
         createdAt: new Date().toLocaleDateString('fr-FR')
     };
 
-    // 1. Sauvegarde allégée dans user.myAds (évite de doubler le poids des 10 photos dans gsd_user)
-    if (!user.myAds) user.myAds = [];
-    const lightAdForUser = { ...newAd, photos: uploadedPhotos.slice(0, 1) };
-    user.myAds.unshift(lightAdForUser);
+    // 1. Sauvegarde complète (jusqu'à 10 photos / 15 Mo) dans IndexedDB
+    if (window.GSD_DB) {
+        try {
+            await window.GSD_DB.saveAd(newAd);
+        } catch (dbErr) {
+            console.error('Erreur IndexedDB :', dbErr);
+        }
+    }
 
+    // 2. Version légère (1 seule miniature) pour localStorage (accueil & profil)
+    const lightAd = {
+        ...newAd,
+        photos: newAd.photo ? [newAd.photo] : []
+    };
+
+    if (!user.myAds) user.myAds = [];
+    user.myAds.unshift(lightAd);
     try {
         if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
         else localStorage.setItem('gsd_user', JSON.stringify(user));
     } catch (err) {
-        // Si gsd_user est plein à cause d'anciennes annonces lourdes, on garde uniquement la 1re photo sur les anciennes
-        user.myAds.forEach(a => { if (a.photos) a.photos = a.photos.slice(0, 1); });
-        if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
-        else localStorage.setItem('gsd_user', JSON.stringify(user));
+        user.myAds = user.myAds.map(a => ({ ...a, photo: '', photos: [] }));
+        try { localStorage.setItem('gsd_user', JSON.stringify(user)); } catch (e) {}
     }
 
-    // 2. Sauvegarde globale dans gsd_all_ads (avec gestion automatique de quota)
-    const allAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || [];
-    allAds.unshift(newAd);
-
+    let allAds = [];
+    try { allAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || []; } catch (e) { allAds = []; }
+    allAds.unshift(lightAd);
     try {
         localStorage.setItem('gsd_all_ads', JSON.stringify(allAds));
     } catch (quotaErr) {
-        // Allège les galeries secondaires des anciennes annonces si le navigateur manque de place
-        for (let i = allAds.length - 1; i >= 1; i--) {
-            if (allAds[i].photos && allAds[i].photos.length > 1) {
-                allAds[i].photos = [allAds[i].photo];
-            }
-        }
-        try {
-            localStorage.setItem('gsd_all_ads', JSON.stringify(allAds));
-        } catch (e2) {
-            newAd.photos = uploadedPhotos.slice(0, 1);
-            localStorage.setItem('gsd_all_ads', JSON.stringify(allAds));
-        }
+        const compactAds = allAds.slice(0, 15).map(a => ({ ...a, photo: '', photos: [] }));
+        try { localStorage.setItem('gsd_all_ads', JSON.stringify(compactAds)); } catch (e2) {}
     }
 
     // 3. Si l'option code promo est cochée, création automatique dans les Bons Plans
@@ -173,7 +172,7 @@ document.getElementById('publishAdForm').addEventListener('submit', async (e) =>
             date: formattedDate,
             desc: `${percent}% sur ${adTitle}`,
             shortDesc: `Sur ${adTitle}`,
-            img: newAd.photo || '../images/accueil/tendance-tech.jpeg',
+            img: '../images/accueil/tendance-tech.jpeg',
             author: sellerPublicName
         };
 
@@ -185,14 +184,8 @@ document.getElementById('publishAdForm').addEventListener('submit', async (e) =>
             console.error('Erreur sauvegarde promo :', promoErr);
         }
     }
-    if (window.GSD_DB) {
-        try {
-            await window.GSD_DB.saveAd(newAd);
-        } catch (dbErr) {
-            console.error('Erreur IndexedDB :', dbErr);
-        }
-    }
 
     alert('🎉 Votre annonce a été publiée avec succès !');
     window.location.href = '../index.html';
 });
+
