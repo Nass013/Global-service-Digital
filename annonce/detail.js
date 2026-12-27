@@ -221,41 +221,42 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-       // 7. Bouton Message (sécurisé contre le dépassement de mémoire localStorage)
-    ['sideMsgBtn', 'stickyMsgBtn'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            el.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (!requireLogin(e)) return;
+// 7. Bouton Message (sécurisé contre le dépassement de mémoire localStorage)
+['sideMsgBtn', 'stickyMsgBtn'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!requireLogin(e)) return;
 
-            const chatPayload = {
-                adId: selectedAd.id || Date.now(),
-                adTitle: selectedAd.title || selectedAd.titre || 'Annonce',
-                adPrice: selectedAd.price || selectedAd.prix || 0,
-                sellerName: sellerName || 'Vendeur',
-                sellerAvatar: '',
-                sellerCity: cityName || 'Conakry'
-            };
+      const chatPayload = {
+        adId: selectedAd.id || Date.now(),
+        adTitle: selectedAd.title || selectedAd.titre || 'Annonce',
+        adPrice: selectedAd.price || selectedAd.prix || 0,
+        sellerName: sellerName || 'Vendeur',
+        sellerAvatar: '',
+        sellerCity: cityName || 'Conakry'
+      };
 
-            try {
-                localStorage.setItem('gsd_chat_context', JSON.stringify(chatPayload));
-            } catch (err) {
-                console.warn("Mémoire pleine, passage via URL :", err);
-            }
+      try {
+        localStorage.setItem('gsd_chat_context', JSON.stringify(chatPayload));
+      } catch (err) {
+        console.warn("Memoire pleine, passage via URL :", err);
+      }
 
-            const params = new URLSearchParams({
-                adId: chatPayload.adId,
-                title: chatPayload.adTitle,
-                price: chatPayload.adPrice,
-                seller: chatPayload.sellerName,
-                city: chatPayload.sellerCity
-            });
-            window.location.href = '../message/message.html?' + params.toString();
-
-        }
+      const params = new URLSearchParams({
+        adId: chatPayload.adId,
+        title: chatPayload.adTitle,
+        price: chatPayload.adPrice,
+        seller: chatPayload.sellerName,
+        city: chatPayload.sellerCity
+      });
+      window.location.href = "../message/message.html?" + params.toString();
     });
+  }
+});
+
 
     // 8. Bouton Acheter (sécurisé contre le dépassement de mémoire localStorage)
     const sideBuyBtn = document.getElementById('sideBuyBtn');
