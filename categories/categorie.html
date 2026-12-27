@@ -728,7 +728,7 @@
                 favs.splice(idx, 1);
                 favBtn.innerHTML = heartSvgOutline;
             } else {
-                const safePhoto = (adObj.photo && adObj.photo.length > 500000) ? '' : (adObj.photo || adObj.image || '');
+                const safePhoto = (ad.photo && ad.photo.length > 15000000) ? '' : (ad.photo || '');
                 favs.unshift({
                     id: adObj.id,
                     title: adObj.title || adObj.titre || 'Annonce',
