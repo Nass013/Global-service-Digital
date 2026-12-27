@@ -33,19 +33,20 @@ if (enablePromoCheckbox && promoFieldsBox) {
 photoDropzone.addEventListener('click', () => adPhotoInput.click());
 
 // Compression optimisée (650px, JPEG 0.62 -> ~35 Ko par photo pour publier autant d'annonces que voulu)
-function compressImage(file) {
+const MAX_TOTAL_BYTES = 15 * 1024 * 1024; // 15 Mo au total pour les 10 photos
+
+function compressImage(file, maxW = 1100, quality = 0.8) {
     return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement('canvas');
-                const maxW = 500;
                 const scale = Math.min(1, maxW / img.width);
                 canvas.width = Math.round(img.width * scale);
                 canvas.height = Math.round(img.height * scale);
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL('image/jpeg', 0.5));
+                resolve(canvas.toDataURL('image/jpeg', quality));
             };
             img.onerror = () => resolve('');
             img.src = e.target.result;
@@ -59,25 +60,38 @@ adPhotoInput.addEventListener('change', async (e) => {
     const files = Array.from(e.target.files).slice(0, 10);
     if (files.length === 0) return;
 
+    const totalRawSize = files.reduce((sum, f) => sum + f.size, 0);
+    if (totalRawSize > MAX_TOTAL_BYTES) {
+        alert('Le poids total des photos sélectionnées dépasse 15 Mo. Veuillez choisir des photos un peu plus légères.');
+        adPhotoInput.value = '';
+        return;
+    }
+
+    const targetWidth = files.length > 6 ? 950 : 1150;
+    const targetQuality = files.length > 6 ? 0.72 : 0.82;
+
     uploadedPhotos = [];
     previewGrid.innerHTML = '';
 
     for (const file of files) {
-        const compressed = await compressImage(file);
+        const compressed = await compressImage(file, targetWidth, targetQuality);
         if (!compressed) continue;
         uploadedPhotos.push(compressed);
         const imgEl = document.createElement('img');
         imgEl.src = compressed;
-        imgEl.style.cssText = 'width:100%; height:120px; object-fit:cover; border-radius:10px; border:1px solid #ccebd8;';
+        imgEl.style.cssText = 'width:100%; height:90px; object-fit:cover; border-radius:10px;';
         previewGrid.appendChild(imgEl);
     }
 
-    photoPlaceholder.style.display = 'none';
-    previewGrid.style.display = 'grid';
+    if (uploadedPhotos.length > 0) {
+        photoPlaceholder.style.display = 'none';
+        previewGrid.style.display = 'grid';
+    }
 });
+
 const formEl = document.getElementById('publishAdForm');
 if (formEl) formEl.setAttribute('novalidate', 'true');
-document.getElementById('publishAdForm').addEventListener('submit', (e) => {
+document.getElementById('publishAdForm').addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const first = user.firstName || 'Membre';
@@ -169,6 +183,13 @@ document.getElementById('publishAdForm').addEventListener('submit', (e) => {
             localStorage.setItem('gsd_promos_users', JSON.stringify(promos));
         } catch (promoErr) {
             console.error('Erreur sauvegarde promo :', promoErr);
+        }
+    }
+    if (window.GSD_DB) {
+        try {
+            await window.GSD_DB.saveAd(newAd);
+        } catch (dbErr) {
+            console.error('Erreur IndexedDB :', dbErr);
         }
     }
 
