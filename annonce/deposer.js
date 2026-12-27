@@ -127,10 +127,28 @@ document.getElementById('publishAdForm').addEventListener('submit', async (e) =>
         }
     }
 
-    // 2. Version légère (1 seule miniature) pour localStorage (accueil & profil)
+    // 2. Créer une miniature ultra-légère (~8 Ko) pour localStorage (accueil & profil)
+    let thumbPhoto = newAd.photo || '';
+    if (thumbPhoto.length > 25000) {
+        thumbPhoto = await new Promise((res) => {
+            const img = new Image();
+            img.onload = () => {
+                const c = document.createElement('canvas');
+                const s = Math.min(1, 320 / img.width);
+                c.width = Math.round(img.width * s);
+                c.height = Math.round(img.height * s);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                res(c.toDataURL('image/jpeg', 0.45));
+            };
+            img.onerror = () => res('');
+            img.src = thumbPhoto;
+        });
+    }
+
     const lightAd = {
         ...newAd,
-        photos: newAd.photo ? [newAd.photo] : []
+        photo: thumbPhoto,
+        photos: thumbPhoto ? [thumbPhoto] : []
     };
 
     if (!user.myAds) user.myAds = [];
@@ -139,7 +157,7 @@ document.getElementById('publishAdForm').addEventListener('submit', async (e) =>
         if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
         else localStorage.setItem('gsd_user', JSON.stringify(user));
     } catch (err) {
-        user.myAds = user.myAds.map(a => ({ ...a, photo: '', photos: [] }));
+        user.myAds = user.myAds.map(a => ({ ...a, photos: a.photo ? [a.photo] : [] }));
         try { localStorage.setItem('gsd_user', JSON.stringify(user)); } catch (e) {}
     }
 
@@ -149,9 +167,10 @@ document.getElementById('publishAdForm').addEventListener('submit', async (e) =>
     try {
         localStorage.setItem('gsd_all_ads', JSON.stringify(allAds));
     } catch (quotaErr) {
-        const compactAds = allAds.slice(0, 15).map(a => ({ ...a, photo: '', photos: [] }));
+        const compactAds = allAds.slice(0, 20).map(a => ({ ...a, photos: a.photo ? [a.photo] : [] }));
         try { localStorage.setItem('gsd_all_ads', JSON.stringify(compactAds)); } catch (e2) {}
     }
+
 
     // 3. Si l'option code promo est cochée, création automatique dans les Bons Plans
     if (enablePromoCheckbox && enablePromoCheckbox.checked) {
