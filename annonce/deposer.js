@@ -40,12 +40,12 @@ function compressImage(file) {
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement('canvas');
-                const maxW = 650;
+                const maxW = 500;
                 const scale = Math.min(1, maxW / img.width);
                 canvas.width = Math.round(img.width * scale);
                 canvas.height = Math.round(img.height * scale);
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL('image/jpeg', 0.62));
+                resolve(canvas.toDataURL('image/jpeg', 0.5));
             };
             img.onerror = () => resolve('');
             img.src = e.target.result;
@@ -75,7 +75,8 @@ adPhotoInput.addEventListener('change', async (e) => {
     photoPlaceholder.style.display = 'none';
     previewGrid.style.display = 'grid';
 });
-
+const formEl = document.getElementById('publishAdForm');
+if (formEl) formEl.setAttribute('novalidate', 'true');
 document.getElementById('publishAdForm').addEventListener('submit', (e) => {
     e.preventDefault();
 
