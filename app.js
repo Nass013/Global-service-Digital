@@ -533,7 +533,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 if (full && full.photo) {
                     const imgBox = card.querySelector('.lbc-card-img, .lbc-img-box, .h-ad-img');
                     if (imgBox && !imgBox.querySelector('img')) {
-                        imgBox.innerHTML = `<img src="${full.photo}" alt="${full.title || ''}" style="width:100%; height:100%; object-fit:cover; display:block;">`;
+                    imgBox.innerHTML = '<img src="' + full.photo + '" alt="' + (full.title || '') + '" style="width:100%; height:100%; object-fit:cover; display:block;">';
                     }
                 }
             });
