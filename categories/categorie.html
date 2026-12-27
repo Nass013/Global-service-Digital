@@ -499,7 +499,8 @@
     const locParam = params.get('loc') || '';
     const qParam = (params.get('q') || '').trim();
     let onlyDelivery = false;
-
+    let immoActionFilter = ''; // 'acheter' ou 'louer'
+  
     const normalizeStr = (s) => (s || '')
         .toString()
         .toLowerCase()
@@ -580,6 +581,19 @@
             }
             if (locFilter && !adLoc.includes(locFilter)) return false;
             if (maxPrice > 0 && adPrice > maxPrice) return false;
+                      if (immoActionFilter) {
+                const fullImmoText = normalizeStr([
+                    ad.title, ad.titre, ad.subCategory, ad.sousCategorie, ad.description, ad.type
+                ].join(' '));
+                if (immoActionFilter === 'acheter') {
+                    const isSale = fullImmoText.includes('vente') || fullImmoText.includes('vendre') || fullImmoText.includes('achat') || fullImmoText.includes('acheter') || (!fullImmoText.includes('louer') && !fullImmoText.includes('location'));
+                    if (!isSale) return false;
+                } else if (immoActionFilter === 'louer') {
+                    const isRent = fullImmoText.includes('louer') || fullImmoText.includes('location') || fullImmoText.includes('bail') || fullImmoText.includes('mois');
+                    if (!isRent) return false;
+                }
+            }
+
             if (onlyDelivery && !ad.delivery) return false;
 
             return true;
@@ -748,6 +762,47 @@
 
     });
 
+    // Rendre les 3 cartes "Acheter", "Louer", "Estimer / Publier" cliquables
+    document.querySelectorAll('#immoShowcase a, #immoShowcase [onclick], #immoShowcase div').forEach(function (cardEl) {
+        if (cardEl.children.length > 3) return;
+        const txt = normalizeStr(cardEl.textContent);
+        if (txt === 'acheter' || txt === 'louer' || txt === 'estimer / publier') {
+            cardEl.style.cursor = 'pointer';
+            cardEl.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (txt === 'estimer / publier') {
+                    window.location.href = '../annonce/deposer.html';
+                    return;
+                }
+
+                const targetMode = txt; // 'acheter' ou 'louer'
+                const isSame = immoActionFilter === targetMode;
+                immoActionFilter = isSame ? '' : targetMode;
+
+                document.querySelectorAll('#immoShowcase a, #immoShowcase [onclick], #immoShowcase div').forEach(c => {
+                    const t = normalizeStr(c.textContent);
+                    if (t === 'acheter' || t === 'louer' || t === 'estimer / publier') {
+                        c.style.borderColor = '';
+                        c.style.backgroundColor = '';
+                    }
+                });
+
+                if (!isSame) {
+                    cardEl.style.borderColor = '#009444';
+                    cardEl.style.backgroundColor = 'rgba(0, 148, 68, 0.16)';
+                }
+
+                const labelTitle = targetMode === 'acheter' ? 'Immobilier à vendre' : 'Immobilier à louer';
+                document.getElementById('pageTitle').textContent = isSame ? baseTitle : labelTitle;
+                renderResults();
+
+                const listEl = document.getElementById('adsResultsList');
+                if (listEl) listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+    });
 
     renderResults();
 </script>
