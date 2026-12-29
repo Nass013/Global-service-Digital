@@ -1703,21 +1703,25 @@ body:not(.dark-theme) .gsd-footer a:visited {
 }
 
 .gsd-app-badges {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
 }
 
 .gsd-store-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 14px;
-    border-radius: 10px;
-    border: 1px solid #3a4d44;
-    background-color: #1f2924;
-    color: #ffffff !important;
-    max-width: 190px;
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid #3a4d44;
+  background-color: #1f2924;
+  color: #ffffff !important;
 }
 
 .gsd-store-text span {
