@@ -767,14 +767,16 @@ renderTransactions();
       const destinataire = pendingTx.recipient;
       const motifTx = pendingTx.reason;
 
-      user.balance -= montantEnvoye;
+      user.balance = Number(user.balance || 0) - montantEnvoye;
+      user.transactions = Array.isArray(user.transactions) ? user.transactions : [];
       user.transactions.unshift({
         ref: refNumber,
         type: `Paiement envoyé à ${destinataire}`,
         detail: `${motifTx} (Validé par biométrie + SMS)`,
         amount: `-${montantEnvoye.toLocaleString('fr-FR')} GNF`,
-        date: new Date().toLocaleDateString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+        date: new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
       });
+
 
       user.notifications = user.notifications || [];
       user.notifications.unshift({
