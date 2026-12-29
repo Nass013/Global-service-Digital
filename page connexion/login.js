@@ -56,6 +56,8 @@ toggleRegisterBtn.addEventListener('click', () => {
         cityInput.required = false;
         confirmPasswordInput.required = false;
         acceptTermsInput.required = false;
+        const otpEl = document.getElementById('registerOtpInput');
+        if (otpEl) otpEl.required = false;
 
         emailLabel.innerHTML = 'E-mail ou téléphone <span class="required-star">*</span>';
         emailInput.type = 'text';
@@ -171,23 +173,29 @@ authForm.addEventListener('submit', (e) => {
         setTimeout(() => {
           window.location.href = '../index.html';
         }, 1200);
-      } else {
-        const normalizePhone = (val) => String(val || '').replace(/[\s\-\(\)]/g, '').replace(/^(\+224|00224)/, '');
-
-        const allUsers = JSON.parse(localStorage.getItem('gsd_users')) || [];
-        const fallbackUser = JSON.parse(localStorage.getItem('gsd_user'));
-        if (fallbackUser && !allUsers.some(u => u.email === fallbackUser.email)) {
-          allUsers.push(fallbackUser);
-        }
-
-        const cleanEmail = email.toLowerCase();
-        const cleanPhone = normalizePhone(email);
-
-        const matchedUser = allUsers.find(u => {
-          const emailMatch = u.email && u.email.toLowerCase() === cleanEmail;
-          const phoneMatch = cleanPhone.length >= 6 && u.privatePhone && normalizePhone(u.privatePhone) === cleanPhone;
-          return (emailMatch || phoneMatch) && u.password === password;
-        });
+          } else {
+            const normalizePhone = (val) => String(val || '').replace(/[\s\-\(\)]/g, '').replace(/^(\+224|00224)/, '');
+        
+            const list1 = JSON.parse(localStorage.getItem('gsd_users')) || [];
+            const list2 = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
+            const fallbackUser = JSON.parse(localStorage.getItem('gsd_user') || 'null');
+            const allUsers = [...list1];
+        
+            [...list2, ...(fallbackUser ? [fallbackUser] : [])].forEach(u2 => {
+              if (u2 && u2.email && !allUsers.some(u1 => u1.email && u1.email.toLowerCase() === u2.email.toLowerCase())) {
+                allUsers.push(u2);
+              }
+            });
+        
+            const cleanEmail = email.trim().toLowerCase();
+            const cleanPhone = normalizePhone(email);
+        
+            const matchedUser = allUsers.find(u => {
+              const emailMatch = u.email && u.email.trim().toLowerCase() === cleanEmail;
+              const phoneMatch = cleanPhone.length >= 6 && u.privatePhone && normalizePhone(u.privatePhone) === cleanPhone;
+              const passMatch = (u.password && u.password === password) || (u.rawPassword && u.rawPassword === password);
+              return (emailMatch || phoneMatch) && passMatch;
+            });
 
         if (matchedUser) {
           localStorage.setItem('gsd_user', JSON.stringify(matchedUser));
@@ -250,7 +258,7 @@ if (openForgotLink && forgotOverlay) {
 
     document.getElementById('btnSendForgotCode').addEventListener('click', () => {
         const email = document.getElementById('forgotEmailInput').value.trim().toLowerCase();
-        const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
+        const db = JSON.parse(localStorage.getItem('gsd_users')) || [];
         const userFound = db.find(u => u.email && u.email.toLowerCase() === email);
 
         if (!email) {
@@ -280,11 +288,11 @@ if (openForgotLink && forgotOverlay) {
             return;
         }
 
-        const db = JSON.parse(localStorage.getItem('gsd_users_db')) || [];
-        const idx = db.findIndex(u => u.email && u.email.toLowerCase() === currentResetEmail);
+        const db = JSON.parse(localStorage.getItem('gsd_users')) || [];
+        const idx = db.findIndex(u => u.email && u.email.trim().toLowerCase() === currentResetEmail);
         if (idx !== -1) {
-            db[idx].password = newPwd;
-            localStorage.setItem('gsd_users_db', JSON.stringify(db));
+          db[idx].password = newPwd;
+          localStorage.setItem('gsd_users', JSON.stringify(db));
         }
 
         alert('✅ Nouveau mot de passe enregistré ! Vous pouvez vous connecter.');
