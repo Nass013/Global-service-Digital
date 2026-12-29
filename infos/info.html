@@ -3,91 +3,535 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Informations — Guinée Sans Doute</title>
+  <title>Informations & Aide — Guinée Sans Doute (GSD)</title>
   <link rel="stylesheet" href="../style.css">
   <style>
-    .info-wrapper {
-      max-width: 900px;
-      margin: 40px auto;
-      padding: 32px;
+    .info-layout {
+      max-width: 1120px;
+      margin: 36px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .info-layout { grid-template-columns: 1fr; }
+    }
+    .info-sidebar, .info-wrapper {
       background: #ffffff;
       border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-      line-height: 1.7;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e7eb;
     }
+    body.dark-theme .info-sidebar,
     body.dark-theme .info-wrapper {
-      background: #1b2420;
-      border: 1px solid #2d3b34;
+      background: #1b2428;
+      border-color: #2d3b34;
       color: #f3f4f6;
     }
-    .info-wrapper h1 { color: #009444; margin-bottom: 16px; }
-    .info-wrapper h3 { margin-top: 24px; margin-bottom: 8px; }
-    .info-back { display: inline-block; margin-bottom: 20px; color: #009444; font-weight: 700; text-decoration: none; }
+    .info-sidebar {
+      padding: 20px;
+      position: sticky;
+      top: 90px;
+    }
+    .info-sidebar h4 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #009444;
+      margin: 16px 0 8px;
+    }
+    .info-sidebar h4:first-child { margin-top: 0; }
+    .info-sidebar a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: inherit;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .info-sidebar a:hover,
+    .info-sidebar a.active {
+      background: rgba(0, 148, 68, 0.12);
+      color: #009444;
+      font-weight: 600;
+    }
+    .info-wrapper {
+      padding: 36px;
+      line-height: 1.75;
+    }
+    .info-back {
+      display: inline-block;
+      margin-bottom: 18px;
+      color: #009444;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .info-badge {
+      display: inline-block;
+      background: rgba(0, 148, 68, 0.12);
+      color: #009444;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .info-wrapper h1 {
+      color: #009444;
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.25;
+    }
+    .info-lead {
+      font-size: 16px;
+      opacity: 0.85;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    }
+    .info-wrapper h3 {
+      margin-top: 26px;
+      margin-bottom: 8px;
+      font-size: 18px;
+      color: #009444;
+    }
+    .info-wrapper ul {
+      padding-left: 20px;
+      margin: 10px 0 18px;
+    }
+    .info-wrapper li { margin-bottom: 8px; }
+    .info-box {
+      background: rgba(0, 148, 68, 0.07);
+      border-left: 4px solid #009444;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin: 22px 0;
+    }
+    .info-cta {
+      display: inline-block;
+      margin-top: 14px;
+      background: #009444;
+      color: #ffffff !important;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .info-form {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+      max-width: 560px;
+    }
+    .info-form input, .info-form select, .info-form textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 14px;
+      background: transparent;
+      color: inherit;
+    }
+    body.dark-theme .info-form input,
+    body.dark-theme .info-form select,
+    body.dark-theme .info-form textarea {
+      border-color: #374151;
+      background: #131a1d;
+    }
   </style>
 </head>
 <body>
-  <main class="info-wrapper">
-    <a href="../index.html" class="info-back">← Retour à l'accueil</a>
-    <h1 id="infoTitle">Chargement...</h1>
-    <div id="infoContent"></div>
-  </main>
+  <div class="info-layout">
+    <aside class="info-sidebar" id="infoSidebar"></aside>
+
+    <main class="info-wrapper">
+      <a href="../index.html" class="info-back">← Retour à l'accueil</a>
+      <div><span class="info-badge" id="infoCategory">Guinée Sans Doute</span></div>
+      <h1 id="infoTitle">Chargement...</h1>
+      <p class="info-lead" id="infoLead"></p>
+      <div id="infoContent"></div>
+    </main>
+  </div>
 
   <script src="../navbar.js"></script>
   <script>
     const pagesData = {
+      /* ================= 1. À PROPOS DE NOUS ================= */
       "qui-sommes-nous": {
+        category: "À propos de nous",
         title: "Qui sommes-nous ?",
-        content: "<p>Bienvenue sur notre plateforme de petites annonces en Guinée. Notre mission est de faciliter l'achat, la vente et les services entre particuliers et professionnels à Conakry et dans toutes les régions du pays.</p>"
+        lead: "Guinée Sans Doute (GSD) est la plateforme numérique de référence conçue pour simplifier, moderniser et sécuriser les échanges commerciaux en République de Guinée.",
+        content: `
+          <h3>Notre mission</h3>
+          <p>Née de la volonté de digitaliser le commerce local, <strong>Guinée Sans Doute (GSD)</strong> met en relation directe les particuliers, artisans, commerçants et entreprises à travers tout le territoire guinéen — de Conakry (Kaloum, Dixinn, Matam, Ratoma, Matoto) jusqu'à Kindia, Labé, Kankan, Mamou, Boké et N'Zérékoré.</p>
+          <h3>Pourquoi « Guinée Sans Doute » ?</h3>
+          <p>Acheter ou vendre en ligne demande avant tout de la confiance. Nous avons bâti un écosystème complet intégrant une messagerie instantanée, la vérification des comptes vendeurs et un parcours de paiement sécurisé via <strong>Orange Money</strong> et <strong>MTN Mobile Money</strong> en Francs Guinéens (GNF).</p>
+          <div class="info-box">
+            <strong>Notre ambition :</strong> Offrir à chaque Guinéen un outil simple, rapide et fiable pour vendre ce qu'il n'utilise plus, développer son activité commerciale et trouver les meilleures opportunités près de chez lui.
+          </div>
+          <a href="../annonce/deposer.html" class="info-cta">Publier une annonce gratuitement</a>
+        `
       },
       "engagements": {
+        category: "À propos de nous",
         title: "Nos engagements",
-        content: "<p>Nous nous engageons à offrir une plateforme simple, rapide et sécurisée pour valoriser le commerce local guinéen.</p>"
+        lead: "Chez Guinée Sans Doute, chaque fonctionnalité est pensée pour protéger nos utilisateurs et soutenir l'économie locale.",
+        content: `
+          <h3>1. Sécurité et lutte contre la fraude</h3>
+          <p>Nous appliquons des contrôles automatisés et humains sur les annonces publiées ainsi que sur les transactions sensibles afin d'écarter les faux profils, les produits illicites et les tentatives d'escroquerie.</p>
+          <h3>2. Accessibilité partout en Guinée</h3>
+          <p>Notre plateforme est optimisée pour fonctionner avec fluidité même sur connexion mobile standard, afin que chaque citoyen, quel que soit son quartier ou sa préfecture, puisse accéder au marché numérique.</p>
+          <h3>3. Soutien aux entrepreneurs et jeunes créateurs</h3>
+          <ul>
+            <li>Publication gratuite d'annonces pour les particuliers.</li>
+            <li>Visibilité accrue pour les boutiques locales, mécaniciens, agents immobiliers et prestataires de services.</li>
+            <li>Accompagnement réactif de notre équipe support.</li>
+          </ul>
+          <h3>4. Transparence totale</h3>
+          <p>Les prix sont affichés clairement en <strong>GNF</strong>, sans frais cachés pour l'acheteur lors de la consultation des annonces.</p>
+        `
       },
       "rejoindre": {
+        category: "À propos de nous",
         title: "Nous rejoindre",
-        content: "<p>Vous souhaitez rejoindre notre équipe ou devenir partenaire ? Contactez-nous via la messagerie ou nos réseaux sociaux.</p>"
+        lead: "Participez à la construction du leader guinéen des petites annonces et du commerce en ligne.",
+        content: `
+          <h3>Notre culture d'équipe</h3>
+          <p>Chez <strong>Guinée Sans Doute (GSD)</strong>, nous réunissons des profils passionnés par le numérique, l'innovation financière (FinTech) et le terrain guinéen. Nous valorisons l'initiative, la rigueur et le sens du service client.</p>
+          <h3>Profils régulièrement recherchés</h3>
+          <ul>
+            <li><strong>Développeurs Web & Mobile :</strong> JavaScript, interfaces modernes, performance et sécurité.</li>
+            <li><strong>Modération & Support Client :</strong> Accompagnement des vendeurs et contrôle qualité des annonces.</li>
+            <li><strong>Développement Commercial & Terrain :</strong> Partenariats avec les boutiques, agences immobilières et concessionnaires à Conakry et en région.</li>
+            <li><strong>Communication & Marketing Digital :</strong> Création de contenu, réseaux sociaux et campagnes d'acquisition.</li>
+          </ul>
+          <div class="info-box">
+            <strong>Candidature spontanée :</strong> Envoyez votre CV et quelques lignes sur votre motivation via notre page <a href="info.html?page=contact" style="color:#009444;font-weight:700;">Contactez-nous</a> en précisant le poste souhaité.
+          </div>
+        `
       },
       "presse": {
-        title: "Espace presse",
-        content: "<p>Retrouvez ici nos communiqués de presse, chiffres clés et ressources officielles.</p>"
+        category: "À propos de nous",
+        title: "Espace presse & Médias",
+        lead: "Retrouvez les informations officielles, communiqués et ressources médias de Guinée Sans Doute (GSD).",
+        content: `
+          <h3>Présentation officielle</h3>
+          <p><strong>Guinée Sans Doute (GSD)</strong> est une plateforme numérique guinéenne dédiée aux petites annonces généralistes et professionnelles (Immobilier, Véhicules, Emploi, Mode, Électronique, Maison et Services) avec paiement mobile intégré.</p>
+          <h3>Thèmes d'intervention</h3>
+          <ul>
+            <li>Transformation digitale du commerce informel et formel en République de Guinée.</li>
+            <li>Sécurisation des paiements Mobile Money entre particuliers.</li>
+            <li>Tendances du marché de l'occasion, de l'immobilier et de l'emploi à Conakry.</li>
+          </ul>
+          <div class="info-box">
+            <strong>Contact Presse & Partenariats médias :</strong> Pour toute demande d'interview, de logo haute définition ou de dossier de presse, contactez notre équipe via le formulaire <a href="info.html?page=contact" style="color:#009444;font-weight:700;">Contactez-nous</a>.
+          </div>
+        `
       },
+
+      /* ================= 2. INFORMATIONS LÉGALES ================= */
       "cgu": {
-        title: "Conditions générales d'utilisation (CGU)",
-        content: "<p>Toute publication d'annonce doit respecter la législation en vigueur en République de Guinée. Les contenus frauduleux ou illicites sont strictement interdits.</p>"
+        category: "Informations légales",
+        title: "Conditions Générales d'Utilisation (CGU)",
+        lead: "Les présentes Conditions Générales d'Utilisation encadrent l'accès et l'utilisation de la plateforme Guinée Sans Doute (GSD).",
+        content: `
+          <h3>Article 1 — Objet du service</h3>
+          <p>Guinée Sans Doute met à disposition une plateforme permettant aux utilisateurs majeurs (18 ans et plus) de publier, consulter et répondre à des annonces de vente de biens ou de prestation de services en République de Guinée.</p>
+          <h3>Article 2 — Création de compte</h3>
+          <p>L'utilisateur s'engage à fournir des informations exactes lors de son inscription et à préserver la confidentialité de ses identifiants. Chaque utilisateur est responsable de l'activité effectuée depuis son compte.</p>
+          <h3>Article 3 — Règles de publication et contenus interdits</h3>
+          <p>Toute annonce doit décrire fidèlement un bien réellement disponible ou un service légal. Sont strictement interdits :</p>
+          <ul>
+            <li>Les produits illicites, contrefaits, volés, armes, stupéfiants ou médicaments non autorisés.</li>
+            <li>Les annonces trompeuses, les prix fictifs (ex. 1 GNF) ou l'usurpation d'identité.</li>
+            <li>Les propos diffamatoires, discriminatoires ou portant atteinte aux bonnes mœurs.</li>
+          </ul>
+          <h3>Article 4 — Modération et sanctions</h3>
+          <p>GSD se réserve le droit de supprimer sans préavis toute annonce non conforme et de suspendre temporairement ou définitivement tout compte en cas de manquement aux présentes CGU.</p>
+        `
       },
       "cgv": {
-        title: "Conditions générales de vente (CGV)",
-        content: "<p>Les transactions s'effectuent directement entre l'acheteur et le vendeur. Vérifiez toujours le produit avant tout paiement.</p>"
+        category: "Informations légales",
+        title: "Conditions Générales de Vente (CGV)",
+        lead: "Règles applicables aux transactions sécurisées et aux services optionnels payants sur Guinée Sans Doute.",
+        content: `
+          <h3>Article 1 — Prix et devise</h3>
+          <p>Tous les montants affichés sur la plateforme sont exprimés en <strong>Francs Guinéens (GNF)</strong>. Le vendeur fixe librement le prix de son article ou de sa prestation.</p>
+          <h3>Article 2 — Paiement sécurisé Mobile Money</h3>
+          <p>Lorsqu'un acheteur utilise le bouton <strong>« Acheter »</strong> via Orange Money ou MTN Mobile Money, le paiement fait l'objet d'une vérification de sécurité et d'une confirmation par code SMS avant validation définitive de la commande.</p>
+          <h3>Article 3 — Livraison et remise du bien</h3>
+          <p>Les modalités de remise (en main propre dans un lieu public ou par livraison) sont convenues entre l'acheteur et le vendeur via la messagerie intégrée GSD. L'acheteur doit vérifier la conformité de l'article dès sa réception.</p>
+          <h3>Article 4 — Réclamations et litiges</h3>
+          <p>En cas de non-conformité avérée ou de non-livraison, l'acheteur dispose d'un délai de 48 heures pour signaler l'incident au support GSD avec sa référence de transaction (ex. <code>PAY-XXXXX</code>).</p>
+        `
       },
       "confidentialite": {
+        category: "Informations légales",
         title: "Politique de confidentialité",
-        content: "<p>Vos données personnelles (nom, téléphone, e-mail) sont protégées et utilisées uniquement pour le fonctionnement de votre compte et de vos annonces.</p>"
+        lead: "La protection de vos données personnelles est une priorité absolue sur Guinée Sans Doute.",
+        content: `
+          <h3>1. Données collectées</h3>
+          <p>Dans le cadre de l'utilisation de la plateforme, nous collectons uniquement les informations nécessaires au bon fonctionnement du service : nom ou pseudonyme, ville, numéro de téléphone, adresse e-mail, annonces publiées et historique de transactions.</p>
+          <h3>2. Utilisation des données</h3>
+          <ul>
+            <li>Permettre la mise en relation entre acheteurs et vendeurs.</li>
+            <li>Sécuriser les paiements et prévenir les fraudes sur la plateforme.</li>
+            <li>Améliorer l'expérience utilisateur et le support client.</li>
+          </ul>
+          <h3>3. Non-revente et sécurité</h3>
+          <p><strong>Guinée Sans Doute ne vend ni ne loue jamais vos données personnelles à des tiers.</strong> Vos informations sont protégées par des mécanismes de contrôle d'accès stricts.</p>
+          <h3>4. Vos droits</h3>
+          <p>Conformément aux principes de protection des données personnelles, vous pouvez à tout moment modifier vos informations depuis votre espace <strong>Mon Compte</strong> ou demander la suppression complète de votre compte.</p>
+        `
       },
       "cookies": {
-        title: "Gestion des cookies",
-        content: "<p>Nous utilisons uniquement le stockage local essentiel pour mémoriser votre session et votre préférence de thème (mode clair / mode sombre).</p>"
+        category: "Informations légales",
+        title: "Gestion des cookies & Stockage local",
+        lead: "Comprendre comment Guinée Sans Doute utilise les cookies et le stockage local de votre navigateur.",
+        content: `
+          <h3>Qu'est-ce qu'un cookie ou le stockage local ?</h3>
+          <p>Ce sont de petits fichiers enregistrés directement sur votre téléphone ou votre ordinateur afin de mémoriser vos préférences et éviter d'avoir à vous reconnecter à chaque page.</p>
+          <h3>Types de traceurs utilisés sur GSD</h3>
+          <ul>
+            <li><strong>Traceurs strictement nécessaires :</strong> Maintien de votre session connectée, sauvegarde de votre panier d'achat, mémorisation de vos favoris et de votre thème (clair ou sombre).</li>
+            <li><strong>Traceurs de sécurité :</strong> Vérification de l'appareil lors des transactions Mobile Money pour protéger votre compte contre les accès non autorisés.</li>
+          </ul>
+          <h3>Paramétrage</h3>
+          <p>Vous pouvez effacer les cookies et données de site à tout moment dans les paramètres de votre navigateur (Chrome, Safari, Firefox). Notez que la suppression des données locales entraînera votre déconnexion et la réinitialisation de vos favoris locaux.</p>
+        `
       },
       "securite": {
+        category: "Informations légales",
         title: "Confiance et sécurité",
-        content: "<h3>Conseils pour acheter en toute sécurité :</h3><ul><li>Privilégiez la remise en main propre dans un lieu public.</li><li>N'envoyez jamais d'argent à l'avance sans avoir vu l'article.</li><li>Signalez immédiatement tout comportement suspect.</li></ul>"
+        lead: "Les dispositifs mis en place par Guinée Sans Doute pour garantir un environnement sain et fiable.",
+        content: `
+          <h3>Système anti-fraude intégré</h3>
+          <p>Notre module de sécurité analyse en temps réel les formats de numéros guinéens, l'empreinte de l'appareil et la cohérence des transactions afin de bloquer les tentatives suspectes.</p>
+          <h3>Vérification des comptes</h3>
+          <p>Les vendeurs réguliers et professionnels peuvent faire vérifier leur identité et leur boutique afin d'afficher des gages de sérieux visibles par tous les acheteurs.</p>
+          <h3>Signalement communautaire</h3>
+          <p>Chaque utilisateur peut signaler immédiatement une annonce douteuse ou un comportement suspect. Notre équipe traite les alertes en priorité.</p>
+          <a href="info.html?page=conseils-securite" class="info-cta">Lire nos conseils de sécurité</a>
+        `
       },
+
+      /* ================= 3. NOS SOLUTIONS PROS ================= */
+      "pro-immobilier": {
+        category: "Solutions Professionnelles",
+        title: "Solutions Pros — Immobilier",
+        lead: "Agences immobilières, promoteurs et démarcheurs certifiés : accélérez vos ventes et locations partout en Guinée.",
+        content: `
+          <h3>Une vitrine dédiée au marché immobilier guinéen</h3>
+          <p>Que vous proposiez des terrains titrés à Dubréka ou Coyah, des villas à Kipé, des appartements meublés à Kaloum ou des locaux commerciaux à Madina, GSD vous connecte à des milliers d'acheteurs et locataires qualifiés chaque jour.</p>
+          <h3>Avantages pour les professionnels de l'immobilier</h3>
+          <ul>
+            <li><strong>Publication multi-biens :</strong> Gérez l'ensemble de votre catalogue immobilier depuis un seul compte.</li>
+            <li><strong>Contact direct immédiat :</strong> Recevez les demandes des clients par messagerie intégrée ou appel direct.</li>
+            <li><strong>Mise en valeur de vos biens :</strong> Photos haute qualité, localisation précise par quartier et description détaillée.</li>
+          </ul>
+          <a href="../annonce/deposer.html" class="info-cta">Publier un bien immobilier</a>
+        `
+      },
+      "pro-auto": {
+        category: "Solutions Professionnelles",
+        title: "Solutions Pros — Automobile & Engins",
+        lead: "Concessionnaires, parcs automobiles, vendeurs de pièces détachées et loueurs d'engins de chantier.",
+        content: `
+          <h3>Vendez vos véhicules plus rapidement</h3>
+          <p>La catégorie <strong>Véhicules</strong> figure parmi les plus consultées sur Guinée Sans Doute. Présentez vos berlines, 4x4, camions, motos, tricycles et engins BTP à une audience ciblée prête à acheter ou louer.</p>
+          <h3>Ce que GSD apporte à votre parc auto</h3>
+          <ul>
+            <li>Fiches techniques claires (année, kilométrage, carburant, boîte de vitesse, état).</li>
+            <li>Visibilité auprès des particuliers et des entreprises minières ou BTP.</li>
+            <li>Gestion simplifiée des stocks et renouvellement rapide de vos annonces.</li>
+          </ul>
+          <a href="../annonce/deposer.html" class="info-cta">Publier un véhicule</a>
+        `
+      },
+      "pro-emploi": {
+        category: "Solutions Professionnelles",
+        title: "Solutions Pros — Emploi & Services",
+        lead: "Recrutez vos futurs collaborateurs ou proposez votre savoir-faire professionnel aux particuliers et entreprises.",
+        content: `
+          <h3>Pour les recruteurs et entreprises</h3>
+          <p>Publiez vos offres d'emploi, de stage ou de mission (BTP, commerce, informatique, transport, restauration, administration) et recevez des candidatures locales rapidement.</p>
+          <h3>Pour les artisans et prestataires de services</h3>
+          <p>Vous êtes électricien, plombier, informaticien, couturier, décorateur, déménageur ou formateur ? Créez une annonce professionnelle pour développer votre clientèle dans votre quartier et votre ville.</p>
+          <a href="../annonce/deposer.html" class="info-cta">Publier une offre ou un service</a>
+        `
+        `
+      },
+      "pro-boutiques": {
+        category: "Solutions Professionnelles",
+        title: "Solutions Pros — Boutiques & Commerces",
+        lead: "Digitalisez votre magasin physique et vendez vos produits 24h/24 sur toute la Guinée.",
+        content: `
+          <h3>Votre boutique ouverte jour et nuit</h3>
+          <p>Que vous teniez une boutique de mode, d'électronique, de cosmétiques, d'électroménager ou d'alimentation, <strong>Guinée Sans Doute</strong> vous permet de toucher bien au-delà des passants de votre rue.</p>
+          <h3>Pourquoi créer votre espace boutique sur GSD ?</h3>
+          <ul>
+            <li><strong>Zéro coût de création de site web :</strong> Votre catalogue est immédiatement accessible sur mobile et ordinateur.</li>
+            <li><strong>Encaissement facilité :</strong> Acceptez les commandes via Orange Money et MTN Mobile Money.</li>
+            <li><strong>Fidélisation :</strong> Les acheteurs peuvent consulter toutes vos annonces et vous contacter en un clic.</li>
+          </ul>
+          <a href="../annonce/deposer.html" class="info-cta">Ouvrir ma boutique en ligne</a>
+        `
+      },
+      "pro-pub": {
+        category: "Solutions Professionnelles",
+        title: "Publicité & Visibilité sur le site",
+        lead: "Boostez la notoriété de votre marque, de votre événement ou de vos promotions auprès d'une audience 100 % guinéenne.",
+        content: `
+          <h3>Nos formats de mise en avant</h3>
+          <ul>
+            <li><strong>Annonces « À la une » :</strong> Placez vos produits phares en tête des résultats de recherche et sur la page d'accueil.</li>
+            <li><strong>Bannières sponsorisées :</strong> Affichez votre marque sur les pages stratégiques de la plateforme (accueil, catégories, recherche).</li>
+            <li><strong>Campagnes saisonnières :</strong> Mettez en avant vos offres spéciales (fêtes, rentrée scolaire, soldes, lancements de produits).</li>
+          </ul>
+          <div class="info-box">
+            <strong>Demander un devis publicitaire :</strong> Contactez notre équipe commerciale via la page <a href="info.html?page=contact" style="color:#009444;font-weight:700;">Contactez-nous</a> en précisant votre activité et la durée souhaitée.
+          </div>
+        `
+      },
+
+      /* ================= 4. DES QUESTIONS ? ================= */
       "aide": {
-        title: "Centre d'aide",
-        content: "<p>Besoin d'aide pour publier une annonce, modifier votre profil ou contacter un vendeur ? Notre équipe est à votre écoute.</p>"
+        category: "Support & Assistance",
+        title: "Centre d'aide (FAQ)",
+        lead: "Toutes les réponses aux questions les plus fréquentes sur l'utilisation de Guinée Sans Doute.",
+        content: `
+          <h3>Comment publier une annonce ?</h3>
+          <p>Cliquez sur le bouton <strong>« Déposer une annonce »</strong> en haut de l'écran, connectez-vous à votre compte, ajoutez des photos nettes, indiquez un titre précis, le prix en GNF et votre ville, puis validez.</p>
+          <h3>La publication d'annonces est-elle gratuite ?</h3>
+          <p>Oui, la publication d'annonces standards est entièrement gratuite pour tous les utilisateurs inscrits.</p>
+          <h3>Comment acheter un article sur le site ?</h3>
+          <p>Ouvrez l'annonce qui vous intéresse, cliquez sur <strong>« Message »</strong> pour poser vos questions au vendeur ou cliquez directement sur <strong>« Acheter »</strong> pour régler via Orange Money ou MTN Mobile Money.</p>
+          <h3>Comment modifier ou supprimer mon annonce ?</h3>
+          <p>Rendez-vous dans votre espace <strong>Compte &gt; Mes annonces</strong> pour gérer, modifier ou retirer vos publications à tout moment.</p>
+        `
       },
-      "apps": {
-        title: "Nos applications mobiles",
-        content: "<p>Notre application mobile arrive bientôt sur <strong>App Store</strong> et <strong>Google Play</strong> pour publier et suivre vos annonces encore plus rapidement depuis votre téléphone.</p>"
+      "transaction-securisee": {
+        category: "Support & Assistance",
+        title: "Transaction sécurisée",
+        lead: "Découvrez comment fonctionne le paiement sécurisé via Orange Money et MTN Mobile Money sur GSD.",
+        content: `
+          <h3>Les 4 étapes d'un achat protégé</h3>
+          <ul>
+            <li><strong>Étape 1 — Commande :</strong> Vous cliquez sur <em>« Acheter »</em> depuis la fiche produit et vérifiez le récapitulatif (article, montant en GNF, code promo éventuel).</li>
+            <li><strong>Étape 2 — Sélection Mobile Money :</strong> Vous choisissez <strong>Orange Money</strong> ou <strong>MTN Mobile Money</strong> et saisissez votre numéro guinéen à 9 chiffres.</li>
+            <li><strong>Étape 3 — Validation par code SMS :</strong> Un code de confirmation à 6 chiffres sécurise l'opération avant la validation finale.</li>
+            <li><strong>Étape 4 — Reçu &amp; Suivi :</strong> Une référence unique (ex. <code>PAY-42042</code>) est générée dans votre historique d'achats et l'annonce est automatiquement retirée de la vente.</li>
+          </ul>
+          <div class="info-box">
+            <strong>Bon à savoir :</strong> Ne validez jamais un transfert d'argent en dehors de l'application officielle de votre opérateur et conservez toujours votre numéro de référence GSD.
+          </div>
+        `
+      },
+      "conseils-securite": {
+        category: "Support & Assistance",
+        title: "Conseils de sécurité",
+        lead: "Adoptez les bons réflexes pour acheter et vendre en toute sérénité en Guinée.",
+        content: `
+          <h3>Les 5 règles d'or de l'acheteur prudent</h3>
+          <ul>
+            <li><strong>Privilégiez la remise en main propre :</strong> Donnez rendez-vous au vendeur dans un lieu public fréquenté et éclairé (station-service, centre commercial, carrefour animé) en journée.</li>
+            <li><strong>Testez le produit avant validation :</strong> Vérifiez l'état général, allumez les appareils électroniques et contrôlez les documents pour les véhicules ou terrains.</li>
+            <li><strong>Méfiez-vous des prix trop bas :</strong> Une offre anormalement inférieure au prix du marché cache souvent une arnaque.</li>
+            <li><strong>Protégez vos codes secrets :</strong> Aucun agent GSD, Orange Money ou MTN ne vous demandera jamais votre code PIN secret par téléphone ou message.</li>
+            <li><strong>Restez sur la messagerie GSD :</strong> Conservez l'historique de vos échanges sur la plateforme.</li>
+          </ul>
+        `
+      },
+      "signaler": {
+        category: "Support & Assistance",
+        title: "Signaler une annonce ou un utilisateur",
+        lead: "Vous avez repéré une annonce suspecte, une contrefaçon ou un comportement abusif ? Aidez-nous à garder la plateforme sûre.",
+        content: `
+          <p>Remplissez le formulaire ci-dessous avec le maximum de détails. Notre équipe de modération examinera votre signalement dans les plus brefs délais.</p>
+          <form class="info-form" onsubmit="event.preventDefault(); document.getElementById('reportConfirm').style.display='block'; this.reset();">
+            <input type="text" placeholder="Titre ou lien de l'annonce concernée *" required>
+            <select required>
+              <option value="">Motif du signalement *</option>
+              <option>Tentative d'arnaque / Faux vendeur</option>
+              <option>Produit illicite ou interdit</option>
+              <option>Prix faux ou trompeur</option>
+              <option>Annonce en double / Spam</option>
+              <option>Autre motif</option>
+            </select>
+            <textarea rows="4" placeholder="Expliquez brièvement le problème..." required></textarea>
+            <button type="submit" class="info-cta">Envoyer le signalement</button>
+          </form>
+          <div id="reportConfirm" class="info-box" style="display:none; margin-top:16px;">
+            <strong>Merci !</strong> Votre signalement a bien été transmis à l'équipe de modération Guinée Sans Doute.
+          </div>
+        `
+      },
+      "contact": {
+        category: "Support & Assistance",
+        title: "Contactez-nous",
+        lead: "Une question, une suggestion ou un partenariat professionnel ? Notre équipe basée à Conakry vous répond.",
+        content: `
+          <div class="info-box">
+            <strong>Service Client Guinée Sans Doute (GSD)</strong><br>
+            Horaires : Lundi au Samedi, de 08h00 à 20h00 (GMT)<br>
+            Localisation : Conakry, République de Guinée
+          </div>
+          <form class="info-form" onsubmit="event.preventDefault(); document.getElementById('contactConfirm').style.display='block'; this.reset();">
+            <input type="text" placeholder="Votre nom complet *" required>
+            <input type="text" placeholder="Votre numéro de téléphone (+224...) ou e-mail *" required>
+            <select required>
+              <option value="">Sujet de votre demande *</option>
+              <option>Aide sur une annonce ou un compte</option>
+              <option>Question sur un paiement Mobile Money</option>
+              <option>Offre Professionnelle / Boutique / Publicité</option>
+              <option>Presse &amp; Partenariat</option>
+            </select>
+            <textarea rows="4" placeholder="Votre message..." required></textarea>
+            <button type="submit" class="info-cta">Envoyer le message</button>
+          </form>
+          <div id="contactConfirm" class="info-box" style="display:none; margin-top:16px;">
+            <strong>Message envoyé !</strong> Notre équipe support vous recontactera très rapidement.
+          </div>
+        `
       }
     };
 
-    const params = new URLSearchParams(window.location.search);
-    const key = params.get("page") || "qui-sommes-nous";
-    const data = pagesData[key] || pagesData["qui-sommes-nous"];
+    const menuGroups = [
+      { title: "À propos de nous", keys: ["qui-sommes-nous", "engagements", "rejoindre", "presse"] },
+      { title: "Informations légales", keys: ["cgu", "cgv", "confidentialite", "cookies", "securite"] },
+      { title: "Nos solutions pros", keys: ["pro-immobilier", "pro-auto", "pro-emploi", "pro-boutiques", "pro-pub"] },
+      { title: "Des questions ?", keys: ["aide", "transaction-securisee", "conseils-securite", "signaler", "contact"] }
+    ];
 
-    document.title = data.title;
-    document.getElementById("infoTitle").textContent = data.title;
-    document.getElementById("infoContent").innerHTML = data.content;
+    const params = new URLSearchParams(window.location.search);
+    const currentKey = pagesData[params.get("page")] ? params.get("page") : "qui-sommes-nous";
+    const page = pagesData[currentKey];
+
+    document.title = page.title + " — Guinée Sans Doute (GSD)";
+    document.getElementById("infoCategory").textContent = page.category;
+    document.getElementById("infoTitle").textContent = page.title;
+    document.getElementById("infoLead").textContent = page.lead;
+    document.getElementById("infoContent").innerHTML = page.content;
+
+    const sidebar = document.getElementById("infoSidebar");
+    sidebar.innerHTML = menuGroups.map(group => `
+      <h4>${group.title}</h4>
+      ${group.keys.map(k => `
+        <a href="info.html?page=${k}" class="${k === currentKey ? 'active' : ''}">
+          ${pagesData[k].title.replace('Solutions Pros — ', '')}
+        </a>
+      `).join('')}
+    `).join('');
   </script>
 </body>
 </html>
