@@ -615,73 +615,192 @@ let txOtpCode = null;
 
 renderTransactions();
 
-// Étape 1 : Vérifier le solde et envoyer le code SMS
-document.getElementById('transactionForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const recipient = document.getElementById('txRecipient').value.trim();
-    const amount = Number(document.getElementById('txAmount').value);
-    const reason = document.getElementById('txReason').value.trim();
-    const fb = document.getElementById('txFeedback');
+    let txOtpExpiresAt = 0;
+    let txResendTimer = null;
 
-    fb.textContent = '';
+    function lancerCompteAReboursTx(secondes = 30) {
+      const resendBtn = document.getElementById('btnResendTxOtp');
+      if (!resendBtn) return;
+      if (txResendTimer) clearInterval(txResendTimer);
 
-    if (amount > (user.balance || 0)) {
-        fb.className = 'auth-feedback error';
-        fb.style.color = '#d93025';
-        fb.style.fontWeight = '700';
-        fb.textContent = `Solde insuffisant (${Number(user.balance || 0).toLocaleString('fr-FR')} GNF disponibles). Rechargez votre porte-monnaie d'abord !`;
-        return;
+      let restant = secondes;
+      resendBtn.disabled = true;
+      resendBtn.style.opacity = '0.5';
+      resendBtn.style.cursor = 'not-allowed';
+      resendBtn.style.textDecoration = 'none';
+      resendBtn.textContent = `Renvoyer un code dans ${restant}s`;
+
+      txResendTimer = setInterval(() => {
+        restant--;
+        if (restant > 0) {
+          resendBtn.textContent = `Renvoyer un code dans ${restant}s`;
+        } else {
+          clearInterval(txResendTimer);
+          txResendTimer = null;
+          resendBtn.disabled = false;
+          resendBtn.style.opacity = '1';
+          resendBtn.style.cursor = 'pointer';
+          resendBtn.style.textDecoration = 'underline';
+          resendBtn.textContent = 'Renvoyer un nouveau code';
+        }
+      }, 1000);
     }
 
-    pendingTx = { recipient, amount, reason };
-    txOtpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    function genererEtEnvoyerOtpTx(recipient, amount, reason, estRenvoi = false, customOtp = null) {
+      const code = customOtp || String(Math.floor(100000 + Math.random() * 900000));
+      pendingTx = { recipient, amount, reason };
+      txOtpCode = code;
+      txOtpExpiresAt = Date.now() + 5 * 60 * 1000;
 
-    const phoneTarget = user.privatePhone || 'votre numéro enregistré';
-    document.getElementById('txOtpInfo').innerHTML =
-        `Vous allez envoyer <strong>${amount.toLocaleString('fr-FR')} GNF</strong> à <strong>${recipient}</strong>.<br>` +
-        `Entrez le code SMS envoyé au <strong>${phoneTarget}</strong> <span style="color:#009444;">(Code test : <strong>${txOtpCode}</strong>)</span>`;
+      const phoneTarget = user.phone || user.privatePhone || 'votre numéro enregistré';
+      const otpBox = document.getElementById('txOtpBox');
+      const otpInfo = document.getElementById('txOtpInfo');
+      const otpInput = document.getElementById('txOtpInput');
+      const errEl = document.getElementById('txOtpError');
 
-    document.getElementById('txOtpError').textContent = '';
-    document.getElementById('txOtpInput').value = '';
-    document.getElementById('txOtpBox').style.display = 'block';
-});
+      if (errEl) errEl.textContent = '';
+      if (otpBox) otpBox.style.display = 'block';
+      if (otpInfo) {
+        const badgeRenvoi = estRenvoi
+          ? `<span style="display:inline-block; background:#009444; color:#fff; padding:2px 8px; border-radius:6px; font-size:0.75rem; margin-bottom:6px;">✓ Nouveau code envoyé</span><br>`
+          : '';
+        otpInfo.innerHTML = `${badgeRenvoi}📲 Vous allez envoyer <strong>${amount.toLocaleString('fr-FR')} GNF</strong> à <strong>${recipient}</strong>.<br>Code SMS envoyé au <strong>${phoneTarget}</strong> <span style="font-size:0.82rem; opacity:0.85;">(Code SMS de test : <strong>${code}</strong> · Valide 5 min)</span>`;
+      }
+      if (otpInput) {
+        otpInput.value = '';
+        otpInput.focus();
+      }
 
-// Étape 2 : Confirmer le code SMS et exécuter le transfert
-document.getElementById('btnConfirmTxOtp').addEventListener('click', () => {
-    const code = document.getElementById('txOtpInput').value.trim();
-    const errEl = document.getElementById('txOtpError');
-
-    if (code !== txOtpCode) {
-        errEl.textContent = 'Code SMS incorrect. Vérifiez votre message.';
-        return;
+      lancerCompteAReboursTx(30);
     }
 
-    user.balance -= pendingTx.amount;
-    const refNumber = 'GSD-' + Math.floor(10000 + Math.random() * 90000);
-
-    user.transactions.unshift({
-        ref: refNumber,
-        type: `Paiement envoyé à ${pendingTx.recipient}`,
-        detail: pendingTx.reason,
-        amount: `-${pendingTx.amount.toLocaleString('fr-FR')} GNF`,
-        date: new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+    document.getElementById('btnResendTxOtp')?.addEventListener('click', () => {
+      if (!pendingTx) return;
+      genererEtEnvoyerOtpTx(pendingTx.recipient, pendingTx.amount, pendingTx.reason, true);
     });
 
-    localStorage.setItem('gsd_user', JSON.stringify(user));
-    renderWallet();
-    renderTransactions();
+    // Étape 1 : Contrôle sécurité, biométrie et envoi du code SMS
+    document.getElementById('transactionForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const recipient = document.getElementById('txRecipient').value.trim();
+      const amount = Number(document.getElementById('txAmount').value);
+      const reason = document.getElementById('txReason').value.trim();
+      const fb = document.getElementById('txFeedback');
+      if (fb) fb.textContent = '';
 
-    document.getElementById('txOtpBox').style.display = 'none';
-    const fb = document.getElementById('txFeedback');
-    fb.className = 'auth-feedback success';
-    fb.style.color = '#009444';
-    fb.style.fontWeight = '700';
-    fb.textContent = `✔️ Transaction (${refNumber}) de ${pendingTx.amount.toLocaleString('fr-FR')} GNF envoyée à ${pendingTx.recipient} !`;
+      if (!recipient || !reason) {
+        alert('⚠️ Veuillez renseigner le bénéficiaire et le motif de la transaction.');
+        return;
+      }
 
-    document.getElementById('transactionForm').reset();
-    pendingTx = null;
-    txOtpCode = null;
-});
+      let debugCode = null;
+      if (window.gsdValidateTransaction) {
+        const check = await window.gsdValidateTransaction({
+          type: 'transfert',
+          amount,
+          phone: user.phone || user.privatePhone || '',
+          user
+        });
+        if (!check.ok) {
+          if (fb) {
+            fb.className = 'auth-feedback error';
+            fb.style.color = '#d93025';
+            fb.style.fontWeight = '700';
+            fb.textContent = check.error;
+          } else {
+            alert('⚠️ ' + check.error);
+          }
+          return;
+        }
+        if (check.debugOtp) debugCode = check.debugOtp;
+      } else if (isNaN(amount) || amount < 1000) {
+        alert('⚠️ Le montant minimum de transfert est de 1 000 GNF.');
+        return;
+      }
+
+      if (amount > (user.balance || 0)) {
+        if (fb) {
+          fb.className = 'auth-feedback error';
+          fb.style.color = '#d93025';
+          fb.style.fontWeight = '700';
+          fb.textContent = `Solde insuffisant (${Number(user.balance || 0).toLocaleString('fr-FR')} GNF disponibles). Rechargez votre porte-monnaie.`;
+        }
+        return;
+      }
+
+      if (window.gsdVerifyDeviceBiometrics) {
+        const phoneOk = await window.gsdVerifyDeviceBiometrics(user);
+        if (!phoneOk) {
+          alert('❌ Transaction annulée : validation Face ID / Empreinte requise.');
+          return;
+        }
+      }
+
+      genererEtEnvoyerOtpTx(recipient, amount, reason, false, debugCode);
+    });
+
+    // Étape 2 : Vérifier le code SMS et exécuter le transfert
+    document.getElementById('btnConfirmTxOtp')?.addEventListener('click', () => {
+      if (!pendingTx || !txOtpCode) return;
+      const code = document.getElementById('txOtpInput').value.trim();
+      const errEl = document.getElementById('txOtpError');
+
+      if (Date.now() > txOtpExpiresAt) {
+        if (errEl) errEl.textContent = '⌛ Ce code SMS a expiré (5 min dépassées). Cliquez sur « Renvoyer un nouveau code ».';
+        return;
+      }
+      if (code !== txOtpCode) {
+        if (errEl) errEl.textContent = '❌ Code SMS incorrect. Vérifiez votre message.';
+        return;
+      }
+      if (pendingTx.amount > (user.balance || 0)) {
+        if (errEl) errEl.textContent = '⚠️ Solde insuffisant pour finaliser ce transfert.';
+        return;
+      }
+
+      const refNumber = 'GSD-' + Math.floor(10000 + Math.random() * 90000);
+      const montantEnvoye = pendingTx.amount;
+      const destinataire = pendingTx.recipient;
+      const motifTx = pendingTx.reason;
+
+      user.balance -= montantEnvoye;
+      user.transactions.unshift({
+        ref: refNumber,
+        type: `Paiement envoyé à ${destinataire}`,
+        detail: `${motifTx} (Validé par biométrie + SMS)`,
+        amount: `-${montantEnvoye.toLocaleString('fr-FR')} GNF`,
+        date: new Date().toLocaleDateString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+      });
+
+      user.notifications = user.notifications || [];
+      user.notifications.unshift({
+        title: 'Confirmation de transfert (SMS)',
+        message: `GSD Sécurité : Transfert de ${montantEnvoye.toLocaleString('fr-FR')} GNF envoyé à ${destinataire} (${motifTx}). Réf: ${refNumber}.`,
+        date: new Date().toLocaleDateString('fr-FR'),
+        read: false
+      });
+
+      if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+      else localStorage.setItem('gsd_user', JSON.stringify(user));
+
+      renderWallet();
+      renderTransactions();
+
+      if (txResendTimer) { clearInterval(txResendTimer); txResendTimer = null; }
+      document.getElementById('txOtpBox').style.display = 'none';
+      const fb = document.getElementById('txFeedback');
+      if (fb) {
+        fb.className = 'auth-feedback success';
+        fb.style.color = '#009444';
+        fb.style.fontWeight = '700';
+        fb.textContent = `✓ Transaction (${refNumber}) de ${montantEnvoye.toLocaleString('fr-FR')} GNF envoyée à ${destinataire} !`;
+      }
+
+      document.getElementById('transactionForm').reset();
+      pendingTx = null;
+      txOtpCode = null;
+    });
+
 
 window.toggleProFields = function () {
   const isPro = document.getElementById('typePro').checked;
