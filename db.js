@@ -47,11 +47,11 @@ window.GSD_DB = (function () {
             const u = JSON.parse(localStorage.getItem('gsd_user') || 'null');
             if (u && Array.isArray(u.transactions)) {
               soldTitles = u.transactions
-                .filter(t => String(t.type || t.label || t.title || '').toLowerCase().includes('achat validé'))
+                .filter(t => String(t.type || '').toLowerCase().includes('achat validé'))
                 .map(t => {
-                  const raw = String(t.label || t.title || '');
-                  const m = raw.match(/:\s*(.+?)(?:\s*·|$)/);
-                  return m ? m[1].trim().toLowerCase() : '';
+                  const raw = String(t.type || '');
+                  const idx = raw.lastIndexOf(':');
+                  return idx !== -1 ? raw.slice(idx + 1).trim().toLowerCase() : '';
                 })
                 .filter(Boolean);
             }
