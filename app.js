@@ -102,19 +102,34 @@ if (currentUser) {
 const defaultAds = [];
 
 function getAllAds() {
-    let publishedAds = [];
-    try { publishedAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || []; } catch (e) {}
-    if (publishedAds.length === 0) {
-        try {
-            const u = JSON.parse(localStorage.getItem('gsd_user') || 'null');
-            if (u && Array.isArray(u.myAds) && u.myAds.length > 0) {
-                publishedAds = u.myAds;
-                localStorage.setItem('gsd_all_ads', JSON.stringify(publishedAds));
-            }
-        } catch (e) {}
+  let publishedAds = [];
+  let soldTitles = [];
+  try { publishedAds = JSON.parse(localStorage.getItem('gsd_all_ads')) || []; } catch (e) {}
+  try {
+    const u = JSON.parse(localStorage.getItem('gsd_user') || 'null');
+    if (publishedAds.length === 0 && u && Array.isArray(u.myAds) && u.myAds.length > 0) {
+      publishedAds = u.myAds;
+      localStorage.setItem('gsd_all_ads', JSON.stringify(publishedAds));
     }
-    return [...publishedAds, ...defaultAds];
+    if (u && Array.isArray(u.transactions)) {
+      soldTitles = u.transactions
+        .filter(t => String(t.type || t.label || t.title || '').toLowerCase().includes('achat validé'))
+        .map(t => {
+          const raw = String(t.label || t.title || '');
+          const m = raw.match(/:\s*(.+?)(?:\s*·|$)/);
+          return m ? m[1].trim().toLowerCase() : '';
+        })
+        .filter(Boolean);
+    }
+  } catch (e) {}
+
+  return [...publishedAds, ...defaultAds].filter(ad => {
+    if (!ad || ad.sold === true || ad.vendu === true || ad.status === 'sold' || ad.statut === 'vendu') return false;
+    const t = String(ad.title || '').trim().toLowerCase();
+    return !soldTitles.includes(t);
+  });
 }
+
 
 
 function createLbcCard(ad) {
