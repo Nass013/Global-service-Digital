@@ -297,85 +297,187 @@ document.getElementById('btnGoToTx').addEventListener('click', () => {
     });
 
 
-  // Validation directe et sécurisée de retrait Orange Money/Mobile Money
-  document.getElementById('withdrawForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const operator = document.getElementById('withdrawOperator').value;
-    const phone = document.getElementById('withdrawPhone').value.trim();
-    const amount = Number(document.getElementById('withdrawAmount').value);
+    // Validation sécurisée du retrait avec code SMS à 6 chiffres (OM / MTN)
+    let pendingWithdrawOtp = null;
+    let pendingWithdrawData = null;
+    let withdrawOtpExpiresAt = 0;
+    let withdrawResendTimer = null;
 
-    const digits = phone.replace(/[\s\-\.\(\)]+/g, '').replace(/^(\+224|00224)/, '');
-    if (operator.toLowerCase().includes('orange') && !/^6[12]/.test(digits)) {
-      alert('⚠️ Ce numéro ne correspond pas à Orange Money Guinée (préfixes 61 ou 62 attendus).');
-      return;
-    }
-    if (operator.toLowerCase().includes('mtn') && !/^66/.test(digits)) {
-      alert('⚠️ Ce numéro ne correspond pas à MTN Mobile Money Guinée (préfixe 66 attendu).');
-      return;
+    function lancerCompteAReboursRetrait(secondes = 30) {
+      const resendBtn = document.getElementById('btnResendWithdrawOtp');
+      if (!resendBtn) return;
+      if (withdrawResendTimer) clearInterval(withdrawResendTimer);
+
+      let restant = secondes;
+      resendBtn.disabled = true;
+      resendBtn.style.opacity = '0.5';
+      resendBtn.style.cursor = 'not-allowed';
+      resendBtn.style.textDecoration = 'none';
+      resendBtn.textContent = `Renvoyer un code dans ${restant}s`;
+
+      withdrawResendTimer = setInterval(() => {
+        restant--;
+        if (restant > 0) {
+          resendBtn.textContent = `Renvoyer un code dans ${restant}s`;
+        } else {
+          clearInterval(withdrawResendTimer);
+          withdrawResendTimer = null;
+          resendBtn.disabled = false;
+          resendBtn.style.opacity = '1';
+          resendBtn.style.cursor = 'pointer';
+          resendBtn.style.textDecoration = 'underline';
+          resendBtn.textContent = 'Renvoyer un nouveau code';
+        }
+      }, 1000);
     }
 
-    // 1. Validation du montant, du solde et déclenchement de Face ID / Empreinte / Code téléphone
-    let smsOtp = String(Math.floor(100000 + Math.random() * 900000));
-    if (window.gsdValidateTransaction) {
-      const check = await window.gsdValidateTransaction({
-        type: 'retrait',
-        amount,
-        phone,
-        user
-      });
-      if (!check.ok) {
-        alert('⚠️ ' + check.error);
-        return;
+    function genererEtEnvoyerOtpWithdraw(phone, operator, amount, estRenvoi = false, customOtp = null) {
+      const code = customOtp || String(Math.floor(100000 + Math.random() * 900000));
+      pendingWithdrawOtp = code;
+      pendingWithdrawData = { phone, operator, amount };
+      withdrawOtpExpiresAt = Date.now() + 5 * 60 * 1000;
+
+      const otpBox = document.getElementById('withdrawOtpBox');
+      const otpInfo = document.getElementById('withdrawOtpInfo');
+      const otpInput = document.getElementById('withdrawOtpInput');
+      const submitBtn = document.getElementById('btnWithdrawSubmit');
+
+      if (otpBox) otpBox.style.display = 'block';
+      if (otpInfo) {
+        const badgeRenvoi = estRenvoi
+          ? `<span style="display:inline-block; background:#009444; color:#fff; padding:2px 8px; border-radius:6px; font-size:0.75rem; margin-bottom:6px;">✓ Nouveau code envoyé</span><br>`
+          : '';
+        otpInfo.innerHTML = `${badgeRenvoi}📲 Code de retrait envoyé par SMS via <strong>${operator}</strong> au <strong>${phone}</strong>.<br><span style="font-size:0.82rem; opacity:0.85;">(Code SMS de test : <strong>${code}</strong> · Valide 5 min)</span>`;
       }
-      if (check.debugOtp) smsOtp = check.debugOtp;
-    } else if (amount > user.balance) {
-      alert(`Solde insuffisant ! Vous disposez de ${user.balance.toLocaleString('fr-FR')} GNF.`);
-      return;
+      if (otpInput) {
+        otpInput.value = '';
+        otpInput.required = true;
+        otpInput.focus();
+      }
+      if (submitBtn) submitBtn.textContent = 'Valider le code et retirer';
+
+      lancerCompteAReboursRetrait(30);
     }
 
-    // 2. Envoi et vérification du code SMS mobile pour Orange Money / MTN
-    const personalPhone = user.phone || phone;
-    const enteredOtp = prompt(
-      `📲 Un code de validation ${operator} a été envoyé par SMS au ${personalPhone}.\n\nSaisissez le code à 6 chiffres pour confirmer le retrait (Code test : ${smsOtp}) :`
-    );
-
-    if (!enteredOtp || enteredOtp.trim() !== smsOtp) {
-      alert('✕ Code SMS invalide ou annulé. Le retrait a été bloqué.');
-      return;
-    }
-
-    const refCode = 'RET-' + Math.floor(10000 + Math.random() * 90000);
-
-    user.balance -= amount;
-    user.transactions.unshift({
-      ref: refCode,
-      type: `Retrait ${operator}`,
-      detail: `Vers ${phone} (Validé par biométrie + SMS au ${personalPhone})`,
-      amount: `-${amount.toLocaleString('fr-FR')} GNF`,
-      date: new Date().toLocaleDateString('fr-FR')
+    document.getElementById('btnResendWithdrawOtp')?.addEventListener('click', () => {
+      if (!pendingWithdrawData) return;
+      const currentPhone = (document.getElementById('withdrawPhone')?.value || pendingWithdrawData.phone).trim();
+      const currentOp = document.getElementById('withdrawOperator')?.value || pendingWithdrawData.operator;
+      const currentAmount = Number(document.getElementById('withdrawAmount')?.value) || pendingWithdrawData.amount;
+      genererEtEnvoyerOtpWithdraw(currentPhone, currentOp, currentAmount, true);
     });
 
-    // Enregistrement de l'alerte SMS sur le numéro personnel après validation
-    const smsBody = `GSD Sécurité : Retrait de ${amount.toLocaleString('fr-FR')} GNF validé par appareil + SMS vers ${operator}`;
+    document.getElementById('withdrawForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const operator = document.getElementById('withdrawOperator').value;
+      const phone = document.getElementById('withdrawPhone').value.trim();
+      const amount = Number(document.getElementById('withdrawAmount').value);
 
-  user.notifications = user.notifications || [];
-  user.notifications.unshift({
-    title: 'Confirmation de retrait (SMS)',
-    message: smsBody,
-    date: new Date().toLocaleString('fr-FR'),
-    read: false
-  });
+      // ÉTAPE 1 : Contrôle opérateur, solde, sécurité, biométrie et envoi du code SMS
+      if (!pendingWithdrawOtp) {
+        const digits = phone.replace(/[\s\-.\(\)]+/g, '').replace(/^(\+224|00224)/, '');
+        if (operator.toLowerCase().includes('orange') && !/^6[12]/.test(digits)) {
+          alert('⚠️ Ce numéro ne correspond pas à Orange Money Guinée (préfixes 61 ou 62 attendus).');
+          return;
+        }
+        if (operator.toLowerCase().includes('mtn') && !/^66/.test(digits)) {
+          alert('⚠️ Ce numéro ne correspond pas à MTN Mobile Money Guinée (préfixe 66 attendu).');
+          return;
+        }
 
-  if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
-  else localStorage.setItem('gsd_user', JSON.stringify(user));
+        let debugCode = null;
+        if (window.gsdValidateTransaction) {
+          const check = await window.gsdValidateTransaction({
+            type: 'retrait',
+            amount,
+            phone,
+            user
+          });
+          if (!check.ok) {
+            alert('⚠️ ' + check.error);
+            return;
+          }
+          if (check.debugOtp) debugCode = check.debugOtp;
+        } else if (amount > user.balance) {
+          alert(`Solde insuffisant ! Vous disposez de ${user.balance.toLocaleString('fr-FR')} GNF.`);
+          return;
+        }
 
-  renderWallet();
-  renderTransactions();
-  withdrawBox.style.display = 'none';
-  document.getElementById('withdrawForm').reset();
+        if (amount > user.balance) {
+          alert(`Solde insuffisant ! Vous disposez de ${user.balance.toLocaleString('fr-FR')} GNF.`);
+          return;
+        }
 
-    alert(`✅ Identité & SMS validés !\nRetrait de ${amount.toLocaleString('fr-FR')} GNF envoyé vers ${operator} (${phone}).\n\n📲 Un SMS de confirmation a été enregistré.`);
-});
+        if (window.gsdVerifyDeviceBiometrics) {
+          const phoneOk = await window.gsdVerifyDeviceBiometrics(user);
+          if (!phoneOk) {
+            alert('❌ Retrait annulé : validation Face ID / Empreinte requise.');
+            return;
+          }
+        }
+
+        genererEtEnvoyerOtpWithdraw(phone, operator, amount, false, debugCode);
+        return;
+      }
+
+      // ÉTAPE 2 : Vérification du code SMS à 6 chiffres saisi par l'utilisateur
+      if (Date.now() > withdrawOtpExpiresAt) {
+        alert('⌛ Ce code SMS a expiré (5 min dépassées). Cliquez sur « Renvoyer un nouveau code ».');
+        return;
+      }
+      const enteredOtp = (document.getElementById('withdrawOtpInput')?.value || '').trim();
+      if (enteredOtp !== pendingWithdrawOtp) {
+        alert('❌ Code SMS incorrect. Veuillez saisir les 6 chiffres reçus sur ' + pendingWithdrawData.phone + '.');
+        return;
+      }
+
+      if (pendingWithdrawData.amount > user.balance) {
+        alert('⚠️ Solde insuffisant pour finaliser ce retrait.');
+        return;
+      }
+
+      const refCode = 'RET-' + Math.floor(10000 + Math.random() * 90000);
+      const montantRetire = pendingWithdrawData.amount;
+      const opRetrait = pendingWithdrawData.operator;
+      const numDestination = pendingWithdrawData.phone;
+
+      user.balance -= montantRetire;
+      user.transactions.unshift({
+        ref: refCode,
+        type: `Retrait ${opRetrait}`,
+        detail: `Vers ${numDestination} (Validé par biométrie + SMS)`,
+        amount: `-${montantRetire.toLocaleString('fr-FR')} GNF`,
+        date: new Date().toLocaleDateString('fr-FR')
+      });
+
+      // Enregistrement de l'alerte SMS dans les notifications
+      const smsBody = `GSD Sécurité : Retrait de ${montantRetire.toLocaleString('fr-FR')} GNF validé par appareil + SMS vers ${opRetrait} (${numDestination}). Réf: ${refCode}.`;
+      user.notifications = user.notifications || [];
+      user.notifications.unshift({
+        title: 'Confirmation de retrait (SMS)',
+        message: smsBody,
+        date: new Date().toLocaleDateString('fr-FR'),
+        read: false
+      });
+
+      if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+      else localStorage.setItem('gsd_user', JSON.stringify(user));
+
+      renderWallet();
+      renderTransactions();
+
+      pendingWithdrawOtp = null;
+      pendingWithdrawData = null;
+      if (withdrawResendTimer) { clearInterval(withdrawResendTimer); withdrawResendTimer = null; }
+      withdrawBox.style.display = 'none';
+      document.getElementById('withdrawOtpBox').style.display = 'none';
+      document.getElementById('withdrawOtpInput').required = false;
+      document.getElementById('btnWithdrawSubmit').textContent = 'Recevoir le code SMS (6 chiffres)';
+      document.getElementById('withdrawForm').reset();
+
+      alert(`✅ Identité & SMS validés !\nRetrait de ${montantRetire.toLocaleString('fr-FR')} GNF envoyé vers ${opRetrait} (${numDestination}).`);
+    });
+
 
 
 
