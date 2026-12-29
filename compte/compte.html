@@ -86,24 +86,43 @@
                     </div>
                 </div>
 
-                <!-- Formulaire Recharger -->
-                <div class="card-box hidden" id="depositBox">
-                    <h3>Recharger mon porte-monnaie</h3>
-                    <form id="depositForm">
-                        <div class="input-block">
-                            <label>Opérateur Mobile Money</label>
-                            <select id="operatorSelect">
-                                <option value="Orange Money Guinée">Orange Money Guinée</option>
-                                <option value="MTN Mobile Money (MoMo)">MTN Mobile Money (MoMo)</option>
-                            </select>
-                        </div>
-                        <div class="input-block">
-                            <label>Montant en GNF</label>
-                            <input type="number" id="depositAmount" min="5000" step="1000" placeholder="Ex: 150000" required>
-                        </div>
-                        <button type="submit" class="btn-continue">Confirmer le rechargement</button>
-                    </form>
-                </div>
+                     <!-- Formulaire Recharger -->
+        <div class="card-box hidden" id="depositBox">
+          <h3>Recharger mon porte-monnaie</h3>
+          <form id="depositForm">
+            <div class="form-row-2">
+              <div class="input-block">
+                <label>Opérateur Mobile Money</label>
+                <select id="operatorSelect">
+                  <option value="Orange Money Guinée">Orange Money Guinée</option>
+                  <option value="MTN Mobile Money (MoMo)">MTN Mobile Money (MoMo)</option>
+                </select>
+              </div>
+              <div class="input-block">
+                <label>Numéro Mobile Money</label>
+                <input type="tel" id="depositPhone" placeholder="Ex: +224 622 00 00 00" required>
+              </div>
+            </div>
+
+            <div class="input-block">
+              <label>Montant en GNF</label>
+              <input type="number" id="depositAmount" min="5000" step="1000" placeholder="Ex: 150000" required>
+            </div>
+
+            <!-- Bloc de confirmation SMS à 6 chiffres (caché au départ) -->
+            <div id="depositOtpBox" style="display:none; background:rgba(0,148,68,0.08); border:1px solid #009444; border-radius:12px; padding:16px; margin:14px 0;">
+              <p id="depositOtpInfo" style="margin:0 0 10px; font-size:0.9rem; font-weight:600; color:#009444;"></p>
+              <div class="input-block" style="margin-bottom:8px;">
+                <label>Code de confirmation SMS (6 chiffres)</label>
+                <input type="text" id="depositOtpInput" inputmode="numeric" maxlength="6" placeholder="Ex: 482910" style="letter-spacing:6px; font-weight:700; font-size:1.1rem; text-align:center;">
+              </div>
+              <button type="button" id="btnResendDepositOtp" style="background:none; border:none; color:#009444; text-decoration:underline; cursor:pointer; font-size:0.85rem; padding:0;">Renvoyer un nouveau code</button>
+            </div>
+
+            <button type="submit" id="btnDepositSubmit" class="btn-continue">Recevoir le code SMS (6 chiffres)</button>
+          </form>
+        </div>
+
 
                                <!-- Formulaire Retrait Mobile Money -->
                 <div class="card-box" id="withdrawBox" style="display: none;">
