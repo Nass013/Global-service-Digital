@@ -568,25 +568,51 @@ document.getElementById('btnNewAdQuick').addEventListener('click', () => {
 let pendingTx = null;
 let txOtpCode = null;
 
-function renderTransactions() {
-    const list = document.getElementById('txHistoryList');
-    if (!user.transactions || user.transactions.length === 0) {
+    function renderTransactions() {
+      const list = document.getElementById('txHistoryList');
+      if (!list) return;
+      if (!user.transactions || user.transactions.length === 0) {
         list.innerHTML = '<p style="color:#666; font-size:0.9rem;">Aucune transaction effectuée pour le moment.</p>';
         return;
-    }
-    list.innerHTML = user.transactions.map(tx => `
-        <div class="tx-row-item">
+      }
+      list.innerHTML = user.transactions.map((tx, index) => {
+        const isPositive = String(tx.amount || '').trim().startsWith('+');
+        const amountColor = isPositive ? '#009444' : '#d93025';
+        return `
+          <div class="tx-row-item" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
             <div>
-                <strong>${tx.type}</strong> · ${tx.detail}
-                <br><small style="color:#666;">Réf: ${tx.ref || 'GSD-TX'} · ${tx.date}</small>
+              <strong>${tx.type}</strong> · ${tx.detail || ''}
+              <br><small style="color:#666;">Réf: ${tx.ref || 'GSD-TX'} · ${tx.date || ''}</small>
             </div>
-            <div style="text-align:right;">
-                <strong style="color:${tx.amount.startsWith('+') ? '#009444' : '#d93025'};">${tx.amount}</strong>
-                <br><span style="font-size:0.75rem; color:#009444; font-weight:700;">✔ Confirmé</span>
+            <div style="display:flex; align-items:center; gap:12px; text-align:right;">
+              <div>
+                <strong style="color:${amountColor};">${tx.amount}</strong>
+                <br><span style="font-size:0.75rem; color:#009444; font-weight:700;">✓ Confirmé</span>
+              </div>
+              <button type="button" onclick="deleteTransaction(${index})" title="Supprimer cette ligne" style="background:rgba(239,68,68,0.12); color:#ef4444; border:1px solid rgba(239,68,68,0.28); border-radius:8px; padding:6px 9px; cursor:pointer; font-size:0.85rem;">🗑️</button>
             </div>
-        </div>
-    `).join('');
-}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.deleteTransaction = function(index) {
+      if (!confirm('Voulez-vous supprimer cette transaction de votre historique ?')) return;
+      user.transactions.splice(index, 1);
+      if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+      else localStorage.setItem('gsd_user', JSON.stringify(user));
+      renderTransactions();
+    };
+
+    document.getElementById('btnClearTransactions')?.addEventListener('click', () => {
+      if (!user.transactions || user.transactions.length === 0) return;
+      if (!confirm('Voulez-vous vraiment vider tout votre historique de transactions ? (Votre solde reste intact)')) return;
+      user.transactions = [];
+      if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+      else localStorage.setItem('gsd_user', JSON.stringify(user));
+      renderTransactions();
+    });
+
 renderTransactions();
 
 // Étape 1 : Vérifier le solde et envoyer le code SMS
