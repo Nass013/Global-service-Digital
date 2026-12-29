@@ -388,9 +388,10 @@
         content: [
           "<p>Remplissez le formulaire ci-dessous avec le maximum de détails. Notre équipe de modération examinera votre signalement rapidement.</p>",
           "<form id='reportForm' class='info-form'>",
-          "<input type='text' placeholder='Titre ou lien de l’annonce concernée *' required>",
-          "<select required><option value=''>Motif du signalement *</option><option>Tentative d’arnaque / Faux vendeur</option><option>Produit illicite ou interdit</option><option>Prix faux ou trompeur</option><option>Annonce en double / Spam</option><option>Autre motif</option></select>",
-          "<textarea rows='4' placeholder='Expliquez brièvement le problème...' required></textarea>",
+          "<input type='hidden' name='type_formulaire' value='Signalement Annonce GSD'>",
+          "<input type='text' name='annonce' placeholder='Titre ou lien de l’annonce concernée *' required>",
+          "<select name='motif' required><option value=''>Motif du signalement *</option><option>Tentative d’arnaque / Faux vendeur</option><option>Produit illicite ou interdit</option><option>Prix faux ou trompeur</option><option>Annonce en double / Spam</option><option>Autre motif</option></select>",
+          "<textarea name='details' rows='4' placeholder='Expliquez brièvement le problème...' required></textarea>",
           "<button type='submit' class='info-cta'>Envoyer le signalement</button>",
           "</form>",
           "<div id='reportConfirm' class='info-box' style='display:none;margin-top:16px;'><strong>Merci !</strong> Votre signalement a bien été transmis à l’équipe de modération Guinée Sans Doute.</div>"
@@ -401,12 +402,13 @@
         title: "Contactez-nous",
         lead: "Une question, une suggestion ou un partenariat professionnel ? Notre équipe basée à Conakry vous répond.",
         content: [
-          "<div class='info-box'><strong>Service Client Guinée Sans Doute (GSD)</strong><br>Horaires : Lundi au Samedi, de 08h00 à 20h00 (GMT)<br>Localisation : Conakry, République de Guinée</div>",
+          "<div class='info-box'><strong>Service Client Guinée Sans Doute (GSD)</strong><br>E-mail : diallonassirou013@gmail.com<br>Horaires : Lundi au Samedi, de 08h00 à 20h00 (GMT)<br>Localisation : Conakry, République de Guinée</div>",
           "<form id='contactForm' class='info-form'>",
-          "<input type='text' placeholder='Votre nom complet *' required>",
-          "<input type='text' placeholder='Votre numéro de téléphone (+224...) ou e-mail *' required>",
-          "<select required><option value=''>Sujet de votre demande *</option><option>Aide sur une annonce ou un compte</option><option>Question sur un paiement Mobile Money</option><option>Offre Professionnelle / Boutique / Publicité</option><option>Presse &amp; Partenariat</option></select>",
-          "<textarea rows='4' placeholder='Votre message...' required></textarea>",
+          "<input type='hidden' name='type_formulaire' value='Contact Support GSD'>",
+          "<input type='text' name='nom' placeholder='Votre nom complet *' required>",
+          "<input type='text' name='contact' placeholder='Votre numéro (+224...) ou e-mail *' required>",
+          "<select name='sujet' required><option value=''>Sujet de votre demande *</option><option>Aide sur une annonce ou un compte</option><option>Question sur un paiement Mobile Money</option><option>Offre Professionnelle / Boutique / Publicité</option><option>Presse &amp; Partenariat</option></select>",
+          "<textarea name='message' rows='4' placeholder='Votre message...' required></textarea>",
           "<button type='submit' class='info-cta'>Envoyer le message</button>",
           "</form>",
           "<div id='contactConfirm' class='info-box' style='display:none;margin-top:16px;'><strong>Message envoyé !</strong> Notre équipe support vous recontactera très rapidement.</div>"
@@ -441,24 +443,40 @@
       return "<h4>" + group.title + "</h4>" + linksHtml;
     }).join("");
 
-    const reportForm = document.getElementById("reportForm");
-    if (reportForm) {
-      reportForm.addEventListener("submit", function(e) {
+    function brancherFormspree(formId, confirmId) {
+      const form = document.getElementById(formId);
+      if (!form) return;
+      form.addEventListener("submit", async function(e) {
         e.preventDefault();
-        document.getElementById("reportConfirm").style.display = "block";
-        reportForm.reset();
+        const btn = form.querySelector("button[type='submit']");
+        const texteOriginal = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Envoi en cours...";
+        try {
+          const res = await fetch("https://formspree.io", {
+            method: "POST",
+            body: new FormData(form),
+            headers: { "Accept": "application/json" }
+          });
+          if (res.ok) {
+            document.getElementById(confirmId).style.display = "block";
+            form.reset();
+          } else {
+            alert("Une erreur est survenue lors de l'envoi. Veuillez réessayer.");
+          }
+        } catch (err) {
+          alert("Vérifiez votre connexion internet et réessayez.");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = texteOriginal;
+        }
       });
     }
 
-    const contactForm = document.getElementById("contactForm");
-    if (contactForm) {
-      contactForm.addEventListener("submit", function(e) {
-        e.preventDefault();
-        document.getElementById("contactConfirm").style.display = "block";
-        contactForm.reset();
-      });
-    }
+    brancherFormspree("reportForm", "reportConfirm");
+    brancherFormspree("contactForm", "contactConfirm");
   </script>
   <script src="../navbar.js"></script>
 </body>
 </html>
+
