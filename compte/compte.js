@@ -141,11 +141,42 @@ document.getElementById('btnGoToTx').addEventListener('click', () => {
     // Validation sécurisée du rechargement avec code SMS à 6 chiffres (OM / MTN)
     let pendingDepositOtp = null;
     let pendingDepositData = null;
+    let depositOtpExpiresAt = 0;
+    let depositResendTimer = null;
 
-    function genererEtEnvoyerOtpDeposit(phone, op, amount) {
+    function lancerCompteAReboursRenvoi(secondes = 30) {
+      const resendBtn = document.getElementById('btnResendDepositOtp');
+      if (!resendBtn) return;
+      if (depositResendTimer) clearInterval(depositResendTimer);
+
+      let restant = secondes;
+      resendBtn.disabled = true;
+      resendBtn.style.opacity = '0.5';
+      resendBtn.style.cursor = 'not-allowed';
+      resendBtn.style.textDecoration = 'none';
+      resendBtn.textContent = `Renvoyer un code dans ${restant}s`;
+
+      depositResendTimer = setInterval(() => {
+        restant--;
+        if (restant > 0) {
+          resendBtn.textContent = `Renvoyer un code dans ${restant}s`;
+        } else {
+          clearInterval(depositResendTimer);
+          depositResendTimer = null;
+          resendBtn.disabled = false;
+          resendBtn.style.opacity = '1';
+          resendBtn.style.cursor = 'pointer';
+          resendBtn.style.textDecoration = 'underline';
+          resendBtn.textContent = 'Renvoyer un nouveau code';
+        }
+      }, 1000);
+    }
+
+    function genererEtEnvoyerOtpDeposit(phone, op, amount, estRenvoi = false) {
       const code = String(Math.floor(100000 + Math.random() * 900000));
       pendingDepositOtp = code;
       pendingDepositData = { phone, op, amount };
+      depositOtpExpiresAt = Date.now() + 5 * 60 * 1000;
 
       const otpBox = document.getElementById('depositOtpBox');
       const otpInfo = document.getElementById('depositOtpInfo');
@@ -154,7 +185,10 @@ document.getElementById('btnGoToTx').addEventListener('click', () => {
 
       if (otpBox) otpBox.style.display = 'block';
       if (otpInfo) {
-        otpInfo.innerHTML = `📲 Code de confirmation envoyé par SMS via <strong>${op}</strong> au <strong>${phone}</strong>.<br><span style="font-size:0.82rem; opacity:0.85;">(Code SMS de test : <strong>${code}</strong>)</span>`;
+        const badgeRenvoi = estRenvoi
+          ? `<span style="display:inline-block; background:#009444; color:#fff; padding:2px 8px; border-radius:6px; font-size:0.75rem; margin-bottom:6px;">✓ Nouveau code envoyé</span><br>`
+          : '';
+        otpInfo.innerHTML = `${badgeRenvoi}📲 Code de confirmation envoyé par SMS via <strong>${op}</strong> au <strong>${phone}</strong>.<br><span style="font-size:0.82rem; opacity:0.85;">(Code SMS de test : <strong>${code}</strong> · Valide 5 min)</span>`;
       }
       if (otpInput) {
         otpInput.value = '';
@@ -162,13 +196,18 @@ document.getElementById('btnGoToTx').addEventListener('click', () => {
         otpInput.focus();
       }
       if (submitBtn) submitBtn.textContent = 'Valider le code et créditer';
+
+      lancerCompteAReboursRenvoi(30);
     }
 
     document.getElementById('btnResendDepositOtp')?.addEventListener('click', () => {
-      if (pendingDepositData) {
-        genererEtEnvoyerOtpDeposit(pendingDepositData.phone, pendingDepositData.op, pendingDepositData.amount);
-      }
+      if (!pendingDepositData) return;
+      const currentPhone = (document.getElementById('depositPhone')?.value || pendingDepositData.phone).trim();
+      const currentOp = document.getElementById('operatorSelect')?.value || pendingDepositData.op;
+      const currentAmount = Number(document.getElementById('depositAmount')?.value) || pendingDepositData.amount;
+      genererEtEnvoyerOtpDeposit(currentPhone, currentOp, currentAmount, true);
     });
+
 
     document.getElementById('depositForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -218,11 +257,16 @@ document.getElementById('btnGoToTx').addEventListener('click', () => {
       }
 
       // ÉTAPE 2 : Vérification du code SMS à 6 chiffres saisi par l'utilisateur
+      if (Date.now() > depositOtpExpiresAt) {
+        alert('⌛ Ce code SMS a expiré (5 min dépassées). Cliquez sur « Renvoyer un nouveau code ».');
+        return;
+      }
       const enteredOtp = (document.getElementById('depositOtpInput')?.value || '').trim();
       if (enteredOtp !== pendingDepositOtp) {
         alert('❌ Code SMS incorrect. Veuillez saisir les 6 chiffres reçus sur ' + pendingDepositData.phone + '.');
         return;
       }
+
 
       user.balance += pendingDepositData.amount;
       user.transactions.unshift({
@@ -242,6 +286,7 @@ document.getElementById('btnGoToTx').addEventListener('click', () => {
       const montantCredite = pendingDepositData.amount;
       pendingDepositOtp = null;
       pendingDepositData = null;
+      if (depositResendTimer) { clearInterval(depositResendTimer); depositResendTimer = null; }
       depositBox.style.display = 'none';
       document.getElementById('depositOtpBox').style.display = 'none';
       document.getElementById('depositOtpInput').required = false;
