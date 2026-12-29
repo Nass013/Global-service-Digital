@@ -110,6 +110,10 @@ document.getElementById('btnDeposit')?.addEventListener('click', () => {
   if (withdrawBox) withdrawBox.style.setProperty('display', 'none', 'important');
   if (depositBox) {
     depositBox.style.setProperty('display', 'block', 'important');
+    const depPhone = document.getElementById('depositPhone');
+    if (depPhone && (user.phone || user.privatePhone)) {
+      depPhone.value = user.phone || user.privatePhone;
+    }
     depositBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 });
@@ -134,56 +138,118 @@ document.getElementById('btnGoToTx').addEventListener('click', () => {
 });
 
 
-  // Validation sécurisée du rechargement
-  document.getElementById('depositForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const amount = Number(document.getElementById('depositAmount').value);
-    const op = document.getElementById('operatorSelect').value;
+    // Validation sécurisée du rechargement avec code SMS à 6 chiffres (OM / MTN)
+    let pendingDepositOtp = null;
+    let pendingDepositData = null;
 
-    if (window.gsdValidateTransaction) {
-      const check = await window.gsdValidateTransaction({
-        type: 'recharge',
-        amount,
-        phone: user.phone || user.privatePhone || '620000000',
-        user
-      });
-      if (!check.ok) {
-        alert('⚠️ ' + check.error);
-        return;
+    function genererEtEnvoyerOtpDeposit(phone, op, amount) {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      pendingDepositOtp = code;
+      pendingDepositData = { phone, op, amount };
+
+      const otpBox = document.getElementById('depositOtpBox');
+      const otpInfo = document.getElementById('depositOtpInfo');
+      const otpInput = document.getElementById('depositOtpInput');
+      const submitBtn = document.getElementById('btnDepositSubmit');
+
+      if (otpBox) otpBox.style.display = 'block';
+      if (otpInfo) {
+        otpInfo.innerHTML = `📲 Code de confirmation envoyé par SMS via <strong>${op}</strong> au <strong>${phone}</strong>.<br><span style="font-size:0.82rem; opacity:0.85;">(Code SMS de test : <strong>${code}</strong>)</span>`;
       }
-    } else if (isNaN(amount) || amount < 5000) {
-      alert('⚠️ Le montant minimum de rechargement est de 5 000 GNF.');
-      return;
+      if (otpInput) {
+        otpInput.value = '';
+        otpInput.required = true;
+        otpInput.focus();
+      }
+      if (submitBtn) submitBtn.textContent = 'Valider le code et créditer';
     }
 
-    // Vérification Face ID / Empreinte / Code téléphone avant de créditer
-    if (window.gsdVerifyDeviceBiometrics) {
-      const phoneOk = await window.gsdVerifyDeviceBiometrics(user);
-      if (!phoneOk) {
-        alert('✕ Rechargement annulé : validation Face ID / Empreinte requise.');
-        return;
+    document.getElementById('btnResendDepositOtp')?.addEventListener('click', () => {
+      if (pendingDepositData) {
+        genererEtEnvoyerOtpDeposit(pendingDepositData.phone, pendingDepositData.op, pendingDepositData.amount);
       }
-    }
-
-    user.balance += amount;
-    user.transactions.unshift({
-      ref: 'REC-' + Math.floor(10000 + Math.random() * 90000),
-      type: 'Rechargement',
-      detail: op,
-      amount: `+${amount.toLocaleString('fr-FR')} GNF`,
-      date: new Date().toLocaleDateString('fr-FR')
     });
 
-    if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
-    else localStorage.setItem('gsd_user', JSON.stringify(user));
+    document.getElementById('depositForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById('depositAmount').value);
+      const op = document.getElementById('operatorSelect').value;
+      const phone = (document.getElementById('depositPhone')?.value || '').trim();
 
-    renderWallet();
-    renderTransactions();
-    depositBox.style.display = 'none';
-    document.getElementById('depositForm').reset();
-    alert(`✅ Rechargement de ${amount.toLocaleString('fr-FR')} GNF effectué avec succès !`);
-  });
+      // ÉTAPE 1 : Contrôle opérateur, sécurité, biométrie et envoi du code à 6 chiffres
+      if (!pendingDepositOtp) {
+        const digits = phone.replace(/[\s\-.\(\)]+/g, '').replace(/^(\+224|00224)/, '');
+        if (op.toLowerCase().includes('orange') && !/^6[12]/.test(digits)) {
+          alert('⚠️ Ce numéro ne correspond pas à Orange Money Guinée (préfixes 61 ou 62 attendus).');
+          return;
+        }
+        if (op.toLowerCase().includes('mtn') && !/^66/.test(digits)) {
+          alert('⚠️ Ce numéro ne correspond pas à MTN Mobile Money Guinée (préfixe 66 attendu).');
+          return;
+        }
 
+        if (window.gsdValidateTransaction) {
+          const check = await window.gsdValidateTransaction({
+            type: 'recharge',
+            amount,
+            phone,
+            user
+          });
+          if (!check.ok) {
+            alert('⚠️ ' + check.error);
+            return;
+          }
+        } else if (isNaN(amount) || amount < 5000) {
+          alert('⚠️ Le montant minimum de rechargement est de 5 000 GNF.');
+          return;
+        }
+
+        // Vérification Face ID / Empreinte / Code téléphone avant d'envoyer le SMS
+        if (window.gsdVerifyDeviceBiometrics) {
+          const phoneOk = await window.gsdVerifyDeviceBiometrics(user);
+          if (!phoneOk) {
+            alert('❌ Rechargement annulé : validation Face ID / Empreinte requise.');
+            return;
+          }
+        }
+
+        genererEtEnvoyerOtpDeposit(phone, op, amount);
+        return;
+      }
+
+      // ÉTAPE 2 : Vérification du code SMS à 6 chiffres saisi par l'utilisateur
+      const enteredOtp = (document.getElementById('depositOtpInput')?.value || '').trim();
+      if (enteredOtp !== pendingDepositOtp) {
+        alert('❌ Code SMS incorrect. Veuillez saisir les 6 chiffres reçus sur ' + pendingDepositData.phone + '.');
+        return;
+      }
+
+      user.balance += pendingDepositData.amount;
+      user.transactions.unshift({
+        ref: 'REC-' + Math.floor(10000 + Math.random() * 90000),
+        type: 'Rechargement',
+        detail: `${pendingDepositData.op} (${pendingDepositData.phone})`,
+        amount: `+${pendingDepositData.amount.toLocaleString('fr-FR')} GNF`,
+        date: new Date().toLocaleDateString('fr-FR')
+      });
+
+      if (window.gsdSaveUserSecure) window.gsdSaveUserSecure(user);
+      else localStorage.setItem('gsd_user', JSON.stringify(user));
+
+      renderWallet();
+      renderTransactions();
+
+      const montantCredite = pendingDepositData.amount;
+      pendingDepositOtp = null;
+      pendingDepositData = null;
+      depositBox.style.display = 'none';
+      document.getElementById('depositOtpBox').style.display = 'none';
+      document.getElementById('depositOtpInput').required = false;
+      document.getElementById('btnDepositSubmit').textContent = 'Recevoir le code SMS (6 chiffres)';
+      document.getElementById('depositForm').reset();
+
+      alert(`✅ Rechargement de ${montantCredite.toLocaleString('fr-FR')} GNF effectué avec succès !`);
+    });
 
 
   // Validation directe et sécurisée de retrait Orange Money/Mobile Money
