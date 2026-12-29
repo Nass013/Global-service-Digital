@@ -672,7 +672,10 @@ renderTransactions();
       }
 
       lancerCompteAReboursTx(30);
+      const confirmBtn = document.getElementById('btnConfirmTxOtp');
+      if (confirmBtn) confirmBtn.type = 'button';
     }
+
 
     document.getElementById('btnResendTxOtp')?.addEventListener('click', () => {
       if (!pendingTx) return;
@@ -740,7 +743,8 @@ renderTransactions();
     });
 
     // Étape 2 : Vérifier le code SMS et exécuter le transfert
-    document.getElementById('btnConfirmTxOtp')?.addEventListener('click', () => {
+    document.addEventListener('click', (e) => {
+      if (!e.target || e.target.id !== 'btnConfirmTxOtp') return;
       if (!pendingTx || !txOtpCode) return;
       const code = document.getElementById('txOtpInput').value.trim();
       const errEl = document.getElementById('txOtpError');
