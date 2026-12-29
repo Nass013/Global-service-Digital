@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gsd-app-v2';
+const CACHE_NAME = 'gsd-app-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -26,6 +26,9 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
+
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );
