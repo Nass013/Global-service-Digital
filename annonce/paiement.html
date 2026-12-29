@@ -237,7 +237,8 @@
     <script src="../compte/param-sync.js"></script>
     <script src="../navbar.js"></script>
     <script src="../security.js"></script>
-    
+    <script src="../db.js"></script>
+
     <script>
         const user = JSON.parse(localStorage.getItem('gsd_user'));
         const adToBuy = JSON.parse(localStorage.getItem('gsd_checkout_ad')) || JSON.parse(localStorage.getItem('gsd_selected_ad'));
@@ -430,16 +431,24 @@
                 date: new Date().toLocaleDateString('fr-FR')
             });
 
-            // 1. Marquer l'annonce comme vendue dans la liste globale gsd_ads
-            let globalAds = JSON.parse(localStorage.getItem('gsd_ads')) || [];
-            globalAds = globalAds.map(function (a) {
-                if (String(a.id) === String(adToBuy.id)) {
-                    a.sold = true;
-                    a.buyerName = user.firstName + ' ' + (user.lastName || '');
+       // 1. Marquer l'annonce comme vendue et la retirer des listes publiques (gsd_ads, gsd_all_ads, IndexedDB)
+            ['gsd_ads', 'gsd_all_ads'].forEach(function (storageKey) {
+              let list = JSON.parse(localStorage.getItem(storageKey)) || [];
+              list = list.map(function (a) {
+                if (String(a.id) === String(adToBuy.id) || (a.title && a.title === adToBuy.title)) {
+                  a.sold = true;
+                  a.vendu = true;
+                  a.buyerName = user.firstName + ' ' + (user.lastName || '');
                 }
                 return a;
+              });
+              localStorage.setItem(storageKey, JSON.stringify(list));
             });
-            localStorage.setItem('gsd_ads', JSON.stringify(globalAds));
+            
+            if (window.GSD_DB && typeof window.GSD_DB.deleteAd === 'function' && adToBuy.id) {
+              window.GSD_DB.deleteAd(adToBuy.id).catch(function () {});
+            }
+
 
             // 2. Créditer le porte-monnaie du vendeur et marquer son annonce comme vendue dans gsd_users
             let allUsers = JSON.parse(localStorage.getItem('gsd_users')) || [];
