@@ -1733,6 +1733,12 @@ body:not(.dark-theme) .gsd-footer a:visited {
   opacity: 0.8;
   line-height: 1.1;
 }
+.gsd-store-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  flex-shrink: 0 !important;
+}
 
 .gsd-store-text strong {
   font-size: 0.78rem;
