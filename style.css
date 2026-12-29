@@ -1703,35 +1703,40 @@ body:not(.dark-theme) .gsd-footer a:visited {
 }
 
 .gsd-app-badges {
-  display: flex;
-  flex-direction: row;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 
 .gsd-store-btn {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
+  max-width: none !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 9px 10px;
+  gap: 6px;
+  padding: 8px 8px;
   border-radius: 10px;
   border: 1px solid #3a4d44;
   background-color: #1f2924;
   color: #ffffff !important;
+  white-space: nowrap;
 }
 
 .gsd-store-text span {
-    display: block;
-    font-size: 0.68rem;
-    opacity: 0.8;
+  display: block;
+  font-size: 0.58rem;
+  opacity: 0.8;
+  line-height: 1.1;
 }
 
 .gsd-store-text strong {
-    font-size: 0.88rem;
+  font-size: 0.78rem;
+  line-height: 1.2;
 }
 
 .gsd-footer-bottom {
