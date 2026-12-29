@@ -35,6 +35,13 @@
     user.balance = Math.max(0, Math.floor(Number(user.balance || 0)));
     user._sig = computeIntegrityHash(user);
     localStorage.setItem('gsd_user', JSON.stringify(user));
+    try {
+      const list = JSON.parse(localStorage.getItem('gsd_users')) || [];
+      const idx = list.findIndex(u => u && u.email && user.email && u.email.toLowerCase() === user.email.toLowerCase());
+      if (idx !== -1) list[idx] = user;
+      else list.push(user);
+      localStorage.setItem('gsd_users', JSON.stringify(list));
+    } catch (e) {}
   };
 
   window.gsdGetUserSecure = function () {
