@@ -191,18 +191,20 @@
                         </div>
                         <button type="submit" class="btn-continue">Envoyer le paiement</button>
                         <p class="auth-feedback" id="txFeedback"></p>
-                        <div id="txOtpBox" class="otp-box" style="display: none;">
-                            <p class="otp-title">🔐 Validation du paiement par SMS</p>
-                            <p id="txOtpInfo" class="otp-desc"></p>
-                            <div class="otp-input-row">
-                                <input type="text" id="txOtpInput" maxlength="6" placeholder="Code à 6 chiffres">
-                                <button type="button" class="btn-continue" id="btnConfirmTxOtp" style="width: auto; padding: 11px 20px;">Valider le paiement</button>
-                            </div>
-                            <small id="txOtpError" style="color: #d93025; font-weight: 700; display: block; margin-top: 6px;"></small>
-                        </div>
-
-                    </form>
-                </div>
+                     <div id="txOtpBox" style="display:none; background:rgba(0,148,68,0.08); border:1px solid #009444; border-radius:12px; padding:16px; margin:14px 0;">
+                          <p id="txOtpInfo" style="margin:0 0 10px; font-size:0.9rem; font-weight:600; color:#009444;"></p>
+                          <div class="input-block" style="margin-bottom:8px;">
+                            <label>Code de confirmation SMS (6 chiffres)</label>
+                            <input type="text" id="txOtpInput" inputmode="numeric" maxlength="6" placeholder="Ex: 482910" style="letter-spacing:6px; font-weight:700; font-size:1.1rem; text-align:center;">
+                          </div>
+                          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
+                            <button type="button" id="btnResendTxOtp" style="background:none; border:none; color:#009444; text-decoration:underline; cursor:pointer; font-size:0.85rem; padding:0;">Renvoyer un nouveau code</button>
+                            <button type="button" id="btnConfirmTxOtp" class="btn-continue" style="margin:0; padding:9px 18px;">Valider le code et envoyer</button>
+                          </div>
+                          <small id="txOtpError" style="color:#ef4444; display:block; margin-top:6px;"></small>
+                    </div>
+            </form>
+         </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
             <h3 style="margin:0;">Historique des transactions</h3>
