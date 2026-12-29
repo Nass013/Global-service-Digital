@@ -683,11 +683,11 @@ function injectGlobalFooter() {
         <div class="gsd-footer-col">
           <h4>NOS SOLUTIONS PROS</h4>
           <ul>
-            <li><a href="${basePath}categories/categorie.html" class="gsd-internal-link">Immobilier</a></li>
-            <li><a href="${basePath}categories/categorie.html" class="gsd-internal-link">Automobile & Engins</a></li>
-            <li><a href="${basePath}categories/categorie.html" class="gsd-internal-link">Emploi & Services</a></li>
-            <li><a href="${basePath}categories/categorie.html" class="gsd-internal-link">Boutiques & Commerces</a></li>
-            <li><a href="${basePath}annonce/deposer.html" class="gsd-internal-link">Publicité sur le site</a></li>
+            <li><a href="${infoUrl}?page=pro-immobilier" class="gsd-internal-link">Immobilier</a></li>
+            <li><a href="${infoUrl}?page=pro-auto" class="gsd-internal-link">Automobile & Engins</a></li>
+            <li><a href="${infoUrl}?page=pro-emploi" class="gsd-internal-link">Emploi & Services</a></li>
+            <li><a href="${infoUrl}?page=pro-boutiques" class="gsd-internal-link">Boutiques & Commerces</a></li>
+            <li><a href="${infoUrl}?page=pro-pub" class="gsd-internal-link">Publicité sur le site</a></li>
           </ul>
         </div>
 
@@ -695,12 +695,13 @@ function injectGlobalFooter() {
           <h4>DES QUESTIONS ?</h4>
           <ul>
             <li><a href="${infoUrl}?page=aide" class="gsd-internal-link">Centre d'aide</a></li>
-            <li><a href="${infoUrl}?page=securite" class="gsd-internal-link">Transaction sécurisée</a></li>
-            <li><a href="${infoUrl}?page=securite" class="gsd-internal-link">Conseils de sécurité</a></li>
-            <li><a href="${basePath}message/message.html" class="gsd-internal-link">Signaler une annonce</a></li>
-            <li><a href="${basePath}message/message.html" class="gsd-internal-link">Contactez-nous</a></li>
+            <li><a href="${infoUrl}?page=transaction-securisee" class="gsd-internal-link">Transaction sécurisée</a></li>
+            <li><a href="${infoUrl}?page=conseils-securite" class="gsd-internal-link">Conseils de sécurité</a></li>
+            <li><a href="${infoUrl}?page=signaler" class="gsd-internal-link">Signaler une annonce</a></li>
+            <li><a href="${infoUrl}?page=contact" class="gsd-internal-link">Contactez-nous</a></li>
           </ul>
         </div>
+
       </div>
 
       <div class="gsd-footer-bottom">
