@@ -801,4 +801,46 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(SITE_ROOT + 'sw.js').catch(() => {});
   });
 }
+// Sauvegarde universelle sur toutes les pages (catégories, recherche, bons plans, détail)
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#btnSaveSearch, .btn-save-search, [data-save-search]');
+  if (!btn && !(e.target.textContent || '').includes('Sauvegarder la recherche')) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const searchInput = document.getElementById('globalSearchInput') || document.getElementById('searchInput');
+  const titre = (params.get('q') || (searchInput && searchInput.value) || document.getElementById('filteredTitle')?.textContent || document.querySelector('h1, h2')?.textContent || '').trim();
+  const categorie = (params.get('cat') || '').trim();
+  const lieu = (params.get('city') || params.get('lieu') || '').trim();
+  const prixMax = (params.get('max') || params.get('prixMax') || '').trim();
+  const adId = params.get('id') || '';
+
+  const list = JSON.parse(localStorage.getItem('gsd_recherches') || '[]');
+  const cleanTitre = titre.replace(/^Résultats pour\s*["«]?|["»]?$/gi, '').trim() || categorie || 'Toutes les annonces';
+
+  const exists = list.some(r =>
+    (r.titre || '').toLowerCase() === cleanTitre.toLowerCase() &&
+    (r.categorie || '').toLowerCase() === categorie.toLowerCase() &&
+    (r.lieu || '').toLowerCase() === lieu.toLowerCase()
+  );
+
+  if (!exists) {
+    list.unshift({
+      id: Date.now(),
+      adId,
+      titre: cleanTitre,
+      categorie,
+      lieu,
+      prixMax,
+      alerte: true,
+      url: window.location.href
+    });
+    localStorage.setItem('gsd_recherches', JSON.stringify(list));
+  }
+
+  const targetBtn = btn || e.target.closest('button, a');
+  if (targetBtn) {
+    targetBtn.innerHTML = '✅ Recherche sauvegardée !';
+    targetBtn.style.background = '#059669';
+  }
+});
 
