@@ -213,7 +213,10 @@
 
     <div id="liste-recherches"></div>
   </main>
-
+ <script src="../db.js"></script>
+  <script src="../compte/param-sync.js"></script>
+  <script src="../navbar.js"></script>
+  <script src="../categories/mega-menu.js"></script>
   <script>
     let u = null;
     try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
@@ -321,12 +324,25 @@
         afficherRecherches();
       }
     }
+  afficherRecherches();
 
-    afficherRecherches();
+  (async function chargerPhotosDepuisDB() {
+    if (!window.GSD_DB || typeof window.GSD_DB.getAllAds !== 'function') return;
+    try {
+      const dbAds = await window.GSD_DB.getAllAds();
+      document.querySelectorAll('#liste-recherches img[data-ad-id]').forEach(img => {
+        const targetId = img.dataset.adId;
+        const titre = (img.alt || '').toLowerCase();
+        const found = dbAds.find(ad =>
+          (targetId && String(ad.id) === String(targetId)) ||
+          (titre && (ad.title || '').toLowerCase().includes(titre))
+        );
+        const src = found && (found.photo || found.image || (found.images && found.images[0]));
+        if (src) img.src = src;
+      });
+    } catch (e) {}
+  })();
   </script>
-
-  <script src="../compte/param-sync.js"></script>
-  <script src="../navbar.js"></script>
-  <script src="../categories/mega-menu.js"></script>
+ 
 </body>
 </html>
