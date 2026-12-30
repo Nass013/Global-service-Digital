@@ -514,21 +514,23 @@ window.addEventListener('DOMContentLoaded', () => {
 
     conteneurRecentes.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; background: transparent; border: none; padding: 0; align-items: stretch;';
 
-    conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
-      const titre = (r.titre || '').trim();
+       conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
+      const rawTitre = (r.titre || '').trim();
+      const titre = rawTitre.replace(/^Résultats pour\s*["«']?|["»']?$/gi, '').trim();
       const qClean = titre.toLowerCase();
       const targetUrl = APP_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(titre);
-
-      const matchAd = allAds.find(ad =>
+    
+      const matchAd = allAds.find(ad => 
         (ad.title || '').toLowerCase().includes(qClean) ||
         (ad.category || '').toLowerCase().includes(qClean) ||
         (ad.city || '').toLowerCase().includes(qClean)
       );
-      const imgUrl = (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
-
-      return '<a href="' + targetUrl + '" class="gsd-recent-item" style="display:block; border-radius:14px; overflow:hidden; text-decoration:none; color:inherit;">' +
+    
+      const imgUrl = r.photo || r.image || (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
+    
+      return '<a href="' + targetUrl + '" class="gsd-recent-item" style="display:block; border-radius:14px; overflow:hidden; text-decoration:none;">' +
         '<div style="height:90px; width:100%; background:#141b18; overflow:hidden;">' +
-          '<img src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
+          '<img data-recent-q="' + qClean + '" src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
         '</div>' +
         '<div style="padding:8px 10px;">' +
           '<strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + titre + '</strong>' +
@@ -536,7 +538,7 @@ window.addEventListener('DOMContentLoaded', () => {
         '</div>' +
       '</a>';
     }).join('');
-    
+        
     });
 // Charger automatiquement les annonces et photos depuis IndexedDB (GSD_DB)
 (async function restoreImagesFromDB() {
