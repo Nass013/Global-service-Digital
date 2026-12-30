@@ -531,16 +531,30 @@ if (searchForm && searchInput) {
     
       return '<a href="' + targetUrl + '" class="gsd-recent-item" style="display:block; border-radius:14px; overflow:hidden; text-decoration:none;">' +
         '<div style="height:90px; width:100%; background:#141b18; overflow:hidden;">' +
-          '<img src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
-        '</div>' +
-        '<div style="padding:8px 10px;">' +
-          '<strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + titre + '</strong>' +
-          '<span style="font-size:0.72rem; color:#4ade80;">Voir ›</span>' +
-        '</div>' +
-      '</a>';
-    }).join('');
-
+         '<img data-ad-id="' + (r.adId || '') + '" src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
+            '</div>' +
+            '<div style="padding:8px 10px;">' +
+              '<strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + titre + '</strong>' +
+              '<span style="font-size:0.72rem; color:#4ade80;">Voir ›</span>' +
+            '</div>' +
+          '</a>';
+        }).join('');
         
+        if (window.GSD_DB && typeof window.GSD_DB.getAllAds === 'function') {
+          window.GSD_DB.getAllAds().then(dbAds => {
+            conteneurRecentes.querySelectorAll('img[data-ad-id]').forEach(img => {
+              const targetId = img.dataset.adId;
+              const titre = (img.alt || '').toLowerCase();
+              const found = dbAds.find(ad =>
+                (targetId && String(ad.id) === String(targetId)) ||
+                (titre && (ad.title || '').toLowerCase().includes(titre))
+              );
+              const src = found && (found.photo || found.image || (found.images && found.images[0]));
+              if (src) img.src = src;
+            });
+          }).catch(() => {});
+        }
+
     });
 // Charger automatiquement les annonces et photos depuis IndexedDB (GSD_DB)
 (async function restoreImagesFromDB() {
