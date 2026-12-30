@@ -1840,3 +1840,8 @@ html body.dark-theme #recentSearchBox > a {
     outline: none !important;
     box-shadow: none !important;
 }
+#btnSaveSearch,
+.btn-save-search,
+[data-save-search] {
+  display: none !important;
+}
