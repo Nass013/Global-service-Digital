@@ -1845,3 +1845,11 @@ html body.dark-theme #recentSearchBox > a {
 [data-save-search] {
   display: none !important;
 }
+/* Intégration propre du logo dans le tiroir du menu mobile */
+[id*="gsdMobile"] img,
+[class*="gsd-mobile"] img {
+  border-radius: 10px !important;
+  padding: 4px 8px !important;
+  background: #ffffff !important;
+  object-fit: contain !important;
+}
