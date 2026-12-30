@@ -801,35 +801,36 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(SITE_ROOT + 'sw.js').catch(() => {});
   });
 }
-// Sauvegarde universelle légère (compatible photos IndexedDB 15 Mo)
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('#btnSaveSearch, .btn-save-search, [data-save-search]');
-  if (!btn && !(e.target.textContent || '').includes('Sauvegarder la recherche')) return;
-
+// Enregistrement automatique des recherches effectuées
+window.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
-  const searchInput = document.getElementById('globalSearchInput') || document.getElementById('searchInput');
-  const titre = (params.get('q') || (searchInput && searchInput.value) || document.getElementById('filteredTitle')?.textContent || document.querySelector('h1, h2')?.textContent || '').trim();
+  const rawTitre = (params.get('q') || '').trim();
   const categorie = (params.get('cat') || '').trim();
   const lieu = (params.get('city') || params.get('lieu') || '').trim();
   const prixMax = (params.get('max') || params.get('prixMax') || '').trim();
 
-  // Récupère l'ID de la première annonce affichée pour retrouver sa photo dans IndexedDB
-  const firstCard = document.querySelector('[data-id], [data-ad-id], .ad-card, .annonce-card, main a[href*="id="]');
-  let adId = params.get('id') || (firstCard && (firstCard.dataset.id || firstCard.dataset.adId)) || '';
-  if (!adId && firstCard && firstCard.href) {
-    try { adId = new URL(firstCard.href).searchParams.get('id') || ''; } catch (err) {}
-  }
+  // On enregistre uniquement s'il y a un mot-clé, une catégorie ou un lieu recherché
+  if (!rawTitre && !categorie && !lieu) return;
 
-  const list = JSON.parse(localStorage.getItem('gsd_recherches') || '[]');
-  const cleanTitre = titre.replace(/^Résultats pour\s*["«']?|["»']?$/gi, '').trim() || categorie || 'Toutes les annonces';
+  const cleanTitre = rawTitre.replace(/^Résultats pour\s*["«']?|["»']?$/gi, '').trim() || categorie || lieu;
 
-  const exists = list.some(r =>
-    (r.titre || '').toLowerCase() === cleanTitre.toLowerCase() &&
-    (r.categorie || '').toLowerCase() === categorie.toLowerCase() &&
-    (r.lieu || '').toLowerCase() === lieu.toLowerCase()
-  );
+  // On attend 600ms que les annonces s'affichent pour récupérer l'ID de la première annonce
+  setTimeout(() => {
+    const firstCard = document.querySelector('[data-id], [data-ad-id], .ad-card, .annonce-card, main a[href*="id="]');
+    let adId = params.get('id') || (firstCard && (firstCard.dataset.id || firstCard.dataset.adId)) || '';
+    if (!adId && firstCard && firstCard.href) {
+      try { adId = new URL(firstCard.href).searchParams.get('id') || ''; } catch (err) {}
+    }
 
-  if (!exists) {
+    let list = JSON.parse(localStorage.getItem('gsd_recherches') || '[]');
+
+    // Si la recherche existe déjà, on la retire pour la remettre tout en haut
+    list = list.filter(r =>
+      !((r.titre || '').toLowerCase() === cleanTitre.toLowerCase() &&
+        (r.categorie || '').toLowerCase() === categorie.toLowerCase() &&
+        (r.lieu || '').toLowerCase() === lieu.toLowerCase())
+    );
+
     list.unshift({
       id: Date.now(),
       adId,
@@ -840,12 +841,9 @@ document.addEventListener('click', (e) => {
       alerte: true,
       url: window.location.href
     });
-    localStorage.setItem('gsd_recherches', JSON.stringify(list));
-  }
 
-  const targetBtn = btn || e.target.closest('button, a');
-  if (targetBtn) {
-    targetBtn.innerHTML = '✅ Recherche sauvegardée !';
-    targetBtn.style.background = '#059669';
-  }
+    // On garde les 15 dernières recherches maximum
+    localStorage.setItem('gsd_recherches', JSON.stringify(list.slice(0, 15)));
+  }, 600);
 });
+
