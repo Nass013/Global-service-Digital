@@ -7,14 +7,15 @@
   <link rel="stylesheet" href="../style.css">
   <style>
     .info-layout {
-      max-width: 1120px;
-      margin: 36px auto;
+      max-width: 860px;
+      margin: 24px auto;
       padding: 0 16px;
-      display: grid;
-      grid-template-columns: 270px 1fr;
-      gap: 24px;
-      align-items: start;
+      display: block;
     }
+    .info-sidebar {
+      display: none !important;
+    }
+
     @media (max-width: 860px) {
       .info-layout { grid-template-columns: 1fr; }
     }
