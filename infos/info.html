@@ -15,6 +15,9 @@
     .info-sidebar {
       display: none !important;
     }
+    .info-back {
+      display: none !important;
+    }
 
     @media (max-width: 860px) {
       .info-layout { grid-template-columns: 1fr; }
@@ -152,6 +155,7 @@
   </style>
 </head>
 <body>
+  <header id="navbar"></header>
   <div class="info-layout">
     <aside class="info-sidebar" id="infoSidebar"></aside>
 
@@ -163,7 +167,7 @@
       <div id="infoContent"></div>
     </main>
   </div>
-
+<script src="../navbar.js"></script>
   <script>
     const pagesData = {
       "qui-sommes-nous": {
@@ -477,7 +481,7 @@
     brancherFormspree("reportForm", "reportConfirm");
     brancherFormspree("contactForm", "contactConfirm");
   </script>
-  <script src="../navbar.js"></script>
+  
 </body>
 </html>
 
