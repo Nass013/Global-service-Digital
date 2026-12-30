@@ -449,56 +449,57 @@ if (searchForm && searchInput) {
   localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
   alert('Recherche sauvegardée avec succès !');
 }
-// Déclenche automatiquement la recherche si un paramètre ?q=... est présent dans l'URL
-window.addEventListener('DOMContentLoaded', () => {
-  const params = new URLSearchParams(window.location.search);
-  const motCleUrl = params.get('q');
-
-  if (motCleUrl) {
-    // Attend un court instant que navbar.js ait injecté #globalSearchInput
-    setTimeout(() => {
-      const searchInput = document.getElementById('globalSearchInput');
-      const searchForm = document.getElementById('globalSearchForm');
-
-      if (searchInput) {
-        searchInput.value = motCleUrl;
-        // Déclenche l'événement 'input' au cas où ton filtre fonctionne en temps réel
-        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-
-      if (searchForm) {
-        // Déclenche la soumission du formulaire si ton filtre s'active au submit
-        searchForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-      }
-    }, 100);
-  }
-});
- // Liaison entre "Mes recherches" (gsd_recherches) et "Recherches récentes" sur l'accueil
-window.addEventListener('DOMContentLoaded', () => {
-  const conteneurRecentes = document.getElementById('recentSearchBox');
-  if (!conteneurRecentes) return;
-
-    let u = null;
-    try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
-
-    const soldIds = new Set((JSON.parse(localStorage.getItem('gsd_sold_ads') || '[]')).map(String));
-    const purchasedTexts = [
-      ...((u && Array.isArray(u.transactions) ? u.transactions : []).map(tx => `${tx.type || ''} ${tx.detail || ''}`.toLowerCase())),
-      ...Array.from(soldIds).map(id => id.toLowerCase())
-    ];
-
-    const allAds = [
-      ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
-      ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
-      ...(u && Array.isArray(u.myAds) ? u.myAds : [])
-    ].filter(ad => !soldIds.has(String(ad.id)) && ad.status !== 'sold');
-
-    const toutesRecherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+    // Déclenche automatiquement la recherche si un paramètre ?q=... est présent dans l'URL
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const motCleUrl = params.get('q');
     
-    // On garde toutes les recherches valides sans les supprimer automatiquement
+      if (motCleUrl) {
+        // Attend un court instant que navbar.js ait injecté #globalSearchInput
+        setTimeout(() => {
+          const searchInput = document.getElementById('globalSearchInput');
+          const searchForm = document.getElementById('globalSearchForm');
+    
+          if (searchInput) {
+            searchInput.value = motCleUrl;
+            // Déclenche l'événement 'input' au cas où ton filtre fonctionne en temps réel
+            searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+    
+          if (searchForm) {
+            // Déclenche la soumission du formulaire si ton filtre s'active au submit
+            searchForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+          }
+        }, 100);
+      }
+    });
+     // Liaison entre "Mes recherches" (gsd_recherches) et "Recherches récentes" sur l'accueil
+    window.addEventListener('DOMContentLoaded', () => {
+      const conteneurRecentes = document.getElementById('recentSearchBox');
+      if (!conteneurRecentes) return;
+    
+        let u = null;
+        try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
+    
+        const soldIds = new Set((JSON.parse(localStorage.getItem('gsd_sold_ads') || '[]')).map(String));
+        const purchasedTexts = [
+          ...((u && Array.isArray(u.transactions) ? u.transactions : []).map(tx => `${tx.type || ''} ${tx.detail || ''}`.toLowerCase())),
+          ...Array.from(soldIds).map(id => id.toLowerCase())
+        ];
+    
+        const allAds = [
+          ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
+          ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
+          ...(u && Array.isArray(u.myAds) ? u.myAds : [])
+        ].filter(ad => !soldIds.has(String(ad.id)) && ad.status !== 'sold');
+    
+      const toutesRecherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+    
+    // Supprime uniquement les recherches dont l'annonce a été vendue
     const recherches = toutesRecherches.filter(r => {
       const q = (r.titre || '').trim().toLowerCase();
       if (!q) return false;
+      if (r.adId && soldIds.has(String(r.adId))) return false;
       if (purchasedTexts.some(txt => txt.includes(q))) return false;
       return true;
     });
@@ -511,26 +512,26 @@ window.addEventListener('DOMContentLoaded', () => {
     if (recherches.length === 0) {
       return;
     }
-
-    conteneurRecentes.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; background: transparent; border: none; padding: 0; align-items: stretch;';
-
-       conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
+    
+    conteneurRecentes.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; background: transparent; border: none; padding: 0; text-align: left;';
+    
+    conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
       const rawTitre = (r.titre || '').trim();
       const titre = rawTitre.replace(/^Résultats pour\s*["«']?|["»']?$/gi, '').trim();
       const qClean = titre.toLowerCase();
       const targetUrl = APP_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(titre);
     
-      const matchAd = allAds.find(ad => 
+      const matchAd = allAds.find(ad =>
         (ad.title || '').toLowerCase().includes(qClean) ||
         (ad.category || '').toLowerCase().includes(qClean) ||
         (ad.city || '').toLowerCase().includes(qClean)
       );
     
-      const imgUrl = r.photo || r.image || (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
+      const imgUrl = r.photo || (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
     
       return '<a href="' + targetUrl + '" class="gsd-recent-item" style="display:block; border-radius:14px; overflow:hidden; text-decoration:none;">' +
         '<div style="height:90px; width:100%; background:#141b18; overflow:hidden;">' +
-          '<img data-recent-q="' + qClean + '" src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
+          '<img src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
         '</div>' +
         '<div style="padding:8px 10px;">' +
           '<strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + titre + '</strong>' +
@@ -538,6 +539,7 @@ window.addEventListener('DOMContentLoaded', () => {
         '</div>' +
       '</a>';
     }).join('');
+
         
     });
 // Charger automatiquement les annonces et photos depuis IndexedDB (GSD_DB)
