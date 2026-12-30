@@ -280,9 +280,20 @@ function renderHomeFeed() {
     const allAds = getAllAds();
     renderSection(container, 'En ce moment sur Global Service Digital', 'Annonces à la une en Guinée', 'ALL', allAds);
 
-    ['Véhicules', 'Électronique', 'Immobilier'].forEach(cat => {
-        renderSection(container, '', cat, cat, allAds.filter(a => a.category === cat));
+    const mainCats = ['Véhicules', 'Électronique', 'Immobilier', 'Matériel pro', 'Emploi', 'Mode', 'Maison & Jardin', 'Famille', 'Loisirs', 'Autres'];
+    allAds.forEach(a => {
+      if (a.category && !mainCats.some(c => c.toLowerCase() === a.category.toLowerCase())) {
+        mainCats.push(a.category);
+      }
     });
+
+    mainCats.forEach(cat => {
+      const items = allAds.filter(a => a.category && a.category.toLowerCase() === cat.toLowerCase());
+      if (items.length > 0) {
+        renderSection(container, '', cat, cat, items);
+      }
+    });
+
 }
 
 renderHomeFeed();
