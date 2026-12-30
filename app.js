@@ -467,19 +467,36 @@ window.addEventListener('DOMContentLoaded', () => {
   const conteneurRecentes = document.getElementById('recentSearchBox');
   if (!conteneurRecentes) return;
 
-  const recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
-  if (recherches.length === 0) return;
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
 
-        // Affichage stable en grille sans débordement horizontal
-        conteneurRecentes.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; background: transparent; border: none; padding: 0; box-sizing: border-box;';
+    const purchasedTexts = [
+      ...((u && Array.isArray(u.transactions) ? u.transactions : []).map(tx => `${tx.type || ''} ${tx.detail || ''}`.toLowerCase())),
+      ...(JSON.parse(localStorage.getItem('gsd_sold_ads') || '[]').map(id => String(id).toLowerCase()))
+    ];
 
-        let u = null;
-        try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
-        const allAds = [
-            ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
-            ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
-            ...(u && Array.isArray(u.myAds) ? u.myAds : [])
-        ];
+    const toutesRecherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+    const recherches = toutesRecherches.filter(r => {
+      const q = (r.titre || '').trim().toLowerCase();
+      if (!q) return false;
+      return !purchasedTexts.some(txt => txt.includes(q));
+    });
+
+    if (recherches.length !== toutesRecherches.length) {
+      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
+    }
+    if (recherches.length === 0) return;
+
+    // Affichage stable en grille sans débordement horizontal
+    conteneurRecentes.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; background: transparent; border: none; padding: 0; align-items: stretch;';
+
+    const soldIds = new Set((JSON.parse(localStorage.getItem('gsd_sold_ads') || '[]')).map(String));
+    const allAds = [
+      ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
+      ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
+      ...(u && Array.isArray(u.myAds) ? u.myAds : [])
+    ].filter(ad => !soldIds.has(String(ad.id)) && ad.status !== 'sold');
+
 
         conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
             const titre = (r.titre || '').trim();
