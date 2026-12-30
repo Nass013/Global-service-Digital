@@ -623,7 +623,7 @@
         const heartSvgOutline = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009444" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
         const heartSvgFilled = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#009444" stroke="#009444" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
         const safeAdId = String(ad.id || titleTxt).replace(/'/g, "\\'");
-        const favIconHtml = '<span class="h-ad-fav" data-ad-id="' + ad.id + '" onclick="toggleCatFav(event, \'' + safeAdId + '\')" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; cursor:pointer; z-index:5;">' + (isFav ? heartSvgFilled : heartSvgOutline) + '</span>';
+        const favIconHtml = '<button type="button" class="h-ad-fav" data-ad-id="' + ad.id + '" onclick="event.preventDefault(); event.stopPropagation(); toggleCatFav(\'' + safeAdId + '\');" style="background:transparent; border:none; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; cursor:pointer; z-index:5;">' + (isFav ? heartSvgFilled : heartSvgOutline) + '</button>';
         return (
                 '<a href="../annonce/detail.html?id=' + ad.id + '" class="h-ad-card">' +
                     '<div class="h-ad-img"><img src="' + imgSrc + '" alt="' + titleTxt + '"></div>' +
@@ -645,28 +645,33 @@
             );
         }).join('');
     }
-  function toggleCatFav(e, adKey) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    const all = getAllAds();
-    const ad = all.find(a => String(a.id || a.title || a.titre) === String(adKey));
-    if (!ad) return;
-  
-    let favs = JSON.parse(localStorage.getItem('gsd_favorites') || '[]');
-    const idx = favs.findIndex(f => String(f.id || f.title) === String(adKey));
-  
-    if (idx > -1) {
-      favs.splice(idx, 1);
-    } else {
-      favs.unshift(ad);
-    }
-  
-    localStorage.setItem('gsd_favorites', JSON.stringify(favs));
-    renderResults();
-    if (typeof updateFavBadge === 'function') updateFavBadge();
+function toggleCatFav(adKey) {
+  const all = getAllAds();
+  const ad = all.find(a => String(a.id || a.title || a.titre) === String(adKey));
+  if (!ad) return;
+
+  let favs = JSON.parse(localStorage.getItem('gsd_favorites') || '[]');
+  const idx = favs.findIndex(f => String(f.id || f.title) === String(adKey));
+
+  if (idx > -1) {
+    favs.splice(idx, 1);
+  } else {
+    favs.unshift({
+      id: ad.id || Date.now(),
+      title: ad.title || ad.titre || 'Annonce',
+      price: ad.price || ad.prix || 0,
+      city: ad.city || ad.location || ad.lieu || 'Conakry',
+      district: ad.district || '',
+      category: ad.category || ad.categorie || '',
+      sellerName: ad.sellerName || ad.vendeur || 'Vendeur',
+      photo: ad.photo || ad.image || (ad.images && ad.images[0]) || ''
+    });
   }
+
+  localStorage.setItem('gsd_favorites', JSON.stringify(favs));
+  if (typeof window.refreshFavBadge === 'function') window.refreshFavBadge();
+  renderResults();
+}
     // Rendre chaque carte ville cliquable (Conakry, Kindia, Labé, Kankan, Nzérékoré...)
     document.querySelectorAll('#immoShowcase a, #immoShowcase [onclick], #immoShowcase .city-card').forEach(function (cityEl) {
         cityEl.addEventListener('click', function (e) {
