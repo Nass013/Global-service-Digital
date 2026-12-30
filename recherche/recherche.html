@@ -288,20 +288,21 @@
         const thumbUrl = r.photo || (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || '../images/logo.png';
         const targetUrl = r.url || ('../categories/categorie.html?q=' + encodeURIComponent(titre));
   
-        return `
-          <div class="gsd-recent-item" style="position:relative; border-radius:14px; overflow:hidden; background:#141b18; border:1px solid rgba(255,255,255,0.08);">
-            <button onclick="supprimerRecherche(${r.id})" title="Supprimer" style="position:absolute; top:6px; right:6px; z-index:2; width:24px; height:24px; border-radius:50%; border:none; background:rgba(0,0,0,0.65); color:#fff; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center;">×</button>
-            <a href="${targetUrl}" style="display:block; text-decoration:none; color:inherit;">
-              <div style="height:105px; width:100%; background:#0f1512; overflow:hidden;">
-                <img data-ad-id="${r.adId || ''}" src="${thumbUrl}" alt="${titre}" style="width:100%; height:100%; object-fit:cover; display:block;">
-              </div>
-              <div style="padding:10px;">
-                <strong style="display:block; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${titre}</strong>
-                <span style="font-size:0.75rem; color:#4ade80;">Voir ›</span>
-              </div>
-            </a>
-          </div>
-        `;
+      return `
+        <div class="gsd-recent-item" style="position:relative; border-radius:14px; overflow:hidden; border:1px solid rgba(128,128,128,0.2);">
+          <button onclick="supprimerRecherche(${r.id})" title="Supprimer" style="position:absolute; top:6px; right:6px; z-index:2; width:24px; height:24px; padding:0; line-height:1; border-radius:50%; border:none; background:rgba(0,0,0,0.65); color:#fff; font-size:15px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center;">×</button>
+          <a href="${targetUrl}" style="display:block; text-decoration:none; color:inherit;">
+            <div style="height:105px; width:100%; overflow:hidden;">
+              <img data-ad-id="${r.adId || ''}" src="${thumbUrl}" alt="${titre}" style="width:100%; height:100%; object-fit:cover; display:block;">
+            </div>
+            <div style="padding:10px;">
+              <strong style="display:block; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${titre}</strong>
+              <span style="font-size:0.75rem; color:#059669; font-weight:500;">Voir ›</span>
+            </div>
+          </a>
+        </div>
+      `;
+
       }).join('');
     }
 
