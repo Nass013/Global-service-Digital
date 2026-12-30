@@ -470,57 +470,65 @@ window.addEventListener('DOMContentLoaded', () => {
     let u = null;
     try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
 
+    const soldIds = new Set((JSON.parse(localStorage.getItem('gsd_sold_ads') || '[]')).map(String));
     const purchasedTexts = [
       ...((u && Array.isArray(u.transactions) ? u.transactions : []).map(tx => `${tx.type || ''} ${tx.detail || ''}`.toLowerCase())),
-      ...(JSON.parse(localStorage.getItem('gsd_sold_ads') || '[]').map(id => String(id).toLowerCase()))
+      ...Array.from(soldIds).map(id => id.toLowerCase())
     ];
 
-    const toutesRecherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
-    const recherches = toutesRecherches.filter(r => {
-      const q = (r.titre || '').trim().toLowerCase();
-      if (!q) return false;
-      return !purchasedTexts.some(txt => txt.includes(q));
-    });
-
-    if (recherches.length !== toutesRecherches.length) {
-      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
-    }
-    if (recherches.length === 0) return;
-
-    // Affichage stable en grille sans débordement horizontal
-    conteneurRecentes.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; background: transparent; border: none; padding: 0; align-items: stretch;';
-
-    const soldIds = new Set((JSON.parse(localStorage.getItem('gsd_sold_ads') || '[]')).map(String));
     const allAds = [
       ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
       ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
       ...(u && Array.isArray(u.myAds) ? u.myAds : [])
     ].filter(ad => !soldIds.has(String(ad.id)) && ad.status !== 'sold');
 
+    const toutesRecherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+    const recherches = toutesRecherches.filter(r => {
+      const q = (r.titre || '').trim().toLowerCase();
+      if (!q) return false;
+      if (purchasedTexts.some(txt => txt.includes(q))) return false;
+      const hasAvailableAd = allAds.some(ad =>
+        (ad.title || '').toLowerCase().includes(q) ||
+        (ad.category || '').toLowerCase().includes(q) ||
+        (ad.city || '').toLowerCase().includes(q)
+      );
+      return hasAvailableAd;
+    });
 
-        conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
-            const titre = (r.titre || '').trim();
-            const qClean = titre.toLowerCase();
-            const targetUrl = APP_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(titre);
+    if (recherches.length !== toutesRecherches.length) {
+      localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
+    }
 
-            const matchAd = allAds.find(ad =>
-                (ad.title || '').toLowerCase().includes(qClean) ||
-                (ad.category || '').toLowerCase().includes(qClean) ||
-                (ad.city || '').toLowerCase().includes(qClean)
-            );
-            const imgUrl = (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
+    if (recherches.length === 0) {
+      const section = conteneurRecentes.closest('section');
+      if (section) section.style.display = 'none';
+      return;
+    }
 
-            return '<a href="' + targetUrl + '" class="gsd-recent-item" style="display:block; border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; border:none !important; outline:none !important; box-shadow:none !important; background:#1b2420; box-sizing:border-box;">' +
-                '<div style="height:90px; width:100%; background:#141b18; overflow:hidden;">' +
-                    '<img src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
-                '</div>' +
-                '<div style="padding:8px 10px;">' +
-                    '<strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + titre + '</strong>' +
-                    '<span style="font-size:0.72rem; color:#4ade80;">Voir ›</span>' +
-                '</div>' +
-            '</a>';
-        }).join('');
+    conteneurRecentes.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; background: transparent; border: none; padding: 0; align-items: stretch;';
 
+    conteneurRecentes.innerHTML = recherches.slice(0, 6).map(r => {
+      const titre = (r.titre || '').trim();
+      const qClean = titre.toLowerCase();
+      const targetUrl = APP_ROOT + 'categories/categorie.html?q=' + encodeURIComponent(titre);
+
+      const matchAd = allAds.find(ad =>
+        (ad.title || '').toLowerCase().includes(qClean) ||
+        (ad.category || '').toLowerCase().includes(qClean) ||
+        (ad.city || '').toLowerCase().includes(qClean)
+      );
+      const imgUrl = (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
+
+      return '<a href="' + targetUrl + '" class="gsd-recent-item" style="display:block; border-radius:14px; overflow:hidden; text-decoration:none; color:inherit;">' +
+        '<div style="height:90px; width:100%; background:#141b18; overflow:hidden;">' +
+          '<img src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
+        '</div>' +
+        '<div style="padding:8px 10px;">' +
+          '<strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + titre + '</strong>' +
+          '<span style="font-size:0.72rem; color:#4ade80;">Voir ›</span>' +
+        '</div>' +
+      '</a>';
+    }).join('');
     
     });
 // Charger automatiquement les annonces et photos depuis IndexedDB (GSD_DB)
