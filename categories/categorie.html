@@ -487,11 +487,6 @@
     <div id="adsResultsList" class="horizontal-ads-list"></div>
   </main>
 
-  <!-- Bouton flottant Sauvegarder la recherche -->
-  <button type="button" id="btnSaveCurrentSearch" class="floating-save-search" onclick="sauvegarderCetteCategorie()">
-    🔔 Sauvegarder la recherche
-  </button>
-
 <script>
     const params = new URLSearchParams(window.location.search);
     const cat = params.get('cat') || 'Toutes les catégories';
@@ -653,33 +648,6 @@
         }).join('');
     }
 
-    function sauvegarderCetteCategorie() {
-        let recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
-        const locVal = document.getElementById('filterLoc').value;
-        const titreRecherche = displayTitle + (locVal ? ' • ' + locVal : '');
-
-        recherches = recherches.filter(function (r) {
-            return r.titre.toLowerCase() !== titreRecherche.toLowerCase();
-        });
-
-        recherches.unshift({
-            id: Date.now(),
-            titre: titreRecherche,
-            categorie: cat,
-            lieu: locVal,
-            prixMax: document.getElementById('filterPrice').value,
-            alerte: true,
-            url: '../categories/categorie.html' + window.location.search
-        });
-
-        localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
-
-        const btn = document.getElementById('btnSaveCurrentSearch');
-        btn.textContent = '✅ Recherche sauvegardée !';
-        setTimeout(function () {
-            btn.textContent = '🔔 Sauvegarder la recherche';
-        }, 2500);
-    }
 
     // Rendre chaque carte ville cliquable (Conakry, Kindia, Labé, Kankan, Nzérékoré...)
     document.querySelectorAll('#immoShowcase a, #immoShowcase [onclick], #immoShowcase .city-card').forEach(function (cityEl) {
