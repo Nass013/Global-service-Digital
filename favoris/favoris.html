@@ -90,9 +90,8 @@
                 const card = document.createElement('div');
                 card.className = 'lbc-card';
                 const imgHtml = ad.photo
-                    ? `<img src="${ad.photo}" alt="${ad.title}">`
-                    : `<span style="color:#009444; font-weight:800;">📦 ${ad.category}</span>`;
-
+                ? `<img data-ad-id="${ad.id}" src="${ad.photo}" alt="${ad.title}">`
+                : `<img data-ad-id="${ad.id}" src="../images/logo.png" alt="${ad.title}" style="object-fit:contain; padding:12px;">`;
                 card.innerHTML = `
                     <div class="lbc-seller-top">
                         <span class="lbc-seller-dot">${(ad.sellerName || 'V')[0]}</span>
@@ -129,8 +128,22 @@
                 renderFavoritesPage();
             }
         });
-
         renderFavoritesPage();
+
+    if (window.GSD_DB && typeof window.GSD_DB.getAllAds === 'function') {
+      window.GSD_DB.getAllAds().then(dbAds => {
+        document.querySelectorAll('#favAdsGrid img[data-ad-id]').forEach(img => {
+          const found = dbAds.find(a => String(a.id) === String(img.dataset.adId));
+          const src = found && (found.photo || found.image || (found.images && found.images[0]));
+          if (src) {
+            img.src = src;
+            img.style.objectFit = 'cover';
+            img.style.padding = '0';
+          }
+        });
+      }).catch(() => {});
+    }
+
     </script>
 </body>
 </html>
