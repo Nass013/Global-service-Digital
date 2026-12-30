@@ -801,7 +801,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(SITE_ROOT + 'sw.js').catch(() => {});
   });
 }
-// Sauvegarde universelle sur toutes les pages (categories, recherche, bons plans, détail)
+// Sauvegarde universelle légère (compatible photos IndexedDB 15 Mo)
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('#btnSaveSearch, .btn-save-search, [data-save-search]');
   if (!btn && !(e.target.textContent || '').includes('Sauvegarder la recherche')) return;
@@ -813,15 +813,12 @@ document.addEventListener('click', (e) => {
   const lieu = (params.get('city') || params.get('lieu') || '').trim();
   const prixMax = (params.get('max') || params.get('prixMax') || '').trim();
 
-  // Récupère l'ID et la photo de la première annonce affichée sur la page
+  // Récupère l'ID de la première annonce affichée pour retrouver sa photo dans IndexedDB
   const firstCard = document.querySelector('[data-id], [data-ad-id], .ad-card, .annonce-card, main a[href*="id="]');
   let adId = params.get('id') || (firstCard && (firstCard.dataset.id || firstCard.dataset.adId)) || '';
   if (!adId && firstCard && firstCard.href) {
     try { adId = new URL(firstCard.href).searchParams.get('id') || ''; } catch (err) {}
   }
-
-  const firstCardImg = document.querySelector('.ad-card img, .annonce-card img, main img');
-  const photo = (firstCardImg && !firstCardImg.src.includes('logo')) ? firstCardImg.src : '';
 
   const list = JSON.parse(localStorage.getItem('gsd_recherches') || '[]');
   const cleanTitre = titre.replace(/^Résultats pour\s*["«']?|["»']?$/gi, '').trim() || categorie || 'Toutes les annonces';
@@ -840,7 +837,6 @@ document.addEventListener('click', (e) => {
       categorie,
       lieu,
       prixMax,
-      photo,
       alerte: true,
       url: window.location.href
     });
@@ -853,5 +849,3 @@ document.addEventListener('click', (e) => {
     targetBtn.style.background = '#059669';
   }
 });
-
-
