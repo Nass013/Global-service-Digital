@@ -494,25 +494,21 @@ window.addEventListener('DOMContentLoaded', () => {
     ].filter(ad => !soldIds.has(String(ad.id)) && ad.status !== 'sold');
 
     const toutesRecherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+    
+    // On garde toutes les recherches valides sans les supprimer automatiquement
     const recherches = toutesRecherches.filter(r => {
       const q = (r.titre || '').trim().toLowerCase();
       if (!q) return false;
       if (purchasedTexts.some(txt => txt.includes(q))) return false;
-      const hasAvailableAd = allAds.some(ad =>
-        (ad.title || '').toLowerCase().includes(q) ||
-        (ad.category || '').toLowerCase().includes(q) ||
-        (ad.city || '').toLowerCase().includes(q)
-      );
-      return hasAvailableAd;
+      return true;
     });
-
+    
     if (recherches.length !== toutesRecherches.length) {
       localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
     }
-
+    
+    // Si aucune recherche, on s'arrête ici pour laisser le message HTML par défaut visible
     if (recherches.length === 0) {
-      const section = conteneurRecentes.closest('section');
-      if (section) section.style.display = 'none';
       return;
     }
 
