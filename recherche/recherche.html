@@ -273,37 +273,38 @@
         return;
       }
 
+      conteneur.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; width: 100%;';
       conteneur.innerHTML = recherches.map(r => {
-        const q = (r.titre || r.query || '').toLowerCase().trim();
+        const rawTitre = (r.titre || r.query || '').trim();
+        const titre = rawTitre.replace(/^Résultats pour\s*["«']?|["»']?$/gi, '').trim() || 'Toutes les annonces';
+        const q = titre.toLowerCase();
+  
         const matchAd = allAds.find(ad =>
           (r.adId && String(ad.id) === String(r.adId)) ||
           (q && (ad.title || '').toLowerCase().includes(q)) ||
           (r.categorie && (ad.category || '').toLowerCase() === r.categorie.toLowerCase())
         );
-          const thumbUrl = r.photo || (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images))) || '../images/logo.png';
-          return `
-            <div class="recherche-card" style="display:flex; align-items:center; gap:14px;">
-                <img data-ad-id="${r.adId || ''}" src="${thumbUrl}" alt="${r.titre || ''}" style="width:72px; height:72px; border-radius:12px; object-fit:cover; flex-shrink:0;">
-                <div class="recherche-info" style="flex:1; min-width:0;">
-                    <h3>${r.titre || 'Toutes les annonces'}</h3>
-                    <div class="recherche-tags">
-                        ${r.categorie ? `<span class="tag-critere">${r.categorie}</span>` : ''}
-                        ${r.lieu ? `<span class="tag-critere">📍 ${r.lieu}</span>` : ''}
-                        ${r.prixMax ? `<span class="tag-critere">Max : ${r.prixMax}</span>` : ''}
-                    </div>
-                </div>
-
-          <div class="recherche-actions">
-            <label class="switch-alerte">
-              <input type="checkbox" ${r.alerte ? 'checked' : ''} onchange="basculerAlerte(${r.id})">
-              <span>Alerte ${r.alerte ? 'active' : 'désactivée'}</span>
-            </label>
-            <a href="${r.url}" class="btn-voir">Voir</a>
-            <button class="btn-suppr" onclick="supprimerRecherche(${r.id})" title="Supprimer">Supprimer</button>
+  
+        const thumbUrl = r.photo || (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || '../images/logo.png';
+        const targetUrl = r.url || ('../categories/categorie.html?q=' + encodeURIComponent(titre));
+  
+        return `
+          <div class="gsd-recent-item" style="position:relative; border-radius:14px; overflow:hidden; background:#141b18; border:1px solid rgba(255,255,255,0.08);">
+            <button onclick="supprimerRecherche(${r.id})" title="Supprimer" style="position:absolute; top:6px; right:6px; z-index:2; width:24px; height:24px; border-radius:50%; border:none; background:rgba(0,0,0,0.65); color:#fff; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center;">×</button>
+            <a href="${targetUrl}" style="display:block; text-decoration:none; color:inherit;">
+              <div style="height:105px; width:100%; background:#0f1512; overflow:hidden;">
+                <img data-ad-id="${r.adId || ''}" src="${thumbUrl}" alt="${titre}" style="width:100%; height:100%; object-fit:cover; display:block;">
+              </div>
+              <div style="padding:10px;">
+                <strong style="display:block; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${titre}</strong>
+                <span style="font-size:0.75rem; color:#4ade80;">Voir ›</span>
+              </div>
+            </a>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
+
 
     function basculerAlerte(id) {
       recherches = recherches.map(r => r.id === id ? { ...r, alerte: !r.alerte } : r);
