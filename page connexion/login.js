@@ -1,4 +1,7 @@
 const authForm = document.getElementById('authForm');
+if (authForm) {
+  authForm.noValidate = true;
+}
 const authTitle = document.getElementById('authTitle');
 const registerExtraFields = document.getElementById('registerExtraFields');
 const registerConfirmFields = document.getElementById('registerConfirmFields');
