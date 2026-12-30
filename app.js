@@ -529,15 +529,16 @@ if (searchForm && searchInput) {
     
       const imgUrl = r.photo || (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || (APP_ROOT + 'images/logo.png');
     
-      return '<a href="' + targetUrl + '" class="gsd-recent-item" style="display:block; border-radius:14px; overflow:hidden; text-decoration:none;">' +
-        '<div style="height:90px; width:100%; background:#141b18; overflow:hidden;">' +
-         '<img data-ad-id="' + (r.adId || '') + '" src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
+          return '<a href="' + targetUrl + '" class="gsd-recent-item" style="display:block; border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; border:1px solid rgba(128,128,128,0.2);">' +
+            '<div style="height:105px; width:100%; overflow:hidden;">' +
+              '<img data-ad-id="' + (r.adId || '') + '" src="' + imgUrl + '" alt="' + titre + '" style="width:100%; height:100%; object-fit:cover; display:block;">' +
             '</div>' +
-            '<div style="padding:8px 10px;">' +
-              '<strong style="display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + titre + '</strong>' +
-              '<span style="font-size:0.72rem; color:#4ade80;">Voir ›</span>' +
+            '<div style="padding:10px;">' +
+              '<strong style="display:block; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + titre + '</strong>' +
+              '<span style="font-size:0.75rem; color:#059669; font-weight:500;">Voir ›</span>' +
             '</div>' +
           '</a>';
+
         }).join('');
         
         if (window.GSD_DB && typeof window.GSD_DB.getAllAds === 'function') {
