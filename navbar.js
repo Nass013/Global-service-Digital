@@ -843,5 +843,44 @@ if ('serviceWorker' in navigator) {
     localStorage.setItem('gsd_recherches', JSON.stringify(list.slice(0, 15)));
   }, 600);
 })();
+// Défilement automatique vers le contenu principal sur mobile et tablette (<= 1024px)
+(function globalMobileAutoScroll() {
+  function jumpToMainContent(smooth = true) {
+    if (window.innerWidth > 1024) return;
+
+    // Cible le bloc de contenu principal (résultats, formulaire, annonce, article...)
+    const target = document.querySelector(
+      '#infoContent, .info-content, .infos-content, .info-body, ' +
+      '#filteredTitle, .results-grid, .ads-grid, #adsContainer, ' +
+      '.detail-container, .account-content, .compte-content, ' +
+      'main article, main section:last-of-type, main'
+    );
+
+    if (target) {
+      const top = target.getBoundingClientRect().top + window.scrollY - 68;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: smooth ? 'smooth' : 'auto'
+      });
+    }
+  }
+
+  // 1. À l'arrivée sur une page via un lien (?q=, ?cat=, ?page=, #...)
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.location.search || window.location.hash) {
+      setTimeout(() => jumpToMainContent(false), 180);
+    }
+  });
+
+  // 2. Lors d'un clic sur un onglet, un filtre ou un lien interne sur la même page
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest(
+      'aside a, .info-sidebar a, .infos-menu a, .account-menu a, ' +
+      '.compte-menu a, [data-section], [data-tab], [data-info], .tab-btn'
+    );
+    if (!trigger) return;
+    setTimeout(() => jumpToMainContent(true), 120);
+  });
+})();
 
 
