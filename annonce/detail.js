@@ -1,41 +1,54 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const currentUser = JSON.parse(localStorage.getItem('gsd_user') || 'null');
+document.addEventListener('DOMContentLoaded', async () => {
+  const currentUser = JSON.parse(localStorage.getItem('gsd_user') || 'null');
 
-    const setText = (id, text) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = text;
-    };
-    const setHtml = (id, html) => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = html;
-    };
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  const setHtml = (id, html) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  };
 
-    // 1. Récupération de l'annonce
-    const params = new URLSearchParams(window.location.search);
-    const urlId = params.get('id');
-    const storedSelected = JSON.parse(localStorage.getItem('gsd_selected_ad') || 'null');
-    const allAds = [
-        ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
-        ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
-        ...(currentUser && Array.isArray(currentUser.myAds) ? currentUser.myAds : [])
-    ];
+  // 1. Récupération de l'annonce (localStorage + IndexedDB pour toutes les photos)
+  const params = new URLSearchParams(window.location.search);
+  const urlId = params.get('id');
+  const storedSelected = JSON.parse(localStorage.getItem('gsd_selected_ad') || 'null');
+  const allAds = [
+    ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
+    ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
+    ...(currentUser && Array.isArray(currentUser.myAds) ? currentUser.myAds : [])
+  ];
 
-    let selectedAd = null;
-    if (urlId) {
-        selectedAd = allAds.find(a => String(a.id) === String(urlId));
+  let selectedAd = null;
+  if (urlId) {
+    selectedAd = allAds.find(a => String(a.id) === String(urlId));
+  }
+  if (!selectedAd && storedSelected) {
+    selectedAd = allAds.find(a => String(a.id) === String(storedSelected.id)) || storedSelected;
+  }
+  if (!selectedAd && allAds.length > 0) {
+    selectedAd = allAds[0];
+  }
+
+  // Charger la galerie complète (jusqu'à 10 photos) depuis IndexedDB
+  const targetId = urlId || (selectedAd && selectedAd.id);
+  if (targetId && window.GSD_DB) {
+    try {
+      const dbAds = await window.GSD_DB.getAllAds();
+      const fullAd = dbAds.find(a => String(a.id) === String(targetId));
+      if (fullAd && Array.isArray(fullAd.photos) && fullAd.photos.length > 0) {
+        selectedAd = { ...(selectedAd || {}), ...fullAd };
+      }
+    } catch (e) {
+      console.warn('Lecture IndexedDB galerie :', e);
     }
-    if (!selectedAd && storedSelected) {
-        selectedAd = allAds.find(a => String(a.id) === String(storedSelected.id)) || storedSelected;
-    }
-    if (!selectedAd && allAds.length > 0) {
-        selectedAd = allAds[0];
-    }
+  }
 
-    if (!selectedAd) {
-        window.location.replace('../index.html');
-        return;
-    }
-
+  if (!selectedAd) {
+    window.location.replace('../index.html');
+    return;
+  }
     function requireLogin(e) {
         if (!currentUser) {
             if (e) e.preventDefault();
