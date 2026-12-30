@@ -801,7 +801,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(SITE_ROOT + 'sw.js').catch(() => {});
   });
 }
-// Sauvegarde universelle sur toutes les pages (catégories, recherche, bons plans, détail)
+// Sauvegarde universelle sur toutes les pages (categories, recherche, bons plans, détail)
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('#btnSaveSearch, .btn-save-search, [data-save-search]');
   if (!btn && !(e.target.textContent || '').includes('Sauvegarder la recherche')) return;
@@ -812,10 +812,19 @@ document.addEventListener('click', (e) => {
   const categorie = (params.get('cat') || '').trim();
   const lieu = (params.get('city') || params.get('lieu') || '').trim();
   const prixMax = (params.get('max') || params.get('prixMax') || '').trim();
-  const adId = params.get('id') || '';
+
+  // Récupère l'ID et la photo de la première annonce affichée sur la page
+  const firstCard = document.querySelector('[data-id], [data-ad-id], .ad-card, .annonce-card, main a[href*="id="]');
+  let adId = params.get('id') || (firstCard && (firstCard.dataset.id || firstCard.dataset.adId)) || '';
+  if (!adId && firstCard && firstCard.href) {
+    try { adId = new URL(firstCard.href).searchParams.get('id') || ''; } catch (err) {}
+  }
+
+  const firstCardImg = document.querySelector('.ad-card img, .annonce-card img, main img');
+  const photo = (firstCardImg && !firstCardImg.src.includes('logo')) ? firstCardImg.src : '';
 
   const list = JSON.parse(localStorage.getItem('gsd_recherches') || '[]');
-  const cleanTitre = titre.replace(/^Résultats pour\s*["«]?|["»]?$/gi, '').trim() || categorie || 'Toutes les annonces';
+  const cleanTitre = titre.replace(/^Résultats pour\s*["«']?|["»']?$/gi, '').trim() || categorie || 'Toutes les annonces';
 
   const exists = list.some(r =>
     (r.titre || '').toLowerCase() === cleanTitre.toLowerCase() &&
@@ -831,6 +840,7 @@ document.addEventListener('click', (e) => {
       categorie,
       lieu,
       prixMax,
+      photo,
       alerte: true,
       url: window.location.href
     });
@@ -843,4 +853,5 @@ document.addEventListener('click', (e) => {
     targetBtn.style.background = '#059669';
   }
 });
+
 
