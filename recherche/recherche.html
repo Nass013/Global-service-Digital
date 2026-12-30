@@ -215,7 +215,40 @@
   </main>
 
   <script>
-    let recherches = JSON.parse(localStorage.getItem('gsd_recherches')) || [];
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
+
+    const soldIds = new Set((JSON.parse(localStorage.getItem('gsd_sold_ads') || '[]')).map(String));
+    const purchasedTexts = [
+      ...((u && Array.isArray(u.transactions) ? u.transactions : []).map(tx => `${tx.type || ''} ${tx.detail || ''}`.toLowerCase())),
+      ...Array.from(soldIds).map(id => id.toLowerCase())
+    ];
+
+    const allAds = [
+      ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
+      ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
+      ...(u && Array.isArray(u.myAds) ? u.myAds : [])
+    ].filter(ad => !soldIds.has(String(ad.id)) && ad.status !== 'sold');
+
+    const rawList = [
+      ...(JSON.parse(localStorage.getItem('gsd_recherches') || '[]')),
+      ...(JSON.parse(localStorage.getItem('gsd_saved_searches') || '[]')),
+      ...(u && Array.isArray(u.savedSearches) ? u.savedSearches : [])
+    ];
+
+    const seenKeys = new Set();
+    let recherches = rawList.filter(r => {
+      if (!r) return false;
+      if (r.adId && soldIds.has(String(r.adId))) return false;
+      const q = (r.titre || r.query || '').trim().toLowerCase();
+      if (q && purchasedTexts.some(txt => txt.includes(q))) return false;
+      const key = (q + '|' + (r.categorie || '') + '|' + (r.lieu || '')).toLowerCase();
+      if (seenKeys.has(key)) return false;
+      seenKeys.add(key);
+      return true;
+    });
+
+    localStorage.setItem('gsd_recherches', JSON.stringify(recherches));
     const conteneur = document.getElementById('liste-recherches');
     const compteurEl = document.getElementById('compteur-recherches');
     const btnVider = document.getElementById('btn-vider');
@@ -230,28 +263,21 @@
           <div class="etat-vide">
             <span class="etat-vide-icone">🔔</span>
             <h3>Aucune recherche sauvegardée pour le moment</h3>
-            <p>Effectuez une recherche sur l'accueil puis cliquez sur « Sauvegarder cette recherche » pour la retrouver ici.</p>
+            <p>Effectuez une recherche ou ouvrez une catégorie puis cliquez sur « Sauvegarder la recherche » pour la retrouver ici.</p>
             <a href="../index.html" class="btn-voir">Découvrir les annonces</a>
           </div>
         `;
         return;
       }
 
-             let u = null;
-        try { u = JSON.parse(localStorage.getItem('gsd_user') || 'null'); } catch (e) {}
-        const allAds = [
-            ...(JSON.parse(localStorage.getItem('gsd_all_ads') || '[]')),
-            ...(JSON.parse(localStorage.getItem('gsd_ads') || '[]')),
-            ...(u && Array.isArray(u.myAds) ? u.myAds : [])
-        ];
-
-        conteneur.innerHTML = recherches.map(r => {
-            const q = (r.titre || '').toLowerCase().trim();
-            const matchAd = allAds.find(ad =>
-                (ad.title || '').toLowerCase().includes(q) ||
-                (r.categorie && (ad.category || '').toLowerCase() === r.categorie.toLowerCase())
-            );
-            const thumbUrl = (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || '../images/logo.png';
+      conteneur.innerHTML = recherches.map(r => {
+        const q = (r.titre || r.query || '').toLowerCase().trim();
+        const matchAd = allAds.find(ad =>
+          (r.adId && String(ad.id) === String(r.adId)) ||
+          (q && (ad.title || '').toLowerCase().includes(q)) ||
+          (r.categorie && (ad.category || '').toLowerCase() === r.categorie.toLowerCase())
+        );
+        const thumbUrl = (matchAd && (matchAd.photo || matchAd.image || (matchAd.images && matchAd.images[0]))) || r.photo || '../images/logo.png';
 
             return `
             <div class="recherche-card" style="display:flex; align-items:center; gap:14px;">
