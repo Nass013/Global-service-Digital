@@ -177,8 +177,8 @@
     if (isNaN(cleanAmount) || cleanAmount < 5000) {
       return { ok: false, error: 'Le montant minimum est de 5 000 GNF.' };
     }
-    if (cleanAmount > 50000000) {
-      return { ok: false, error: 'Plafond maximum dépassé (50 000 000 GNF par opération).' };
+    if (cleanAmount > 250000000) {
+      return { ok: false, error: 'Plafond maximum dépassé (250 000 000 GNF par opération).' };
     }
 
     // Accepte les formats guinéens : 6XXXXXXXX, +224 6XXXXXXXX, 00224 6XXXXXXXX
