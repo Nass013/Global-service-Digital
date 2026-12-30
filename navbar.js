@@ -801,20 +801,19 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(SITE_ROOT + 'sw.js').catch(() => {});
   });
 }
-// Enregistrement automatique des recherches effectuées
-window.addEventListener('DOMContentLoaded', () => {
+// Enregistrement automatique immédiat des recherches effectuées
+(function autoSaveRecentSearch() {
   const params = new URLSearchParams(window.location.search);
   const rawTitre = (params.get('q') || '').trim();
   const categorie = (params.get('cat') || '').trim();
   const lieu = (params.get('city') || params.get('lieu') || '').trim();
   const prixMax = (params.get('max') || params.get('prixMax') || '').trim();
 
-  // On enregistre uniquement s'il y a un mot-clé, une catégorie ou un lieu recherché
+  // On enregistre uniquement s'il y a un mot-clé, une catégorie ou un lieu
   if (!rawTitre && !categorie && !lieu) return;
 
   const cleanTitre = rawTitre.replace(/^Résultats pour\s*["«']?|["»']?$/gi, '').trim() || categorie || lieu;
 
-  // On attend 600ms que les annonces s'affichent pour récupérer l'ID de la première annonce
   setTimeout(() => {
     const firstCard = document.querySelector('[data-id], [data-ad-id], .ad-card, .annonce-card, main a[href*="id="]');
     let adId = params.get('id') || (firstCard && (firstCard.dataset.id || firstCard.dataset.adId)) || '';
@@ -824,7 +823,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
     let list = JSON.parse(localStorage.getItem('gsd_recherches') || '[]');
 
-    // Si la recherche existe déjà, on la retire pour la remettre tout en haut
     list = list.filter(r =>
       !((r.titre || '').toLowerCase() === cleanTitre.toLowerCase() &&
         (r.categorie || '').toLowerCase() === categorie.toLowerCase() &&
@@ -842,8 +840,8 @@ window.addEventListener('DOMContentLoaded', () => {
       url: window.location.href
     });
 
-    // On garde les 15 dernières recherches maximum
     localStorage.setItem('gsd_recherches', JSON.stringify(list.slice(0, 15)));
   }, 600);
-});
+})();
+
 
