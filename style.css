@@ -1845,11 +1845,16 @@ html body.dark-theme #recentSearchBox > a {
 [data-save-search] {
   display: none !important;
 }
-/* Intégration propre du logo dans le tiroir du menu mobile */
-[id*="gsdMobile"] img,
-[class*="gsd-mobile"] img {
-  border-radius: 10px !important;
-  padding: 4px 8px !important;
-  background: #ffffff !important;
-  object-fit: contain !important;
+/* Adapte automatiquement le logo au mode clair, au mode sombre et au tiroir mobile */
+.gsd-drawer-logo img,
+.navbar-top .logo img {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  transition: filter 0.2s ease;
+}
+
+body.dark-theme .gsd-drawer-logo img,
+body.dark-theme .navbar-top .logo img {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
 }
