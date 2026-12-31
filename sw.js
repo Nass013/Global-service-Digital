@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gsd-app-v13';
+const CACHE_NAME = 'gsd-app-v15';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
